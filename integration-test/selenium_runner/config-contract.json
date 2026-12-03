@@ -1,0 +1,70 @@
+{
+  "contract_version": 2,
+  "suite": "journal",
+  "encoding": "UTF-8 JSON objects in two normal configuration files, not Podman secrets",
+  "maximum_bytes_per_file": 65536,
+  "unknown_fields": "rejected",
+  "files": [
+    {
+      "argument": "--target-config",
+      "role": "target",
+      "required": {
+        "app_url": "Session-free HTTPS friendly URL ending /my-contexts; no query, fragment, embedded credentials or non-443 port. Use the authorised isolated test application, not a demo or production app.",
+        "expected_app_id": "Numeric APEX application ID as a string; checked against native login pFlowId before typing credentials and apex.env.APP_ID after login."
+      }
+    },
+    {
+      "argument": "--fixtures-config",
+      "role": "fixtures",
+      "required": {
+        "populated": {
+          "context_title": "Exact unique synthetic context title visible in account A's My Contexts search.",
+          "conversation_id": "Existing conversation session ID from that context; the runner follows the app-generated link containing it.",
+          "turn_count": "Exact total retained turns, integer from 21 to 200. Requires multiple pages.",
+          "note_count": "Exact total retained notes, integer from 21 to 200. Requires independent pages.",
+          "answer_id": "Positive integer ID of an assistant answer on the latest turn page, with RECORDED evidence.",
+          "answer_revision": "Exact recorded revision shown for this answer.",
+          "answer_marker": "Distinctive synthetic text present in that latest-page saved answer.",
+          "note_marker": "Distinctive synthetic text present on the latest notes page."
+        },
+        "empty": {
+          "context_title": "Exact unique synthetic context title owned by account A.",
+          "conversation_id": "Existing conversation with zero retained turns and notes."
+        },
+        "other_owned": {
+          "context_title": "Exact unique synthetic context title owned by account A.",
+          "conversation_id": "A different existing conversation from populated.",
+          "answer_id": "Positive integer assistant answer ID belonging only to this conversation, within its latest 200 retained turns; checked positively under account A."
+        },
+        "foreign": {
+          "context_title": "Exact unique synthetic context title owned only by account B.",
+          "conversation_id": "Existing conversation owned by B, never A.",
+          "answer_id": "Positive integer assistant answer ID belonging only to this conversation, within its latest 200 retained turns; checked positively under account B."
+        }
+      }
+    }
+  ],
+  "validation": {
+    "command": "validate-config --target-config PATH --fixtures-config PATH",
+    "scope": "Offline schema validation only; no Podman, credentials, browser or network",
+    "drafts": "Use JSON null for unknown fields. Every missing leaf is reported by its fixed schema path. Null drafts cannot run live.",
+    "diagnostics": "Sorted field/code issues only. Values, arbitrary unknown keys and filesystem paths are never printed.",
+    "limits": "Schema success does not establish target allocation, deployment, fixture existence, ownership or current counts."
+  },
+  "runtime": "live-journal validates both files before Podman, sends a bounded config-only envelope through stdin and revalidates inside the container before browser use; credentials remain separate mounted secrets.",
+  "setup": {
+    "command": "setup-journal --target-config PATH --fixtures-output NEW_PATH",
+    "inputs": "Existing target and two file-driver account secrets only; no existing fixture manifest or manually supplied IDs, titles or totals.",
+    "recipe": "Versioned synthetic adaptations of the booking-change service and Double Diamond scenarios: three new contexts, four conversations, 13 ask actions and 21 synthetic notes. Context activation and asks can involve additional model/embedding work.",
+    "output": "A complete schema-valid fixture file, published atomically without replacing any existing destination. Parent directory must already exist outside application checkouts. Private sidecars NEW_PATH.setup.json and NEW_PATH.capture.json retain reconciliation data; ordinary terminal receipts omit fixture content/IDs.",
+    "failure": "No automatic resume, mutation retry, rollback or application cleanup. Partial/unknown runs require reconciliation before a deliberate new run. A valid manifest can remain if only later receipt writing fails; inspect the reported publication state.",
+    "preflight": "Validate both native account identities and the maintained explorer.js full asset hash before creation. Setup does not deploy or upgrade the application."
+  },
+  "prerequisites": [
+    "Run explicit setup-journal on an authorised test application, or supply independently captured existing synthetic fixtures. Only setup-journal creates contexts, conversations, answers and notes; live-journal verifies saved data. Each fixture conversation must be in the first 20 conversations shown by its context overview.",
+    "Deploy the reviewed Journal candidate separately. The live runner checks the maintained explorer.js asset version fingerprint.",
+    "Live pagination verifies bounded pages and exact fixture totals; duplicate assistant answer IDs fail. Notes do not expose stable IDs in the UI, so visible note count consistency does not prove each note's identity. Identical note prose is allowed.",
+    "Use synthetic fixture content. Keep populated local configuration outside application checkouts, and protect it according to its actual contents.",
+    "Historical walkthrough values remain unverified candidates. They do not authorise use of protected demonstration applications."
+  ]
+}

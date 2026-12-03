@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "purpose": "Synthetic Journal regression adaptations of the booking-change service and Double Diamond scenarios; not an answer-led walkthrough replay or model-quality evaluation.",
+  "service": {
+    "title": "Booking changes - service continuity",
+    "question": "How might we help callers change their bookings without having to repeat their request when someone else takes over?",
+    "clarity": "emerging",
+    "objective": "Understand what the caller and service team need for clear confirmation and a useful handoff, then identify the next justified investigation.",
+    "person": "A fictional service owner",
+    "role": "Service owner learning with booking-system and customer-service teams",
+    "organisation": "Fictional services organisation",
+    "situation": "A fictional organisation has a phone menu, booking system and service team. A caller wants to change an appointment. The current request and status of proposed changes should remain clear when someone takes over. No real call or service improvement has been observed.",
+    "unknowns": "Where might a caller need to repeat information?\nWhat information and confirmation does each person need?\nWhat makes a handoff useful?",
+    "constraints": "Synthetic regression scenario; no real caller, appointment or customer data.\nNo live booking changes, connector configuration or permission changes.\nBooking decisions remain with authorised people and systems.\nDo not assume a cause, integration or measured improvement.",
+    "purpose": "Clarify the service problem and evidence needed to compare possible improvements.",
+    "horizon": "Exploration before choosing or testing an approach",
+    "topics": ["Business applications", "Human review", "Data integration"]
+  },
+  "options": {
+    "title": "Booking-service continuity - options and architecture",
+    "objective": "Understand the booking-change service problem, compare possible improvements and develop a candidate architecture with explicit assumptions.",
+    "purpose": "Clarify the service problem, compare options and identify a candidate architecture."
+  },
+  "questions": [
+    "How might we help callers change their bookings without having to repeat their request when someone else takes over?",
+    "What would we need to learn about the caller's current request before choosing a solution?",
+    "How could the receiving colleague distinguish a current request from a superseded request?",
+    "What information would make a booking-change handoff useful?",
+    "Which parts of a proposed booking change still require confirmation by authorised people or systems?",
+    "What assumptions would we need to check before comparing improvements?",
+    "How might a simple manual handoff compare with a system-assisted handoff?",
+    "What evidence could help us choose which option to investigate first?",
+    "How could an exploratory prototype make unresolved booking status visible without claiming a change succeeded?",
+    "What questions would a service owner ask when reviewing that prototype?",
+    "What remains uncertain and what small investigation could clarify the next service decision?"
+  ],
+  "other_question": "Which assumptions should be explicit when comparing possible booking-service architectures?",
+  "note_count": 21,
+  "note_template": "Synthetic Journal pagination note {number}: booking-change handoff scenario; a regression fixture, not an observed customer outcome."
+}

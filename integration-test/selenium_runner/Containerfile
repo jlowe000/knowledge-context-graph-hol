@@ -1,0 +1,19 @@
+FROM docker.io/library/python:3.13-slim-trixie
+
+# Chromium and its matching driver come from the same Debian repository.
+# The image receipt records actual installed versions; apt security updates
+# mean a rebuild is not claimed to be byte-for-byte reproducible.
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y chromium chromium-driver ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid 10001 runner \
+    && useradd --uid 10001 --gid 10001 --no-create-home runner
+WORKDIR /opt/kce-runner
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+COPY contracts.py runner.py setup_journal.py setup_fixture.py setup-scenarios.json secret-contract.json config-contract.json fixture.js ./
+COPY assets/ ./assets/
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HOME=/tmp/kce-runner-home
+USER 10001:10001
+ENTRYPOINT ["python", "runner.py"]
+CMD ["self-test"]

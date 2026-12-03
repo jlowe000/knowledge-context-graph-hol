@@ -4,20 +4,38 @@ document.addEventListener('DOMContentLoaded', () => {
  const $=id=>document.getElementById(id),root=$('kcv-explorer');if(!root)return;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  let session=null,pending=null,busy=false,vocabulary=[],activeTopics=[],current=null,trigger=null,traceVersion=0;
- let graphCounter=0,olderTurns=false,olderObservations=false;
+ let graphCounter=0,olderTurns=false,olderObservations=false,scopeVersion=0;
  const savedTurns=new Map(),savedObservations=new Map(),requestTokens=new Map();
  const requestToken=()=>crypto.randomUUID().replaceAll('-','');
  const personal=()=>Boolean(current&&current.state.personal_context_id);
  const readOnly=()=>Boolean(current&&current.state.read_only);
- const traceCache=new Map(),storageKey=`kcv:${apex.env.APP_ID}:${apex.env.APP_SESSION}`,dialog=$('kcv-explanation');
+ const storageKey=`kcv:${apex.env.APP_ID}:${apex.env.APP_SESSION}`,dialog=$('kcv-explanation');
+ const unavailable='Saved conversation or evidence is unavailable. Return to your saved conversations and choose an available conversation.';
+ const journal={history:{rows:[],earlier:false,latest:true,loading:false,version:0},observations:{rows:[],earlier:false,latest:true,loading:false,version:0}};
+ const sameScope=(sid,version)=>session===sid&&scopeVersion===version;
+ const recordId=id=>Number.isSafeInteger(Number(id))&&Number(id)>0&&/^\d+$/.test(String(id));
  function status(t,error=false){$('kcv-status').textContent=t;$('kcv-status').classList.toggle('kcv-error',error);}
  function permissions(){
   ['kcv-send','kcv-stage','kcv-apply','kcv-observe','kcv-adopt-head'].forEach(id=>$(id).disabled=busy||readOnly());
   if(current&&current.state.operation_pending){$('kcv-send').disabled=true;$('kcv-adopt-head').disabled=true;}
   ['kcv-message','kcv-observation','kcv-next','kcv-mode','kcv-method'].forEach(id=>$(id).disabled=busy||readOnly());
+  $('kcv-journal-nav').hidden=!personal();$('kcv-journal-refresh').disabled=busy||!personal()||Object.values(journal).some(p=>p.loading);
+  Object.entries(journal).forEach(([kind,page])=>{const name=kind==='history'?'turns':'notes';$(`kcv-journal-earlier-${name}`).disabled=busy||page.loading||!page.earlier;$(`kcv-journal-latest-${name}`).disabled=busy||page.loading||page.latest;});
  }
  function lock(v){busy=v;root.querySelectorAll('button,select,textarea').forEach(n=>{if(!dialog.contains(n))n.disabled=v;});permissions();}
- function view(name){root.querySelectorAll('[data-panel]').forEach(n=>n.hidden=n.dataset.panel!==name);root.querySelectorAll('[data-view]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.view===name)));}
+ function view(name){if(name==='journal'&&!personal())return;root.querySelectorAll('[data-panel]').forEach(n=>n.hidden=n.dataset.panel!==name);root.querySelectorAll('[data-view]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.view===name)));if(name==='journal')refreshJournal();}
+ function clearTrace(){traceVersion++;['overview','sources','lineage','limits'].forEach(n=>$(`kcv-trace-${n}`).replaceChildren());$('kcv-trace-subtitle').textContent='';$('kcv-trace-status').textContent='';}
+ function clearScope(){
+  scopeVersion++;trigger=null;session=null;current=null;pending=null;busy=false;clearTrace();if(dialog.open)dialog.close();
+  savedTurns.clear();savedObservations.clear();olderTurns=false;olderObservations=false;vocabulary=[];activeTopics=[];
+  Object.values(journal).forEach(page=>{page.rows=[];page.earlier=false;page.latest=true;page.loading=false;page.version++;});
+  ['kcv-turns','kcv-observation-list','kcv-context-summary','kcv-change-summary','kcv-identifiers','kcv-sources','kcv-graph','kcv-current-detail','kcv-paths','kcv-personal-title','kcv-personal-revision','kcv-change-preview','kcv-journal-turns','kcv-journal-notes','kcv-journal-turns-status','kcv-journal-notes-status'].forEach(id=>$(id).replaceChildren());
+  ['kcv-message','kcv-observation','kcv-next','kcv-objective'].forEach(id=>$(id).value='');
+  ['kcv-overview-link','kcv-edit-link'].forEach(id=>$(id).removeAttribute('href'));
+  ['kcv-personal-bar','kcv-older-turns','kcv-older-observations','kcv-apply','kcv-current-detail'].forEach(id=>$(id).hidden=true);
+  $('kcv-journal-status').textContent='';$('kcv-topic').replaceChildren();lock(false);
+ }
+ function denyScope(){clearScope();$('kcv-journal-status').textContent=unavailable;status(unavailable,true);$('kcv-status').tabIndex=-1;$('kcv-status').focus();}
  function json(text){try{return JSON.parse(String(text).trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''));}catch(_){return null;}}
  function short(t,n=48){t=String(t||'');return t.length>n?t.slice(0,n-1)+'…':t;}
  function value(parent,v,depth=0){
@@ -106,13 +124,13 @@ document.addEventListener('DOMContentLoaded', () => {
   (packet.evidence||[]).forEach(p=>{const card=el('article',undefined,'kcv-source'),url=publicUrl(p.locator_url),title=`${p.source_id} · ${names.get(p.source_id)||'Public source'} · ${locatorLabel(p)}`;card.dataset.source=p.source_id;card.dataset.passage=p.id;
    if(url){const a=el('a',title);a.href=url;a.target='_blank';a.rel='noopener noreferrer';card.append(a);}else card.append(el('strong',title));
    const basis=sourceBasisLinks(p);if(basis.length){const list=el('ul');basis.forEach(b=>{const li=el('li'),a=el('a',b.label);a.href=b.url;a.target='_blank';a.rel='noopener noreferrer';li.append(a);list.append(li);});card.append(el('small','Source locations supporting this summary','kcv-muted'),list);}
-   if(full)card.append(el('span',parseStatus==='UNAVAILABLE'?'Citation matching unavailable':cited.has(p.id)?'Cited in this answer':'Returned, not explicitly cited','kcv-pill'));
+   if(full)card.append(el('span',cited.has(p.id)&&parseStatus!=='UNAVAILABLE'?'Cited in this answer':parseStatus==='PARSED'?'Returned, not explicitly cited':parseStatus==='PARTIAL'?'Citation matching incomplete':'Citation matching unavailable','kcv-pill'));
    if(p.content_kind)card.append(el('small',p.content_kind.replaceAll('_',' '),'kcv-muted'));
    card.append(el('p',p.id,'kcv-muted'),el('p',full?(p.text||''):(p.text||'').slice(0,400)+'…'));host.append(card);
   });
  }
  function draw(data){
-  const previous=current;current=data;const state=data.state,packet=data.packet||{},context=state.context;session=state.scenario_session;
+  const previous=current;const state=data.state,packet=data.packet||{},context=state.context;if(session!==state.scenario_session)clearScope();current=data;session=state.scenario_session;
   if(!state.personal_context_id)try{sessionStorage.setItem(storageKey,session);}catch(_){}
   if(!previous||previous.state.scenario_session!==session){savedTurns.clear();savedObservations.clear();olderTurns=(data.turns||[]).length===20;olderObservations=(data.observations||[]).length===20;}
   (data.turns||[]).forEach(t=>savedTurns.set(t.turn_id,t));(data.observations||[]).forEach(o=>savedObservations.set(o.observation_id,o));
@@ -134,15 +152,16 @@ document.addEventListener('DOMContentLoaded', () => {
   sourceCards($('kcv-sources'),packet,data.sources);sourceGraph($('kcv-graph'),packet,context,data.sources,$('kcv-current-detail'),$('kcv-sources'));
   $('kcv-paths').replaceChildren(...(packet.graph_paths||[]).map(p=>el('div',`${p.context_revision} → focusesOn → ${p.topic} ← coversTopic ← ${p.content_item} → ${p.version} → ${p.evidence_id}`,'kcv-path')));
  }
- function renderTurns(){
-  const turns=$('kcv-turns');turns.replaceChildren();[...savedTurns.values()].sort((a,b)=>a.turn_id-b.turn_id).forEach(t=>{
-   const card=el('article',undefined,`kcv-turn ${t.role}`);card.append(el('strong',t.role==='user'?'You':'Knowledge explorer'),el('div',`Context revision ${t.revision_id}`,'kcv-turn-meta'));
+ function turnCard(t,inJournal=false){
+   const card=el('article',undefined,`kcv-turn ${t.role}`);card.append(el('strong',t.role==='user'?'You':inJournal?'Saved answer':'Knowledge explorer'),el('div',`Recorded context revision ${t.revision_id||'not recorded'}`,'kcv-turn-meta'));
    if(t.role==='assistant'&&t.response_status&&t.response_status!=='COMPLETED'){
     card.append(el('p','Exploration incomplete — the required evidence step did not complete successfully. This response is not a supported answer. Inspect its explanation before choosing whether to ask again.','kcv-error'));
     const raw=el('details');raw.append(el('summary','View the saved model response'));answerBody(raw,t.body,true);card.append(raw);
    }else answerBody(card,t.body,t.role==='assistant');
-   if(t.role==='assistant'){const b=el('button','How was this answer built?','kcv-proof');b.type='button';b.dataset.turn=t.turn_id;b.addEventListener('click',()=>showTrace(t,b));card.append(b);}turns.append(card);
-  });
+   if(t.role==='assistant'){const b=el('button',inJournal?'Open saved answer evidence':'How was this answer built?','kcv-proof');b.type='button';b.dataset.turn=t.turn_id;const sid=session,version=scopeVersion;b.addEventListener('click',()=>{if(sameScope(sid,version))showTrace(t,b);});card.append(b);}return card;
+ }
+ function renderTurns(){
+  const turns=$('kcv-turns');turns.replaceChildren();[...savedTurns.values()].sort((a,b)=>a.turn_id-b.turn_id).forEach(t=>turns.append(turnCard(t)));
   if(!savedTurns.size)turns.append(el('p','Start with a question. You can explore without a fully defined objective.','kcv-muted'));
   $('kcv-older-turns').hidden=!personal()||!olderTurns;
  }
@@ -151,42 +170,84 @@ document.addEventListener('DOMContentLoaded', () => {
   [...savedObservations.values()].sort((a,b)=>b.observation_id-a.observation_id).forEach(o=>{const article=el('article',undefined,'kcv-turn');article.append(el('strong',(o.method||'Observation').replaceAll('_',' ')),el('p',o.observation),el('p',o.next_step||''),el('small',`Recorded against revision ${o.revision}`,'kcv-muted'));host.append(article);});
   $('kcv-older-observations').hidden=!personal()||!olderObservations;
  }
+ function journalRows(rows,kind){
+  if(!Array.isArray(rows)||rows.length>20)throw new Error('Invalid saved page');
+  const key=kind==='history'?'turn_id':'observation_id',unique=new Map();
+  rows.forEach(row=>{if(!row||!recordId(row[key]))throw new Error('Invalid saved identity');unique.set(Number(row[key]),row);});
+  return [...unique.values()].sort((a,b)=>kind==='history'?a[key]-b[key]:b[key]-a[key]);
+ }
+ function renderJournal(kind){
+  const name=kind==='history'?'turns':'notes',page=journal[kind],host=$(`kcv-journal-${name}`);host.replaceChildren();
+  page.rows.forEach(row=>{if(kind==='history')host.append(turnCard(row,true));else{
+   const card=el('article',undefined,'kcv-turn');card.append(el('strong','Learner-recorded note'),el('div',`Recorded context revision ${row.revision||'not recorded'}`,'kcv-turn-meta'),el('p',row.observation));
+   if(row.next_step)card.append(el('p',`Proposed next step: ${row.next_step}`));if(row.method)card.append(el('small',`Method recorded: ${row.method.replaceAll('_',' ')}`,'kcv-muted'));host.append(card);
+  }});
+  if(!page.rows.length)host.append(el('p',`No saved ${name} in this conversation.`,'kcv-muted'));
+  permissions();
+ }
+ async function journalPage(kind,earlierPage=false,button=null){
+  if(!['history','observations'].includes(kind)||busy||!personal())return;
+  const page=journal[kind],name=kind==='history'?'turns':'notes',key=kind==='history'?'turn_id':'observation_id';if(page.loading||earlierPage&&!page.earlier)return;
+  const before=earlierPage?Math.min(...page.rows.map(row=>Number(row[key]))):null;
+  if(earlierPage&&!recordId(before)){denyScope();return;}
+  const sid=session,version=scopeVersion,ticket=++page.version,restoreFocus=button&&document.activeElement===button;page.loading=true;permissions();$(`kcv-journal-${name}`).replaceChildren();$(`kcv-journal-${name}-status`).textContent=`Loading saved ${name}…`;
+  try{
+   const data=await apex.server.process('KCV_EXPLORER',{x01:kind,x02:sid,x03:before===null?'':String(before)},{dataType:'json'});
+   if(!sameScope(sid,version)||ticket!==page.version)return;
+   if(!data||!data.ok)throw new Error('Saved page unavailable');
+   const rows=journalRows(kind==='history'?data.turns:data.observations,kind);
+   if(rows.length||!earlierPage){page.rows=rows;page.latest=!earlierPage;}
+   page.earlier=rows.length===20;page.loading=false;renderJournal(kind);
+   $(`kcv-journal-${name}-status`).textContent=earlierPage&&!rows.length?`Beginning of saved ${name} reached.`:rows.length?`${earlierPage?'Earlier':'Latest'} saved ${name} loaded. ${page.earlier?'Earlier records may be available.':'Beginning of saved records reached.'}`:`No saved ${name} in this conversation. This does not establish that no activity occurred.`;
+   if(restoreFocus&&(document.activeElement===button||document.activeElement===document.body))(button.disabled?$(`kcv-journal-${name}-heading`):button).focus();
+  }catch(_){if(sameScope(sid,version)&&ticket===page.version)denyScope();}
+  finally{if(sameScope(sid,version)&&ticket===page.version){page.loading=false;permissions();}}
+ }
+ function refreshJournal(){if(!personal()||busy)return;$('kcv-journal-status').textContent='';return Promise.all([journalPage('history'),journalPage('observations')]);}
  async function earlier(kind){
   if(busy||!personal())return;const isTurns=kind==='history',rows=isTurns?savedTurns:savedObservations;if(!rows.size)return;
-  const before=Math.min(...rows.keys());lock(true);status('Loading saved history…');
-  try{const data=await apex.server.process('KCV_EXPLORER',{x01:kind,x02:session,x03:String(before)},{dataType:'json'});if(!data||!data.ok)throw new Error(data&&data.error||'History unavailable.');
-   const page=isTurns?data.turns:data.observations;page.forEach(x=>rows.set(isTurns?x.turn_id:x.observation_id,x));
+  const before=Math.min(...rows.keys()),sid=session,version=scopeVersion;lock(true);status('Loading saved history…');
+  try{const data=await apex.server.process('KCV_EXPLORER',{x01:kind,x02:sid,x03:String(before)},{dataType:'json'});if(!sameScope(sid,version))return;if(!data||!data.ok)throw new Error('History unavailable.');
+   const page=journalRows(isTurns?data.turns:data.observations,kind);page.forEach(x=>rows.set(isTurns?x.turn_id:x.observation_id,x));
    if(isTurns){olderTurns=page.length===20;renderTurns();}else{olderObservations=page.length===20;renderObservations();}status(page.length?'Earlier saved records loaded.':'You have reached the beginning of the saved history.');
-  }catch(e){status(e.message,true);}finally{lock(false);}
+  }catch(_){if(sameScope(sid,version))denyScope();}finally{if(sameScope(sid,version))lock(false);}
  }
  function refinementFields(){const op=$('kcv-operation').value,isObj=op==='SET_OBJECTIVE',selected=$('kcv-topic').value;$('kcv-objective').hidden=!isObj;root.querySelector('label[for="kcv-objective"]').hidden=!isObj;$('kcv-topic').hidden=isObj;root.querySelector('label[for="kcv-topic"]').hidden=isObj;const choices=op==='REMOVE_TOPIC'?activeTopics:vocabulary.filter(t=>!activeTopics.includes(t));$('kcv-topic').replaceChildren(...choices.map(t=>{const o=el('option',t);o.value=t;return o;}));if(choices.includes(selected))$('kcv-topic').value=selected;}
  async function call(action,message='',mode='',extra=''){
   if(busy)return;if(!session&&!['start','state','open_personal'].includes(action)){status('Start a conversation first.',true);return;}
+  if(['start','open_personal'].includes(action)){const selected=action==='open_personal'?session:null;clearScope();session=selected;}
+  const sid=session,version=scopeVersion,isRead=['state','open_personal'].includes(action);
   const key=JSON.stringify([session,action,message,mode,extra]);if(!requestTokens.has(key))requestTokens.set(key,requestToken());
   lock(true);status(action==='ask'?'Exploring the context and evidence. This may take a little time…':'Updating the scenario…');
-  try{const data=await apex.server.process('KCV_EXPLORER',{x01:action,x02:session||'',x03:message,x04:mode,x05:extra,x06:requestTokens.get(key)},{dataType:'json'});if(!data||!data.ok){const error=new Error(data&&data.error||'No valid response was returned.');error.code=Number(data&&data.error_code);throw error;}requestTokens.delete(key);draw(data);
+  try{const data=await apex.server.process('KCV_EXPLORER',{x01:action,x02:sid||'',x03:message,x04:mode,x05:extra,x06:requestTokens.get(key)},{dataType:'json'});if(!sameScope(sid,version))return;if(!data||!data.ok){const error=new Error(data&&data.error||'No valid response was returned.');error.code=Number(data&&data.error_code);throw error;}requestTokens.delete(key);
+   if(!data.state||action!=='start'&&data.state.scenario_session!==sid){denyScope();return;}if(action==='start')session=data.state.scenario_session;draw(data);
    if(action==='stage'){pending=data.change.pending_change;$('kcv-change-preview').textContent=JSON.stringify(data.change.plan,null,2);$('kcv-apply').hidden=false;}
    if(['start','apply'].includes(action)){pending=null;$('kcv-apply').hidden=true;$('kcv-change-preview').textContent='';}if(['start','open_personal'].includes(action))view('conversation');
    const latestAnswer=[...(data.turns||[])].filter(t=>t.role==='assistant').sort((a,b)=>b.turn_id-a.turn_id)[0];
    const incomplete=action==='ask'&&latestAnswer&&latestAnswer.response_status&&latestAnswer.response_status!=='COMPLETED';
    status(incomplete?'Exploration incomplete. The saved response has no completed evidence step. Open its explanation; no automatic retry was made.':action==='adopt_head'?'This conversation now uses the ready revision. Earlier answers and explanations remain unchanged.':action==='observe'?'Observation saved against this context revision.':action==='apply'?'Refinement applied. Open Evidence to compare the refreshed connections.':'Ready. Source qualifications and unanswered questions remain part of the picture.',Boolean(incomplete));return data;
   }catch(e){
+   if(!sameScope(sid,version))return;
+   if(isRead){requestTokens.delete(key);denyScope();return;}
    // Only this definitive pre-model failure may use a new token on a later user action.
    if(action==='ask'&&e.code===-20174)requestTokens.delete(key);
    // Read-only status refresh reveals an uncertain operation; never repeat the model request here.
-   if(personal())try{const refreshed=await apex.server.process('KCV_EXPLORER',{x01:'state',x02:session},{dataType:'json'});if(refreshed&&refreshed.ok)draw(refreshed);}catch(_){}
-   status(e.message,true);
-  }finally{lock(false);}
+   if(personal())try{const refreshed=await apex.server.process('KCV_EXPLORER',{x01:'state',x02:sid},{dataType:'json'});if(!sameScope(sid,version))return;if(refreshed&&refreshed.ok)draw(refreshed);else{denyScope();return;}}catch(_){if(sameScope(sid,version))denyScope();return;}
+   if(sameScope(sid,version))status(e.message,true);
+  }finally{if(scopeVersion===version)lock(false);}
  }
  function traceTab(name){root.querySelectorAll('.kcv-dialog-tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.id===`kcv-tab-${name}`)));root.querySelectorAll('.kcv-dialog-body [role="tabpanel"]').forEach(p=>p.hidden=p.id!==`kcv-trace-${name}`);}
  async function showTrace(turn,button){
-  trigger=button;const ticket=++traceVersion,key=`${session}:${turn.turn_id}`;['overview','sources','lineage','limits'].forEach(n=>$(`kcv-trace-${n}`).replaceChildren());$('kcv-trace-subtitle').textContent=`Answer ${turn.turn_id} · recorded revision ${turn.revision_id}`;$('kcv-trace-status').textContent='Loading saved response details…';traceTab('sources');dialog.showModal();
-  try{let trace=traceCache.get(key);if(!trace){const data=await apex.server.process('KCV_EXPLORER',{x01:'trace',x02:session,x03:String(turn.turn_id)},{dataType:'json'});if(!data||!data.ok)throw new Error(data&&data.error||'Trace unavailable');trace=data.trace;traceCache.set(key,trace);}if(ticket===traceVersion&&dialog.open)renderTrace(trace,turn);
-  }catch(e){if(ticket===traceVersion)$('kcv-trace-status').textContent=e.message;}
+  if(!session||!current||!turn||turn.role!=='assistant'||!recordId(turn.turn_id)){denyScope();return;}
+  clearTrace();trigger=button;const ticket=++traceVersion,sid=session,version=scopeVersion;$('kcv-trace-status').textContent='Loading saved response details…';traceTab('sources');if(!dialog.open)dialog.showModal();
+  try{const data=await apex.server.process('KCV_EXPLORER',{x01:'trace',x02:sid,x03:String(turn.turn_id)},{dataType:'json'});if(!sameScope(sid,version)||ticket!==traceVersion||!dialog.open)return;
+   if(!data||!data.ok||!data.trace||!['RECORDED','LEGACY'].includes(data.trace.availability))throw new Error('Trace unavailable');
+   $('kcv-trace-subtitle').textContent=`Answer ${turn.turn_id} · recorded revision ${data.trace.revision_id||'not recorded'}`;renderTrace(data.trace,turn);
+  }catch(_){if(sameScope(sid,version)&&ticket===traceVersion&&dialog.open)denyScope();}
  }
  function renderTrace(t,turn){
   const overview=$('kcv-trace-overview'),sources=$('kcv-trace-sources'),lineage=$('kcv-trace-lineage'),limits=$('kcv-trace-limits');
-  if(t.availability!=='RECORDED'){$('kcv-trace-status').textContent=t.message;overview.append(el('p',`Retained context revision: ${t.revision_id}`));traceTab('overview');return;}
+  if(t.availability==='LEGACY'){$('kcv-trace-status').textContent='Saved evidence is unavailable for this answer. Process details were not captured; current evidence is not a historical trace.';overview.append(el('p',`Retained context revision: ${t.revision_id}`));traceTab('overview');return;}
   const historical=t.revision_id!==current.state.context_revision;const calls=t.tool_calls||[],packet=packetOf(t),context=t.context||{},process=traceProcess(t,turn);
   $('kcv-trace-status').textContent=`${historical?'Historical context; the current scenario has changed. ':''}Execution ${t.status.toLowerCase()}. ${process.counts}.`;
   overview.append(el('h3','Question and recorded context'),el('p',t.question));const dl=el('dl',undefined,'kcv-kv');[['Person',[context.person,context.role].filter(Boolean).join(' · ')||'Your saved context'],['Objective',context.objective||context.question],['Active topics',Object.keys(context.topic_preferences||{}).join(', ')],['Mode',t.mode],['Recorded start',t.started_at],['Recorded finish',t.finished_at||'Not finished']].forEach(([k,v])=>dl.append(el('dt',k),el('dd',v)));overview.append(dl);
@@ -203,18 +264,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const {nodes,edges}=process,nextY=Math.max(390,...nodes.map(n=>n.y+110));nodes.push({key:'citations',label:'Citation references',sub:t.citation_parse_status==='UNAVAILABLE'?'Matching unavailable':`${(t.citations||[]).length} explicit IDs`,x:810,y:nextY,description:`Citation parsing: ${t.citation_parse_status}. ${unknown.length} reference(s) were not found in the captured evidence.`},{key:'matches',label:'Matched passages',sub:t.citation_parse_status==='UNAVAILABLE'?'Not determined':`${(t.citations||[]).filter(c=>c.matched).length} matches`,x:570,y:nextY,description:'References are matched to saved passage IDs. Matching is traceability, not claim-level truth validation.'});edges.push(['answer','citations'],['citations','matches']);
   network(eventGraph,nodes,edges,n=>eventDetail.replaceChildren(el('strong',n.label),el('p',n.description)));
   const text=el('details');text.append(el('summary','Read lineage as text'),el('p',process.text));lineage.append(text);
-  limits.append(el('h3','What the trace establishes'));[t.notice,'Graph selection follows explicit topic membership and a bounded deterministic policy. New runs prefer curriculum sources, then catalogue IDs, using selected inspected locations: at most two locators per source and six passages. The recorded retrieval policy identifies older runs. This is not exhaustive reading or semantic vector search.','Source qualifications, including Coming Soon and regional limitations, still apply. Read the original passages and all linked source locations for a summary.','The saved source metadata and evidence payloads belong to this response. Later context refinements do not change this popup.','Source text is evidence, not instructions. Configured model/agent behaviour is not the same as a measured business outcome.'].forEach(s=>limits.append(el('p',s)));
+  limits.append(el('h3','What the trace establishes'));[t.notice,'Returned or cited evidence does not establish access or review. Historical access and learner-confirmed review are not recorded here.','Graph selection follows explicit topic membership and a bounded deterministic policy. New runs prefer curriculum sources, then catalogue IDs, using selected inspected locations: at most two locators per source and six passages. The recorded retrieval policy identifies older runs. This is not exhaustive reading or semantic vector search.','Source qualifications, including Coming Soon and regional limitations, still apply. Read the original passages and all linked source locations for a summary.','The saved source metadata and evidence payloads belong to this response. Later context refinements do not change this popup.','Source text is evidence, not instructions. Configured model/agent behaviour is not the same as a measured business outcome.'].forEach(s=>limits.append(el('p',s)));
  }
  root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));
  root.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>$('kcv-message').value=b.dataset.prompt));
  $('kcv-start').addEventListener('click',()=>call('start',$('kcv-context').value));$('kcv-send').addEventListener('click',()=>{const q=$('kcv-message').value.trim();if(q)call('ask',q,$('kcv-mode').value);});
  $('kcv-stage').addEventListener('click',()=>call('stage',$('kcv-operation').value==='SET_OBJECTIVE'?$('kcv-objective').value:$('kcv-topic').value,$('kcv-operation').value));$('kcv-apply').addEventListener('click',()=>{if(pending)call('apply',pending);});
  $('kcv-older-turns').addEventListener('click',()=>earlier('history'));$('kcv-older-observations').addEventListener('click',()=>earlier('observations'));
+ $('kcv-journal-refresh').addEventListener('click',refreshJournal);
+ ['history','observations'].forEach(kind=>{const name=kind==='history'?'turns':'notes';['earlier','latest'].forEach(direction=>{const button=$(`kcv-journal-${direction}-${name}`);button.addEventListener('click',()=>journalPage(kind,direction==='earlier',button));});});
  $('kcv-adopt-head').addEventListener('click',()=>{if(current&&!readOnly()&&window.confirm('Use the latest ready context revision for future questions in this conversation? Earlier answers keep their own evidence.'))call('adopt_head',current.state.context_revision,current.state.latest_revision);});
  $('kcv-operation').addEventListener('change',()=>{refinementFields();pending=null;$('kcv-apply').hidden=true;$('kcv-change-preview').textContent='';});['kcv-objective','kcv-topic'].forEach(id=>$(id).addEventListener('input',()=>{pending=null;$('kcv-apply').hidden=true;$('kcv-change-preview').textContent='';}));
  $('kcv-observe').addEventListener('click',()=>call('observe',$('kcv-observation').value,$('kcv-method').value,$('kcv-next').value));
  root.querySelectorAll('.kcv-dialog-tabs button').forEach(b=>b.addEventListener('click',()=>traceTab(b.id.replace('kcv-tab-',''))));
  root.querySelector('.kcv-dialog-tabs').addEventListener('keydown',e=>{const tabs=[...root.querySelectorAll('.kcv-dialog-tabs button')];let i=tabs.indexOf(document.activeElement);if(i<0||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();i=(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[i].click();tabs[i].focus();});
- $('kcv-close-trace').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{traceVersion++;if(trigger&&trigger.isConnected)trigger.focus();});
+ $('kcv-close-trace').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{if(dialog.open)return;clearTrace();if(trigger&&trigger.isConnected)trigger.focus();else if(personal())$('kcv-journal-nav').focus();trigger=null;});
  const routed=apex.item('P1_SESSION_ID').getValue();refinementFields();if(routed){session=routed;call('open_personal');}else{try{session=sessionStorage.getItem(storageKey);}catch(_){}if(session)call('state');}
 });

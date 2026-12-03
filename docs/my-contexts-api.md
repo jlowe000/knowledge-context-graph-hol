@@ -1,4 +1,6 @@
-# My Contexts API: v2.0.0 C3 candidate
+# My Contexts API and saved-conversation journal
+
+The current source candidate adds a read-only **Journal** for one selected owned conversation, using the existing history, observation and saved-trace APIs. It introduces no database migration or new retained record. Native compilation, authenticated behavior, query performance and installation of this change remain unverified; the earlier records below apply to their tested versions. The learner release and native exports have not been updated for this candidate.
 
 The C3/R7 source adds [local hybrid context search](context-search.md) and objective previews to the personal journey; its [native search and scoped browser checks passed](../db/verification/context-search-validation.json). The [deletion record](../db/verification/context-delete-validation.json) retains R5's successful native upgrade/repeat and runtime tests with permanent-delete browser confirmation still pending. Earlier [fresh deployment](../db/verification/fresh-dev-validation.json) and [R4](../db/verification/c3-r4-validation.json) records retain their own scope. Capabilities describe permitted actions, not a promise that every input is valid or every generated answer is correct.
 
@@ -58,7 +60,7 @@ The journal and resource manifest are `KCV_CONTEXT_DELETIONS` and `KCV_CONTEXT_D
 | `adopt_head(session, expected_revision, token, expected_head)` | Explicitly moves this conversation to the head the user reviewed. Both pinned revision and target head must still match. Earlier turns remain unchanged. |
 | `collections(context)`, `collection_topics(context, collection)` | Returns ready collection options and the selected collection's eligible topic vocabulary. |
 | `conversations(context, before?)` | Array of up to 20 conversations, newest first; use the last session ID as the next cursor. |
-| `history(session, before?)` | Up to 20 earlier turns, returned in chronological order; use the lowest displayed turn ID as the next cursor. |
+| `history(session, before?)` | Up to 20 turns from the latest or requested earlier window, returned in ascending recorded turn-ID order; use the lowest displayed turn ID as the next cursor. |
 | `observations(session, before?)` | Up to 20 observations, newest first; use the lowest displayed observation ID as the next cursor. |
 | `revisions(context, before?)` | Up to 50 revisions, newest first; use the last revision ID as the next cursor. |
 | `operations(context)` | Inspect unfinished publication/model operations and running/uncertain answers. It does not perform recovery. |
@@ -68,6 +70,18 @@ The journal and resource manifest are `KCV_CONTEXT_DELETIONS` and `KCV_CONTEXT_D
 The current native UI publishes from the overview without an initiating conversation. Therefore **all existing conversations remain pinned** after Apply; use **Use the latest ready revision** in a conversation to adopt explicitly. Changing collection/topics requires **Refresh preview for selected collection and topics**, inspection of the new before/after values, then **Apply reviewed context**. A stale preview is rejected.
 
 `KCV_SCENARIO.ASK(session, message, mode, token)` handles personal answers and preserves the explicit sample route. `OBSERVE(session, method, observation, next_step, token)` saves a revision-linked observation. The personal editor uses the full preview/apply API; legacy sample `STAGE_CHANGE`/`APPLY_CHANGE` rejects personal sessions. `KCV_APEX.DISPATCH` validates an attached session before conversation actions and routes history, observations, evidence and answer traces through the same authorization boundary.
+
+## Read-only journal projection
+
+**Journal** displays saved conversation turns separately from saved notes and proposed next steps. Each family has its own window of at most 20 records. **Earlier turns** or **Earlier notes** uses the lowest displayed ID as that family's cursor; **Latest turns** or **Latest notes** requests a fresh first window. Turns appear in ascending turn-ID order within a window; notes appear in descending observation-ID order. These IDs order records within their own family and do not establish a shared chronology. History payloads do not supply dates or explicit question/answer pairing, so the journal does not infer either from adjacent records.
+
+Entering or refreshing Journal and using any page control makes fresh authorized reads. The server checks ownership, authenticated attachment and current context availability, and validates each cursor inside the selected conversation. A cursor from another conversation is invalid even when both conversations have the same owner. An exactly full final window may need one empty Earlier request to establish the beginning; after that successful read, the last nonempty window remains visible and Earlier is disabled. Loaded rows are not a total-history count.
+
+**Open saved answer evidence** requests the saved `trace` for the selected conversation and assistant turn every time. `KCV_TRACE.RESPONSE_TRACE` resolves the assistant turn and saved execution within that conversation. It preserves the recorded answer, revision, captured question/context and evidence; later context adoption does not replace them. Reopening never calls `ask`, current evidence retrieval or regeneration as a fallback. Opening the conversation itself still establishes the existing authenticated attachment and may commit that attachment; “no model request” does not mean zero database writes.
+
+An authorized legacy answer may have no captured trace. Its permitted saved text and revision remain available with a capture-gap notice. A denied, missing or unavailable target instead clears scoped content and shows generic recovery guidance without target details. Switching conversations, denial or closing a pending explanation invalidates late responses so they cannot repopulate the old view. Archived contexts remain readable under the existing lifecycle; pending/completed deletion blocks ordinary content reads. This candidate adds no per-source withdrawal policy or new retention behavior.
+
+Returned/supplied evidence, matched citations and learner review are different facts. Partial or unavailable citation parsing cannot support a definitive “not cited” claim. Historical access requests and learner-confirmed review are not recorded here; opening a source link does not establish that it was read. Notes and proposed next steps are learner records, not verified outcomes or completed actions. The journal covers available saved records and captured traces, with gaps and an unknown collection start; it adds no activity telemetry, persistent journal copy, cross-conversation view or export.
 
 ## Evidence and model continuation
 

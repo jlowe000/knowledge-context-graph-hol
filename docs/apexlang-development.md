@@ -4,7 +4,9 @@ The v2 application is authored directly under `apex/application/`. SQL/PLSQL sti
 
 ## Current candidate
 
-The v2.1.0 source has versioned native SQL/APEXlang exports with 11 pages and 16 maintained assets. Native application-only import/export, ZIP validation and all four curated-package deployment routes passed within the prepared-environment scopes in [the packaging plan](apex-led-release-packaging-plan.md). Local release promotion is approved; remote publication is a separate action.
+The current source candidate adds **Journal** on page 1 for one selected owned conversation. It reuses saved turns, notes and answer traces, with separate bounded pages and fresh access checks on entry, paging and reopening. See the [journal API contract](my-contexts-api.md#read-only-journal-projection) and [pending manual checks](my-contexts-manual-test.md#review-a-saved-conversation-in-journal). No new schema, service, retained journal copy or export is introduced.
+
+The existing v2.1.0 native SQL/APEXlang exports have 11 pages and 16 maintained assets and predate the journal changes. Native application-only import/export, ZIP validation and all four curated-package deployment routes passed for those earlier inputs within the prepared-environment scopes in [the packaging plan](apex-led-release-packaging-plan.md). Those results and any prior promotion approval do not apply to this modified source. On 3 December 2026, native APEXlang compilation and SQLcl deployment to an isolated test application, plus authenticated Journal browser checks, passed for the selected candidate and route. App Builder ZIP/Supporting Objects learner installation, query performance, human usability and human learning remain unverified. The learner release is unchanged; do not present this dev candidate as a new learner installation package.
 
 Historical v2.0.0 R7 adds local context search and saved-objective previews on page 10. Its [validation record](../db/verification/context-search-validation.json) reports native upgrade/repeat, search regressions, APEX import with nine pages/seven assets/33 parsed components, and scoped browser search/filter checks. The [R5 deletion record](../db/verification/context-delete-validation.json) retains successful native tests and browser review/Cancel; permanent-delete browser confirmation remains pending.
 
@@ -18,7 +20,7 @@ The preceding [fresh R4 deployment](../db/verification/fresh-dev-validation.json
 | 13 — Context overview | Draft/ready status, edit, archive/restore, duplicate, activation, new/reopened conversations, revision paging and interrupted-operation review. |
 | 14 — Sample Contexts | Deliberate copying into an owned draft, with fictional identity/background cleared by the API. |
 | 15 — Delete context | Owner-checked counts and permanent-delete confirmation; unfinished cleanup is routed here for explicit retry. |
-| 1 — Conversation | Specialized conversation, evidence and answer explanations for either an owned personal conversation or an explicit fictional sample. |
+| 1 — Conversation | Specialized conversation, evidence and answer explanations for either an owned personal conversation or an explicit fictional sample; the source candidate adds a read-only Journal for owned personal conversations. |
 
 Saving drafts may refresh embeddings with the local database model; it makes no chat/GenAI request or RDF graph. The library combines text and local semantic search over owned saved drafts, with an objective preview and explicit coverage notice. Its API result is computed once per request and reused by the report and pagination controls. Applying a reviewed draft publishes a private immutable context revision; it does not modify public source knowledge. Existing conversations remain pinned until the user selects **Use the latest ready revision**. A shared application login is one identity; separate people require separate application accounts.
 
@@ -50,6 +52,19 @@ The connected C3 metadata check used SQLcl `26.3.1.0`, build `26.3.1.301.1413`, 
 Keep `.apx` files UTF-8 with LF line endings, as specified in `.gitattributes`; this compiler reports syntax errors for CRLF input. The native reports allow up to four UTF-8 bytes per permitted character for short fields and use SQL `VARCHAR2(32767)` for longer values. Target acceptance must verify that size is supported and that multibyte text survives save, list, overview and editor round trips. The API also limits the combined draft to 16,000 UTF-8 bytes, so several individually valid fields can still exceed the total limit and require shortening.
 
 APEXlang commands compile the application and execute generated PL/SQL during import. This does not make hand-written `wwv_flow_imp_page` calls the authoring source. See [Oracle's command reference](https://docs.oracle.com/en/database/oracle/sql-developer-command-line/26.1/sqcug/commands-overview-apexlang.html) and [APEXlang component reference](https://docs.oracle.com/en/database/oracle/apex/26.1/apxln/index.html).
+
+### Local journal checks
+
+The maintained surfaces are `apex/application/pages/p00001-home.apx`, `apex/explorer.js` and `apex/explorer.css`. The corresponding files under `apex/application/shared-components/static-files/` are generated copies. After synchronizing assets and updating explicit page cache hashes, run these commands from the source checkout with Python and Node available:
+
+```text
+python scripts/build_apex.py --check
+node --test tests/test_explorer_trace.js tests/test_explorer_journal.js
+python -m unittest discover -s tests -p test_evidence_ui.py -v
+python -m unittest discover -s tests -p test_apex_authoring.py -v
+```
+
+These local checks use synthetic fixtures and inspect maintained/generated source. They do not connect to a database or request model answers. Preserve the distinction between a mocked denial and executed Oracle authorization: native identity/lifecycle checks, authenticated browser behavior, query cost, keyboard usability and clean/upgrade installation still require their own evidence. A source change also makes earlier native export receipts stale; do not regenerate a positive receipt from these local checks.
 
 ## Database API boundary
 

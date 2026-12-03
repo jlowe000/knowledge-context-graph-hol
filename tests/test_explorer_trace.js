@@ -64,7 +64,7 @@ test('an absent capture stays visibly incomplete', () => {
 async function failingCall(code, action = 'ask') {
   let requests = 0;
   const requestTokens = new Map();
-  const context = vm.createContext({ busy: false, session: 'S1', requestTokens,
+  const context = vm.createContext({ busy: false, session: 'S1', scopeVersion: 0, sameScope: () => true, requestTokens,
     requestToken: () => '0123456789abcdef0123456789abcdef', lock: () => {}, status: () => {}, personal: () => false,
     apex: { server: { process: async () => { requests++; return { ok: false, error: 'Synthetic failure', error_code: code }; } } } });
   vm.runInContext(section(' async function call(', ' function traceTab('), context);

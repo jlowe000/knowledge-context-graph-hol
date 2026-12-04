@@ -1,6 +1,6 @@
 # SQL catalogue and execution order
 
-App-only learners run no SQL. Developer learners use [Understand the collection](../labs/understand-collection/understand-collection.md). Facilitators choose [APEX-led or SQL-first, clean or upgrade](installation-paths.md); never run every file alphabetically. This v2.1.0 distribution's four prepared-environment path tests passed within the scopes in [validation](scenario-validation.md).
+App-only learners run no SQL. Developer learners use [Understand the collection](../labs/understand-collection/understand-collection.md). Facilitators choose [APEX-led or SQL-first, clean or upgrade](installation-paths.md); never run every file alphabetically. Review the [current route results and execution-client limits](scenario-validation.md) before following the selected sequence.
 
 Use Run Statement for complete bind-bearing blocks, excluding the trailing slash. Use Run Script/F5 for generated schema parts and explicitly script-mode files. Read each result before the next step.
 
@@ -20,13 +20,13 @@ Use Run Statement for complete bind-bearing blocks, excluding the trailing slash
 
 Manual credential creation, 05_profile_worksheet.sql, 06_register_profile.sql, 02_network.sql, 10_load_github.sql and standalone agent registration remain available for separately chosen [headless/diagnostic alternatives](authentication.md). They are not additional steps in the normal app-guided setup sequence. Retain existing profile/data/registrations on upgrade.
 
-A manual sql/queries/00_test_genai.sql greeting is an optional diagnostic model call, not the v2.1 setup-test receipt. Avoid duplicating calls when the required setup test already passed.
+A manual sql/queries/00_test_genai.sql greeting is an optional diagnostic model call, not the setup-test receipt. Avoid duplicating calls when the required setup test already passed.
 
 ## SQL-first upgrade
 
-Follow [v2.0.0 to v2.1.0](migrate-to-v2.1.md): verify the published baseline, apply the upgrade parts and full verifier, replace the **same app ID** with [20_upgrade_apex.sql](../sql/install/20_upgrade_apex.sql), run 03 binding and complete only missing readiness in the runtime app as the workspace-administrator installer. Preserve credentials, collection and personal history. Use bounded REGISTER_RUNTIME only when required components are missing; do not rerun fresh registrations blindly.
+Follow [v2.1.0 to v2.2.0](migrate-to-v2.2.md): verify the published baseline, apply the upgrade parts and full verifier, replace the **same app ID** with [20_upgrade_apex.sql](../sql/install/20_upgrade_apex.sql), run 03 binding and complete only missing readiness in the runtime app as the workspace-administrator installer. Preserve credentials, collection and personal history. Use bounded REGISTER_RUNTIME only when required components are missing; do not rerun fresh registrations blindly.
 
-The v1 completion/adoption helpers are not part of this v2.1 package. Use the [published v2.0.0 bridge](migrate-to-v2.md), with that package's matching scripts, before upgrading again. Unknown or partial checkpoints need maintainer review.
+The v1 completion/adoption helpers are not part of this v2.2 package. Use the [published bridges](migrate-to-v2.md), with each package's matching scripts, before upgrading again. Unknown or partial checkpoints need maintainer review.
 
 Combined 00_install_schema/01_upgrade_schema files use the same ordered payloads as their parts; select one transport. Recovery is a response to an identified failed step, not permission to clear receipts or rerun all raw SQL.
 

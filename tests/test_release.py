@@ -3,6 +3,9 @@ import hashlib
 import json
 import re
 from pathlib import Path
+import shutil
+import stat
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -13,6 +16,8 @@ from kcv import pipeline as p
 from scripts.build_release import build, validate, distribution_metadata, compare_accepted_package
 from scripts import build_release_sql
 from scripts import build_database_installers as migrations
+from scripts import build_release as release_builder
+from scripts.release_profiles import release_profile
 from tests.test_release_apex_led import package_fixture
 
 
@@ -27,20 +32,92 @@ def decoded_clob(text, variable):
     return ''.join(result)
 
 
+def is_link_or_reparse(path):
+    """Keep fixture path checks compatible with supported Python 3.11+."""
+    metadata = path.lstat()
+    return stat.S_ISLNK(metadata.st_mode) or bool(
+        getattr(metadata, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def distribution_fixture(source, target):
+    """Copy explicit public inputs; never scan untracked experiments or work.
+
+    Existing public editorial basis files are controlled test dependencies.
+    Native exports and learner-documentation review below are synthetic test
+    inputs, not evidence that the current product is ready for distribution.
+    """
+    source, target = source.resolve(), target.resolve()
+    tracked = subprocess.run(['git', '-C', str(source), 'ls-files', '-z', '--', '.',
+                              ':(exclude)experiments', ':(exclude)agent-work'],
+                             check=True, capture_output=True).stdout.decode().split('\0')
+    paths = {name for name in tracked if name}
+    manifest = json.loads((source/'db/manifest.json').read_text(encoding='utf-8'))
+    profile = release_profile((source/'VERSION').read_text().strip())
+    for item in manifest['migrations']:
+        paths.update((item['payload'], item['verification'],
+                      f"db/generated/{item['id']}.sql", f"db/recovery/{item['id']}.sql"))
+        if 'source_path' in item:
+            paths.add(item['source_path'])
+    paths.add(profile.acceptance_path)
+    paths.add('scripts/release_profiles.py')
+    controlled_basis = {'work/catalog-passages.json', 'work/passages.json'}
+    paths.update(controlled_basis)
+    for name in sorted(paths):
+        relative = Path(name)
+        if (relative.is_absolute() or '..' in relative.parts
+                or relative.parts[0] in {'experiments', 'agent-work', '.git'}
+                or (relative.parts[0] == 'work' and name not in controlled_basis)):
+            raise ValueError('Unexpected distribution fixture input: '+name)
+        original, destination = source/relative, target/relative
+        if (not original.resolve().is_relative_to(source) or not destination.resolve().is_relative_to(target)
+                or any(is_link_or_reparse(p)
+                       for p in (original, *original.parents) if p.is_relative_to(source))):
+            raise ValueError('Distribution fixture input is not a local ordinary file: '+name)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(original, destination)
+    if profile.documentation_review_required:
+        # Historical templates are reused only to exercise package curation and
+        # links. This fixture does not review or publish their current prose.
+        for relative in profile.migration_documents:
+            path = target/'release-docs'/relative
+            if not path.exists():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text('# Synthetic migration guide\n\nFixture only; no installation acceptance.\n',
+                                encoding='utf-8', newline='\n')
+        for path in (target/'release-docs').rglob('*.md'):
+            text = path.read_text(encoding='utf-8')
+            path.write_text(text.replace('migrate-to-v2.1.md', 'migrate-to-v2.2.md'),
+                            encoding='utf-8', newline='\n')
+        path = target/profile.acceptance_path
+        record = json.loads(path.read_text(encoding='utf-8'))
+        record['learner_documentation'] = {
+            'product_version': profile.version, 'status': 'passed', 'pending_checks': [],
+            'fixture_only': True,
+            'template_files': {'release-docs/'+name: hashlib.sha256(
+                (target/'release-docs'/name).read_bytes()).hexdigest()
+                for name in release_builder.selected_documents(profile)}}
+        path.write_text(json.dumps(record), encoding='utf-8', newline='\n')
+    return target
+
+
 class ReleaseTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.temporary = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.temporary.cleanup)
+        source = distribution_fixture(release_builder.ROOT, Path(cls.temporary.name)/'source')
         # Fixture for dataset/distribution regression only. Real engine-export
         # gating is exercised separately; this mock is never an acceptance receipt.
         with patch('scripts.build_release.verify_upgrade_export', return_value={'fixture_only': True}), \
              patch('scripts.build_release.reviewed_apexlang_package', return_value=package_fixture()), \
-             patch('scripts.build_apex_worksheet.verify_upgrade_export', return_value={'fixture_only': True}):
+             patch('scripts.build_apex_worksheet.verify_upgrade_export', return_value={'fixture_only': True}), \
+             patch('scripts.build_release.ROOT', source), \
+             patch('scripts.build_apex_worksheet.ROOT', source), \
+             patch('scripts.build_release.source_snapshot', return_value={
+                 'commit': '0'*40, 'branch': 'fixture', 'dirty': True, 'changed_paths': [],
+                 'eligible_source_tree_sha256': '0'*64, 'fixture_only': True,
+                 'ignored_private_work_included': False}):
             cls.folder = build(Path(cls.temporary.name) / 'release')
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.temporary.cleanup()
 
     def test_release_is_complete_without_developer_or_private_files(self):
         names = {f.relative_to(self.folder).as_posix() for f in self.folder.rglob('*') if f.is_file()}
@@ -87,6 +164,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertIsInstance(provenance['source']['dirty'],bool)
         self.assertFalse(provenance['acceptance']['package_generation_is_deployment_acceptance'])
         self.assertFalse(provenance['source']['ignored_private_work_included'])
+        self.assertTrue(provenance['source']['fixture_only'])
         for key,path in [('application_export_sha256','apex/kcv-explorer.sql'),
                          ('schema_manifest_sha256','db/manifest.json'),
                          ('dataset_manifest_sha256','data/load/manifest.json')]:
@@ -95,6 +173,11 @@ class ReleaseTests(unittest.TestCase):
     def test_release_has_complete_ordered_parts_and_guarded_runtime_targets(self):
         manifest=json.loads((self.folder/'db/manifest.json').read_text())
         parts=json.loads((self.folder/'sql/install/schema-parts/manifest.json').read_text())
+        parts_readme=(self.folder/'sql/install/schema-parts/README.md').read_text(encoding='utf-8')
+        self.assertEqual(parts['product_version'],'2.2.0')
+        self.assertIn('the verified published v2.1.0 baseline with valid migration receipts',parts_readme)
+        self.assertNotIn('00_adopt_schema_baseline.sql',parts_readme)
+        self.assertNotIn('optional-baseline completion',parts_readme)
         self.assertEqual(parts['ready_checkpoint'],manifest['migrations'][-1]['id'])
         for route in ('fresh','upgrade'):
             records=parts['routes'][route]
@@ -288,6 +371,20 @@ class ReleaseTests(unittest.TestCase):
 
 
 class ReleasePackagingGuardTests(unittest.TestCase):
+    def test_fixture_path_check_needs_no_path_is_junction_api(self):
+        # The 3.11 interface has lstat(), but no Path.is_junction(). Include
+        # Windows reparse and POSIX symlink results without needing OS grants.
+        for metadata, expected in (
+                (SimpleNamespace(st_mode=stat.S_IFREG), False),
+                (SimpleNamespace(st_mode=stat.S_IFDIR), False),
+                (SimpleNamespace(st_mode=stat.S_IFLNK), True),
+                (SimpleNamespace(st_mode=stat.S_IFDIR,
+                                 st_file_attributes=stat.FILE_ATTRIBUTE_REPARSE_POINT), True)):
+            path = SimpleNamespace(lstat=lambda: metadata)
+            with self.subTest(metadata=metadata):
+                self.assertFalse(hasattr(path, 'is_junction'))
+                self.assertEqual(is_link_or_reparse(path), expected)
+
     def test_publication_requires_clean_source_and_both_accepted_routes(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)

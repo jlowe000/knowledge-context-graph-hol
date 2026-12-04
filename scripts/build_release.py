@@ -28,6 +28,7 @@ from scripts import build_database_installers as migrations
 from scripts import build_release_sql
 from scripts import build_apexlang_zip as apexlang_zip
 from scripts.build_v1_baseline_completion import build as verify_optional_baseline
+from scripts.release_profiles import release_profile, APEX_LED_ROUTES
 
 LABS = ['introduction', 'prepare-environment', 'provision-database',
         'configure-database', 'load-knowledge', 'deploy-explorer',
@@ -69,7 +70,7 @@ VALIDATION_RECORDS = [
     'release-v2-paths-validation.json',
 ]
 
-# These additions belong only to the prepared v2.1 experience. Developer
+# These additions belong to explicitly supported APEX-led releases. Developer
 # schema/proxy bootstraps and contributor plans remain outside the distribution.
 APEX_LED_SQL_FILES = [
     'admin/12_prepare_apexlang_rest.sql', 'admin/13_create_builder_login.sql',
@@ -86,17 +87,18 @@ RELEASE_DOCUMENTS = ['README.md', 'apex/README.md'] + [
     'scenario-validation', 'screenshots', 'sql-catalogue', 'ui-walkthrough', 'upstream-comparison')]
 APEX_LED_DOCUMENTS = ['docs/'+name+'.md' for name in (
     'apex-led-installation', 'apex-led-upgrade', 'apex-led-administrator-preparation',
-    'deployment-setup', 'deployment-recovery', 'migrate-to-v2.1', 'oracle-apex-skills')]
+    'deployment-setup', 'deployment-recovery', 'oracle-apex-skills')]
 APEX_LED_ARCHIVE = 'apex/kcv-explorer.apx.zip'
 APEX_LED_RECEIPT = 'apex/apexlang-validation.json'
-V21_ACCEPTANCE = 'db/verification/release-v2.1-paths-validation.json'
-V21_ROUTES = ('apex_led_clean', 'apex_led_upgrade', 'sql_first_clean', 'sql_first_upgrade')
+# Compatibility names for historical callers; current selection uses profiles.
+V21_ACCEPTANCE = release_profile('2.1.0').acceptance_path
+V21_ROUTES = APEX_LED_ROUTES
 TEXT_SUFFIXES = {'.md', '.json', '.sql', '.js', '.css', '.svg', '.ttl', '.owl',
                  '.xml', '.rq', '.csv', '.txt', '.yml', '.yaml', '.toml', '.nt', '.trig'}
 
 
 def apex_led_version(version):
-    return version.split('.')[:2] == ['2', '1']
+    return release_profile(version).apex_led
 
 
 def build_sql_first_app_installers(installer, *, include_script_inputs=False):
@@ -117,7 +119,38 @@ def build_sql_first_app_installers(installer, *, include_script_inputs=False):
 
 
 def validation_path(version):
-    return V21_ACCEPTANCE if apex_led_version(version) else 'db/verification/release-v2-paths-validation.json'
+    return release_profile(version).acceptance_path
+
+
+def selected_documents(profile):
+    return RELEASE_DOCUMENTS + (APEX_LED_DOCUMENTS + list(profile.migration_documents)
+                               if profile.apex_led else [])
+
+
+def require_distribution_documentation(root, profile):
+    """Check exact reviewed templates; hashes attest review, not prose correctness."""
+    if not profile.documentation_review_required:
+        return
+    path = root/profile.acceptance_path
+    record = json.loads(checked_validation_record(path)) if path.is_file() else {}
+    reviewed = record.get('learner_documentation', {})
+    message = (f'{profile.version} learner documentation is not reviewed/ready; refresh the learner '
+               'templates and migration guide, independently review their routes/claims and record '
+               'their exact hashes before assembling a package. Historical 2.1 evidence is not 2.2 acceptance.')
+    if (record.get('format_version') != 1 or record.get('product_version') != profile.version
+            or not isinstance(reviewed, dict) or reviewed.get('product_version') != profile.version
+            or reviewed.get('status') != 'passed' or reviewed.get('pending_checks') != []):
+        raise ValueError(message)
+    expected = reviewed.get('template_files')
+    names = {'release-docs/'+name for name in selected_documents(profile)}
+    if not isinstance(expected, dict) or set(expected) != names:
+        raise ValueError(message + ' Reviewed template inventory differs from the selected profile.')
+    for name, sha in expected.items():
+        template = root/name
+        if (not template.is_file() or template.is_symlink() or not isinstance(sha, str)
+                or not re.fullmatch(r'[a-f0-9]{64}', sha)
+                or hashlib.sha256(template.read_bytes()).hexdigest() != sha):
+            raise ValueError(message + ' Missing or changed template: '+name)
 
 
 def normalize_release_text(stage):
@@ -153,8 +186,10 @@ def reviewed_apexlang_package(root, version, archive_path, receipt_path, canonic
     The canonical input is inspected locally, never copied to the release. A
     native validation receipt does not certify either deployment route.
     """
+    if not release_profile(version).apex_led:
+        raise ValueError(f'{version} does not support APEX-led packaging')
     if not all((archive_path, receipt_path, canonical_path)):
-        raise ValueError('v2.1 packaging requires --apexlang-zip, --apexlang-receipt and '
+        raise ValueError(f'{version} packaging requires --apexlang-zip, --apexlang-receipt and '
                          '--apexlang-canonical reviewed inputs; generation is not acceptance')
     archive_path, receipt_path, canonical_path = map(Path, (archive_path, receipt_path, canonical_path))
     if not archive_path.is_file() or archive_path.is_symlink():
@@ -343,6 +378,7 @@ def validate(folder):
 
 def distribution_metadata(root, snapshot, version, prepare_publication=False):
     """Separate a local publication package from candidate and remote state."""
+    profile = release_profile(version)
     if not prepare_publication:
         return {'candidate_label': version+'-dev', 'distribution_status': 'unpromoted_candidate'}
     if snapshot.get('dirty') is not False:
@@ -354,16 +390,17 @@ def distribution_metadata(root, snapshot, version, prepare_publication=False):
         raise ValueError('Publication packaging requires a version-specific acceptance record: '+validation_path(version))
     record_text = checked_validation_record(record_path)
     record = json.loads(record_text)
-    if apex_led_version(version):
+    if profile.apex_led:
         if (record.get('format_version') != 1 or record.get('product_version') != version
                 or record.get('status') != 'passed' or record.get('pending_checks') != []
                 or record.get('publication_approved') is not True
                 or any(record.get('routes', {}).get(route, {}).get('status') != 'passed'
                        or record['routes'][route].get('pending_checks') != []
-                       or ('upgrade' in route and record['routes'][route].get('from_product_version') != '2.0.0')
-                       for route in V21_ROUTES)
+                       or ('upgrade' in route and record['routes'][route].get('from_product_version') != profile.upgrade_from)
+                       for route in profile.required_routes)
                 or not record.get('accepted_runtime_files')):
-            raise ValueError('v2.1 publication requires explicit four-route acceptance and publication approval')
+            raise ValueError(f'{version} publication requires explicit four-route acceptance and publication approval; '
+                             f'direct upgrades must identify origin {profile.upgrade_from}')
         return {'release_label': version, 'distribution_status': 'prepared_for_publication',
                 'publication': {'remote_state': 'not_checked', 'push_performed': False, 'tag_created': False,
                                 'acceptance_record_sha256': hashlib.sha256(record_text.encode()).hexdigest(),
@@ -383,16 +420,16 @@ def distribution_metadata(root, snapshot, version, prepare_publication=False):
                                     'compare runtime artifacts with the accepted package before publishing.'}}
 
 
-def runtime_inventory(stage):
+def runtime_inventory(stage, version):
     """Stable acceptance boundary without a self-hash of its own receipt."""
     excluded = {'release-provenance.json', 'release-manifest.json',
-                'generated/build-report.json', V21_ACCEPTANCE}
+                'generated/build-report.json', validation_path(version)}
     return {path.relative_to(stage).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
             for path in sorted(stage.rglob('*')) if path.is_file()
             and path.suffix.lower() != '.md' and path.relative_to(stage).as_posix() not in excluded}
 
 
-def validate_sql_first_transport(route, route_record, actual):
+def validate_sql_first_transport(route, route_record, actual, *, product_version):
     """Validate reviewed transport attestations against packaged file hashes.
 
     Target-filled copies remain private. Their execution/derivation evidence is
@@ -404,7 +441,7 @@ def validate_sql_first_transport(route, route_record, actual):
     """
     def require(ok, detail):
         if not ok:
-            raise ValueError('v2.1 SQL-first transport acceptance '+detail+': '+route)
+            raise ValueError('SQL-first transport acceptance '+detail+': '+route)
 
     def digest(value):
         return isinstance(value, str) and re.fullmatch(r'[a-f0-9]{64}', value) is not None
@@ -418,6 +455,12 @@ def validate_sql_first_transport(route, route_record, actual):
     transport = installation.get('transport_acceptance', {})
     require(isinstance(transport, dict) and transport.get('status') == 'passed',
             'requires an observed execution record')
+    client = transport.get('execution_client')
+    # The published 2.1 record predates this field. Preserve its attestation
+    # without assigning an inferred client; new evidence must name the client.
+    legacy_client = product_version == '2.1.0' and 'execution_client' not in transport
+    require(legacy_client or client in ('SQLcl', 'Database Actions'),
+            'requires an explicit supported execution client')
     require(transport.get('evidence_basis') == 'reviewed_attestation',
             'must identify its external evidence as a reviewed attestation')
     source = transport.get('source_template_path')
@@ -434,6 +477,9 @@ def validate_sql_first_transport(route, route_record, actual):
     derivation = transport.get('derivation', {})
     require(isinstance(derivation, dict), 'has an invalid derivation record')
     kind = derivation.get('kind')
+    if client == 'SQLcl':
+        require(mode == 'Run Script' and kind == 'designated_nonsecret_input_substitutions',
+                'requires SQLcl full-script substitution evidence')
     if kind == 'unchanged':
         require(not source.endswith('_script.sql') and mode == 'Run Statement'
                 and transport['executed_variant_sha256'] == source_sha,
@@ -470,30 +516,40 @@ def validate_sql_first_transport(route, route_record, actual):
     require(seen == remaining, 'does not cover the other packaged submission form')
 
 
-def compare_v21_acceptance(root, stage):
-    record = json.loads(checked_validation_record(root/V21_ACCEPTANCE))
-    actual = runtime_inventory(stage)
+def compare_route_acceptance(root, stage, version):
+    profile = release_profile(version)
+    if not profile.apex_led:
+        raise ValueError(f'{version} uses the accepted-release-commit comparison')
+    record = json.loads(checked_validation_record(root/profile.acceptance_path))
+    if record.get('product_version') != version or record.get('format_version') != 1:
+        raise ValueError('Route acceptance record has the wrong version or format')
+    actual = runtime_inventory(stage, version)
     expected = record.get('accepted_runtime_files', {})
     if (not expected or set(expected) != set(actual)
             or any(not isinstance(value, str) or not re.fullmatch(r'[a-f0-9]{64}', value)
                    or value != actual[name] for name, value in expected.items())):
-        raise ValueError('v2.1 runtime differs from its accepted package; four-route acceptance must identify these artifacts')
+        raise ValueError(f'{version} runtime differs from its accepted package; four-route acceptance must identify these artifacts')
     common = {'db/manifest.json', 'sql/install/02_verify_schema.sql'}
-    for route in V21_ROUTES:
+    for route in profile.required_routes:
         required = common | ({APEX_LED_ARCHIVE, APEX_LED_RECEIPT} if route.startswith('apex_led_') else {
             'apex/kcv-explorer.sql', 'apex/export-validation.json',
             'sql/install/03_bind_deployment_owner.sql'})
         observed = record['routes'][route].get('artifacts', {})
         if not required <= set(observed) or any(name not in actual or sha != actual[name] for name, sha in observed.items()):
-            raise ValueError('v2.1 route acceptance does not identify its recorded artifacts: '+route)
+            raise ValueError(f'{version} route acceptance does not identify its recorded artifacts: '+route)
         if route.startswith('sql_first_'):
-            validate_sql_first_transport(route, record['routes'][route], actual)
+            validate_sql_first_transport(route, record['routes'][route], actual, product_version=version)
     return {'comparison': 'passed', 'accepted_runtime_files': len(actual),
-            'routes': list(V21_ROUTES), 'acceptance_record': V21_ACCEPTANCE,
+            'routes': list(profile.required_routes), 'acceptance_record': profile.acceptance_path,
             'sql_first_transport_evidence': 'reviewed_attestation',
             'scope': 'Exact non-document runtime hashes are machine-checked. SQL-first execution and '
                      'derivation evidence are reviewed attestations; external evidence files are not '
                      'revalidated by this builder. Generation does not create deployment acceptance.'}
+
+
+def compare_v21_acceptance(root, stage):
+    """Retain the explicit historical API; new callers must select their target."""
+    return compare_route_acceptance(root, stage, '2.1.0')
 
 
 def compare_accepted_package(root, stage, commit):
@@ -571,18 +627,20 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
           apexlang_archive=None, apexlang_receipt=None, apexlang_canonical=None):
     output = Path(output).resolve()
     if output.exists(): raise ValueError('Use a new output folder; existing output is never deleted')
+    version_file = ROOT / 'VERSION'
+    version = version_file.read_text(encoding='utf-8').strip() if version_file.exists() else None
+    profile = release_profile(version)  # Reject unknown targets before any source scan or staging.
+    require_distribution_documentation(ROOT, profile)
     # Cover validation and copying with the same source snapshot. A changed
     # public input must never become the baseline after its access check.
     snapshot = source_snapshot(ROOT)
-    version = '1.0.0'
+    if not version_file.is_file() or version_file.read_text(encoding='utf-8').strip() != version:
+        raise ValueError('Source version changed during contract selection; rebuild from a stable reviewed tree')
+    require_distribution_documentation(ROOT, profile)
     receipt = None
     apexlang = None
-    version_file = ROOT / 'VERSION'
     if version_file.exists():
-        version = version_file.read_text(encoding='utf-8').strip()
-        if not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version):
-            raise ValueError('VERSION must use major.minor.patch')
-        if apex_led_version(version):
+        if profile.apex_led:
             # Missing ZIP inputs must fail with the new route's actionable gate,
             # rather than reporting only the unrelated historical SQL export.
             apexlang = reviewed_apexlang_package(ROOT, version, apexlang_archive,
@@ -595,7 +653,7 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
     if prepare_publication and not apex_led_version(version) and not accepted_release_commit:
         raise ValueError('Supply the full accepted release commit for publication comparison')
     if apex_led_version(version) and accepted_release_commit:
-        raise ValueError('v2.1 uses its four-route artifact record; the v2.0 publication-only commit gate is separate')
+        raise ValueError(f'{version} uses its four-route artifact record; the v2.0 publication-only commit gate is separate')
     if (ROOT / 'data/public-content-summaries.json').exists():
         from kcv.editorial import validate_summary_basis
         validate_summary_basis(ROOT)
@@ -662,10 +720,13 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
             (stage/APEX_LED_ARCHIVE).parent.mkdir(parents=True, exist_ok=True)
             (stage/APEX_LED_ARCHIVE).write_bytes(apexlang['archive_bytes'])
             write(stage/APEX_LED_RECEIPT, apexlang['receipt_text'])
-            current_acceptance = json.loads(checked_validation_record(ROOT/V21_ACCEPTANCE))
+            current_acceptance = json.loads(checked_validation_record(ROOT/profile.acceptance_path))
             if current_acceptance.get('product_version') != version or current_acceptance.get('format_version') != 1:
-                raise ValueError('v2.1 candidate acceptance record has the wrong version or format')
-            copy(V21_ACCEPTANCE)
+                raise ValueError(f'{version} candidate acceptance record has the wrong version or format')
+            copy(profile.acceptance_path)
+            for relative in profile.historical_acceptance_paths:
+                checked_validation_record(ROOT/relative)
+                copy(relative)
         for name in VALIDATION_RECORDS + (['apex-led-candidate-validation.json'] if apexlang else []):
             relative = 'db/verification/' + name
             checked_validation_record(ROOT / relative)
@@ -688,7 +749,7 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
         for name in ['model.svg']:
             copy('generated/' + name)
         # Release documentation is maintained separately from contributor docs.
-        for relative in RELEASE_DOCUMENTS + (APEX_LED_DOCUMENTS if apexlang else []):
+        for relative in selected_documents(profile):
             source = ROOT/'release-docs'/relative
             target = stage/relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -769,7 +830,7 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
             if apexlang:
                 verify_publication_versions(stage, version)
             distribution['publication']['accepted_runtime_comparison'] = (
-                compare_v21_acceptance(ROOT, stage) if apex_led_version(version)
+                compare_route_acceptance(ROOT, stage, version) if profile.apex_led
                 else compare_accepted_package(ROOT, stage, accepted_release_commit))
         write(stage/'release-provenance.json', json.dumps({
             'format_version': 1, 'product_version': version,
@@ -814,7 +875,7 @@ if __name__ == '__main__':
     parser.add_argument('--accepted-release-commit',
                         help='Full commit of the accepted same-version package; publication changes must preserve its runtime')
     parser.add_argument('--apexlang-zip', type=Path,
-                        help='Explicit reviewed native APEXlang ZIP; copied without byte changes (required for v2.1)')
+                        help='Explicit reviewed native APEXlang ZIP; copied without byte changes for APEX-led profiles')
     parser.add_argument('--apexlang-receipt', type=Path,
                         help='Public native export/ZIP validation and provenance receipt for this exact archive')
     parser.add_argument('--apexlang-canonical', type=Path,

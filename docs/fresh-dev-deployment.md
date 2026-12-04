@@ -2,7 +2,7 @@
 
 Use this route to install the maintained dev application into a **new schema and APEX workspace on an existing ADB Serverless database**. It preserves other schemas, applications and their data. It does not provision a new database or repeat Java enablement. The curated release has its own [APEX-led and SQL-first learning/deployment experience](../release-docs/docs/installation-paths.md).
 
-**Current dev contract:** use an unused build-named owner and workspace, identified by `<KCV_SCHEMA>`, for the v2.1.0 schema ending at `2.1.0-apl-r4-ready` and the 11-page application with 16 maintained assets. The [build lifecycle guide](dev-build-lifecycle.md) defines the naming, replacement and retirement process. A replacement build gets a new identity; an in-place migration preserves the existing identity and saved work. The historical direct DEV-led rehearsal below is not a new v2.1.0 Liquibase acceptance claim.
+**Current dev contract:** use an unused build-named owner and workspace, identified by `<KCV_SCHEMA>`, for the unreleased v2.2.0 schema: 124 migrations ending at `2.2.0-release-ready`, plus the matching 11-page application with 16 maintained assets. The [packaging contract](branch-workflow.md#supported-packaging-contracts) separates this requirement from native/package acceptance. The [build lifecycle guide](dev-build-lifecycle.md) defines naming, replacement and retirement. A replacement gets a new identity; an in-place migration preserves existing identity and saved work. The historical direct DEV-led rehearsal below is not a v2.2.0 Liquibase acceptance claim.
 
 **25 November 2026 validation:** a fresh build from dev commit `32e111f6340ab97beb0720dc867e7c2ab8ab46ae` passed the schema-only owner/workspace setup, Liquibase installation, owner-local model access, public data load, local search and native APEXlang import. It had 96 COMPLETE project receipts, 97 Liquibase changesets, zero invalid objects, nine pages and seven assets. Native grounded-answer checks passed initial, adopted-revision and provider-history-expiry requests. The signed-in browser passed sample/personal navigation, draft publication, evidence graphs, explicit adoption, a grounded follow-up, semantic search and reopening historical evidence. See the [validation scope](dev-build-lifecycle.md#validation-scope) for limits.
 
@@ -95,7 +95,7 @@ lb update -changelog-file db/changelog.xml
 @sql/install/02_verify_schema.sql
 ```
 
-Expected current contract: 121 COMPLETE project migration receipts, the `2.1.0-apl-r4-ready` checkpoint and zero invalid project objects. Use the full verifier; Liquibase's bookkeeping count is separate. Repeat `lb update` and the verifier: no pending migration should execute. Inspect SQLcl output for errors as well as its process exit code. Follow [migration failure/recovery](database-migrations.md#failure-and-recovery) if a step fails; do not clear checksums or fabricate receipts.
+Expected current contract: 124 COMPLETE project migration receipts, the `2.2.0-release-ready` checkpoint and zero invalid project objects. Use the full verifier; Liquibase's bookkeeping count is separate. Repeat `lb update` and the verifier: no pending migration should execute. Inspect SQLcl output for errors as well as its process exit code. Follow [migration failure/recovery](database-migrations.md#failure-and-recovery) if a step fails; do not clear checksums or fabricate receipts.
 
 Migrations already install the tables, packages, dataset importer and tool functions. Do not run `01_objects.sql`, `03_tools.sql`, `06_dataset_import.sql` or individual scenario package files over them. The remaining steps configure runtime services and data, which migrations deliberately do not create.
 
@@ -117,22 +117,15 @@ Expected: both `KCV_DEV_WORKSPACE_CREATED=<KCV_WORKSPACE>` and `KCV_DEV_WORKSPAC
 
 Explicit enablement matters: an earlier rehearsal left the workspace inactive after ADD_WORKSPACE. The combined creation/enablement bootstrap passed for the numbered build. If an existing workspace is inactive, inspect and enable that exact workspace; do not rerun ADD_WORKSPACE or change its owner authentication model.
 
-Create a native APEX workspace-administrator account, such as `KCV_INSTALLER`, in this workspace through **APEX Administration Services → Manage Workspaces → Manage Developers and Users**. Give it the workspace-administrator rights required by Deployment setup. A developer-only or app-only account is insufficient. This is an APEX account, not the schema owner or the ADMIN database connection. The account's name alone grants no rights. Database SSO access to Builder is separate and is not needed merely to use the installed app's setup page.
+Prefer **SQLcl for dev account administration**, using the [saved direct ADMIN connection](dev-connection-setup.md#configure-the-temporary-database-privately) and a reviewed private-input client that supplies password values as prepared binds. SQLcl does not display Worksheet bind dialogs, and the launcher does not supply account-password binds. Keep those values out of SQL literals, command arguments and recorded output. If a private-input client is unavailable, use the interactive browser alternative below.
 
-Create a separate app-only end user privately through APEX Administration Services, or use this block in the **ADMIN Database Actions Worksheet**. Confirm the fresh workspace name first, select BEGIN through END without the final slash, and choose **Run Statement**. Enter and submit the password yourself in the private `KCV_APEX_PASSWORD` bind dialog:
+Create a native APEX workspace-administrator account, such as `KCV_INSTALLER`, in the exact new workspace. For SQLcl automation, select its security-group context and use [APEX_UTIL.CREATE_USER](https://docs.oracle.com/en/database/oracle/apex/26.1/aeapi/CREATE_USER-Procedure.html) with workspace-administrator/developer privileges, restricting `p_default_schema` and `p_allow_access_to_schemas` to `<KCV_SCHEMA>`. Check that the account is absent before creating it; do not reset an existing account. Deployment setup requires a workspace administrator; a developer-only or app-only account is insufficient. This API creates the APEX repository account, not a database login.
 
-```sql
-BEGIN
-  APEX_UTIL.SET_SECURITY_GROUP_ID(APEX_UTIL.FIND_SECURITY_GROUP_ID('<KCV_WORKSPACE>'));
-  APEX_UTIL.CREATE_USER(p_user_name=>'KCV_USER',p_web_password=>:KCV_APEX_PASSWORD,
-    p_developer_privs=>NULL,p_allow_app_building_yn=>'N',p_allow_sql_workshop_yn=>'N',
-    p_allow_team_development_yn=>'N',p_change_password_on_first_use=>'N');
-  COMMIT;
-END;
-/
-```
+Only if the chosen import method needs ADB's database-SSO Builder sign-in, verify the corresponding installer database login. The parameterized [13_create_builder_login.sql](../sql/admin/13_create_builder_login.sql) accepts `KCV_INSTALLER_USER` and private `KCV_BUILDER_PASSWORD`; it creates an absent login with CREATE SESSION only and refuses an existing one. It does not grant workspace membership. A SQLcl import followed by runtime Deployment setup does not require this Builder login. Follow the [Builder and runtime sign-in distinction](../release-docs/docs/apex-led-administrator-preparation.md#3-create-the-workspace-and-accounts) for the credentials-first ADB entry.
 
-Expected: a new end-user account only in the fresh workspace. An existing username is not reset. The shared [app-user script](../sql/admin/08_create_apex_app_user.sql) now takes KCV_SCHEMA, KCV_WORKSPACE and KCV_APP_USER plus the private password bind. Use those actual target names when choosing that Worksheet path; its default workspace is not this isolated dev workspace. Use a separate app account for each person. Keep passwords in the private input interface; database proxy access is not an application password.
+Create each separate app-only learner with the guarded [08_create_apex_app_user.sql](../sql/admin/08_create_apex_app_user.sql), supplying `KCV_SCHEMA`, `KCV_WORKSPACE`, `KCV_APP_USER` and private `KCV_APEX_PASSWORD` through the same private-bind client. Use the actual target names: blank nonsecret values select the historical KCV_LAB/KCV_KNOWLEDGE defaults. Expected: a new end-user account only in the selected workspace, with no reset of an existing username. Use a separate app account for each person; database proxy access is not an application password.
+
+**Interactive browser alternative:** create the installer through **APEX Administration Services → Manage Workspaces → Manage Developers and Users**, with workspace-administrator rights and private password entry. For the app-only account, load the complete `08_create_apex_app_user.sql` block in **ADMIN Database Actions Worksheet**, select DECLARE through END without the final slash, and choose **Run Statement**. Match the target and password inputs to their bind names. Database Actions remains the preferred SQL interface in the general learner release guide; this is an alternative to the dev automation path above.
 
 ## 6. Validate and import a new APEX application
 
@@ -143,7 +136,7 @@ apex validate -input apex/application -workspace <KCV_WORKSPACE>
 apex import -input apex/application -workspace <KCV_WORKSPACE> -schema <KCV_SCHEMA> -id <KCV_APP_ID> -alias <KCV_APP_ALIAS> -name "Knowledge Context Explorer"
 ```
 
-Use `<KCV_APP_ID>` only after checking it is unused; choose another unused ID for each replacement build. Import can replace an existing selected application. The historical v2.0.0 numbered-build rehearsal used direct ADMIN with explicit targets and produced nine pages and seven static assets, with the existing `regionBody` deprecation warning. Current v2.1.0 metadata identifies 11 pages and 16 maintained assets. Inspect the output and installed target rather than relying only on SQLcl's process exit code. See [APEXlang authoring](apexlang-development.md) for engine export and receipt requirements.
+Use `<KCV_APP_ID>` only after checking it is unused; choose another unused ID for each replacement build. Import can replace an existing selected application. The historical v2.0.0 numbered-build rehearsal used direct ADMIN with explicit targets and produced nine pages and seven static assets, with the existing `regionBody` deprecation warning. Current v2.2 source retains 11 pages and 16 maintained assets; its native acceptance must identify the actual source and route. Inspect the output and installed target rather than relying only on SQLcl's process exit code. See [APEXlang authoring](apexlang-development.md) for engine export and receipt requirements.
 
 The earlier owner-proxy import/activation failure is retained in the validation record. The cause was workspace inactivity, confirmed through the public APEX error message. After ENABLE_WORKSPACE, `APEX_UTIL.SET_WORKSPACE` succeeded in the same true-owner proxy identity. NO AUTHENTICATION and proxy access required no change. The actual app import in this rehearsal used direct ADMIN with explicit targets; successful owner workspace activation does not itself constitute a separate owner-import test.
 

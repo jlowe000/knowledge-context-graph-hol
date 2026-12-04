@@ -74,6 +74,9 @@ def build(root, output, target_bytes=PART_TARGET_BYTES):
         result['routes'][route] = rows
     (output/'manifest.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8', newline='\n')
     upgrade_start = (
+        'the verified published v2.1.0 baseline with valid migration receipts. Older installations must first '
+        'follow the published upgrade guides to reach v2.1.0; direct v1/v2.0-to-v2.2 acceptance is not claimed. '
+        if manifest['target_product_version'] == '2.2.0' else
         'the verified published v2.0 baseline with valid migration receipts. A v1 installation must first '
         'follow the pinned published v2.0 bridge; direct v1-to-v2.1 acceptance is not claimed. '
         if manifest['target_product_version'].split('.')[:2] == ['2', '1'] else

@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "target_product_version": "2.1.0",
+  "target_product_version": "2.2.0",
   "status": "unreleased-apex-led-candidate",
   "baseline_product_version": "1.0.0",
   "baseline_source_commit": "cb4608c8b594d73e3908a63561cc963d386e52f8",
@@ -1887,6 +1887,57 @@
       "verification_sha256": "f9a69ec0454db98faa76a9113837122bf5f4bd1b34497b07134c002b771cef0b",
       "supersedes": [
         "2.1.0-apl-r4-004-backend-ready"
+      ],
+      "retirement_guards": [
+        "2.0.0-c3-unaccepted-suffix",
+        "2.1.0-apl-unaccepted-index-verifier"
+      ]
+    },
+    {
+      "id": "2.2.0-release-001-backend-ready",
+      "group": "feature",
+      "version": "2.2.0",
+      "payload": "db/changes/2.2.0-release/2.2.0-release-001-backend-ready.sql",
+      "verification": "db/changes/2.2.0-release/2.2.0-release-001-backend-ready.verify.sql",
+      "depends_on": [
+        "2.1.0-apl-r4-ready"
+      ],
+      "payload_sha256": "b85110b107629d057c80fea4dccba2bcfd7ae2706cf9e35b7f9b4d532bd16ccb",
+      "verification_sha256": "325b73e768c245856b0dfc1f2e5843635acd3ba07d4c2cf7acb5adc14485f5d6",
+      "supersedes": [
+        "2.1.0-apl-r4-ready"
+      ]
+    },
+    {
+      "id": "2.2.0-release-002-kcv_deploy_contract-package-body",
+      "group": "feature",
+      "version": "2.2.0",
+      "payload": "db/changes/2.2.0-release/2.2.0-release-002-kcv_deploy_contract-package-body.sql",
+      "verification": "db/changes/2.2.0-release/2.2.0-release-002-kcv_deploy_contract-package-body.verify.sql",
+      "depends_on": [
+        "2.2.0-release-001-backend-ready"
+      ],
+      "payload_sha256": "5023112b626527061487e6c9c7d4e18db32096eeff4ed25685cb86bbd9bce146",
+      "verification_sha256": "bebc9bd97618fcbecfd2e943930af2c0c7e237cde62f7a601264d3fbf9ebccca",
+      "supersedes": [
+        "2.1.0-apl-r4-005-kcv_deploy_contract-package-body"
+      ],
+      "source_path": "sql/generated/kcv_deploy_contract.body.sql",
+      "source_unit": 0
+    },
+    {
+      "id": "2.2.0-release-ready",
+      "group": "feature",
+      "version": "2.2.0",
+      "payload": "db/changes/2.2.0-release/2.2.0-release-ready.sql",
+      "verification": "db/changes/2.2.0-release/2.2.0-release-ready.verify.sql",
+      "depends_on": [
+        "2.2.0-release-002-kcv_deploy_contract-package-body"
+      ],
+      "payload_sha256": "b85110b107629d057c80fea4dccba2bcfd7ae2706cf9e35b7f9b4d532bd16ccb",
+      "verification_sha256": "15140f5455b404a5dbe684c081f3f30a0bb4ab7c5c01297c337d5756402d9059",
+      "supersedes": [
+        "2.2.0-release-001-backend-ready"
       ],
       "retirement_guards": [
         "2.0.0-c3-unaccepted-suffix",

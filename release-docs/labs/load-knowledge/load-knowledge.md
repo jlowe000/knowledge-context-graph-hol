@@ -39,7 +39,7 @@ For the separately chosen manual alternative:
 
 On a **clean** configured schema, run [03_scenario_agents.sql](../../sql/extensions/03_scenario_agents.sql) with F5 once. The script registers the prepared teams/tasks/tools using the existing profile. Do not rerun raw scenario-object, provenance or application-package creation scripts; the ordered schema installer already installed them.
 
-**Expected outcome:** registration completes. The application retrieves evidence before `KCV_GROUNDED_TEAM` generates an answer. Proposal handling retains the separate explorer team. An existing team is a reason to inspect an earlier run, not drop it. Existing installations use [migration](../../docs/migrate-to-v2.1.md) and the scoped registration refresh instead.
+**Expected outcome:** registration completes. The application retrieves evidence before `KCV_GROUNDED_TEAM` generates an answer. Proposal handling retains the separate explorer team. An existing team is a reason to inspect an earlier run, not drop it. Published v2.1 installations use [migration](../../docs/migrate-to-v2.2.md) and complete only missing registrations instead; older versions use the [supported bridges](../../docs/installation-paths.md#choose-the-experience-and-starting-state).
 
 ## Task 3: Complete deployment before scenario verification
 
@@ -58,4 +58,4 @@ Optionally run [verify_github_dataset.sql](../../integration-test/verify_github_
 ## Acknowledgements
 
 - **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — November 2026
+- **Last Updated** — December 2026

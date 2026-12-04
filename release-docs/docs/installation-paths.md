@@ -1,20 +1,20 @@
 # Choose an installation path
 
-**v2.1.0: all four prepared-environment deployment routes passed within their recorded scopes.** The [v2.1 validation record](../db/verification/release-v2.1-paths-validation.json) identifies the exact artifacts, execution forms, learner checks and bounded protected-build comparison. SQL-first clean acceptance used Worksheet plus genuine-owner SQLcl; combined schema-file transport remains unverified. Earlier r13 and [published v2.0.0 SQL-first tests](../db/verification/release-v2-paths-validation.json) remain separate evidence.
+**v2.2.0 distribution candidate; publication is not approved.** Review the [current route results and limits](scenario-validation.md) and [artifact-specific record](../db/verification/release-v2.2-paths-validation.json), including the actual SQL client and saved-work checks. Use the candidate only in the agreed test installation; historical passes do not approve it for publication.
 
 If you already have an app URL and individual login, go to [My Contexts](../labs/my-contexts/my-contexts.md). Installation is a facilitator task, not a requirement for every learner.
 
 ## Choose the experience and starting state
 
-| Experience | Empty project schema | Existing published v2.0.0 installation |
+| Experience | Empty project schema | Existing published v2.1.0 installation |
 | --- | --- | --- |
 | **APEX-led** | [New application ZIP](apex-led-installation.md), Supporting Objects **Install**, then guided setup | [Replace the same application](apex-led-upgrade.md), Supporting Objects **Upgrade**, then readiness |
-| **OCI / DBA-led** | [SQL-first clean installation](fresh-serverless-deployment.md) through Worksheet | [SQL-first v2.0.0 to v2.1.0 upgrade](migrate-to-v2.1.md), preserving the app ID |
+| **OCI / DBA-led** | [SQL-first clean installation](fresh-serverless-deployment.md) through Worksheet | [SQL-first v2.1.0 to v2.2.0 upgrade](migrate-to-v2.2.md), preserving the app ID |
 | **DEV-led** | [Dev deployment environment](https://github.com/jlowe000/knowledge-context-graph-hol/blob/dev/docs/fresh-dev-deployment.md) for your adaptation | Dev's immutable migration/development workflow |
 
-The package targets an **empty schema** or the **verified published v2.0.0 baseline**. These are the starting states used for the four passed rehearsals. Check the path record and its limits before using the package for a workshop.
+The package targets an **empty schema** or the **verified published v2.1.0 baseline**. Match the intended starting state to its [current route result and execution limits](scenario-validation.md) before using the package for a workshop.
 
-For v1, use the [historical bridge to published v2.0.0](migrate-to-v2.md), then choose the v2.0.0 to v2.1.0 path. Direct v1 to this package has not been established by the earlier v1-to-v2 test. Unknown, customised or partially failed schemas require review; do not guess a checkpoint.
+For v2.0, first use the complete [published v2.1 package](https://github.com/jlowe000/knowledge-context-graph-hol/tree/d762eb1706214231889b665b37ba24f820c9bfec) and its matching [upgrade selector](https://github.com/jlowe000/knowledge-context-graph-hol/blob/d762eb1706214231889b665b37ba24f820c9bfec/docs/installation-paths.md). For v1, complete the [historical bridge to published v2.0.0](migrate-to-v2.md) before that v2.1 step. Do not mix this package's SQL or ZIP with an older guide. Direct v2.0-to-v2.2 and v1-to-v2.2 upgrades are unsupported. Unknown, customised or partially failed schemas require review; do not guess a checkpoint.
 
 Clean means a new empty project schema, possibly on an approved existing database. It does not mean deleting an installation. Upgrades preserve the owner, workspace, app ID, accounts, collection, credentials, contexts, conversations and evidence.
 
@@ -35,7 +35,7 @@ Record the package version, source commit and artifact hashes privately. Use mat
 
 Stop if required files are absent. Do not substitute the new-app installer for an upgrade, mix branches or treat the Supporting Objects status label as full physical verification.
 
-The current target has **121 COMPLETE project migrations**, checkpoint `2.1.0-apl-r4-ready`, valid matching program source and no invalid project objects. Use the full verifier; a receipt count alone is insufficient. Worksheet installation does not need a Liquibase ledger.
+The v2.2 target requires **124 COMPLETE project migrations**, checkpoint `2.2.0-release-ready`, valid matching program source and no invalid project objects. This is the required result, not an observed installation. Use the full verifier; a receipt count alone is insufficient. Worksheet installation does not need a Liquibase ledger.
 
 Deployment names use the [target parameters](apex-led-administrator-preparation.md#2-choose-the-owner-route). Version numbers in checkpoint queries, supported upgrade baselines, compatibility requirements and published release links remain explicit: they identify the actual package contract or recorded evidence, rather than values to substitute for a new build.
 
@@ -49,6 +49,8 @@ Use one method per installation/loading step. Supporting Objects performs its ow
 
 Before upgrading, arrange a restorable backup/recovery plan and maintenance window. Keep the old app definition and privately record identities and work counts. An application export does not back up learner rows, native graphs, credentials or accounts.
 
-For the first v2.0.0 upgrade, stop learner traffic and let requests finish before changing code. New admission locks cannot coordinate an old-version request retroactively. Keep JAVAVM enabled. DDL/native operations may commit independently; browser cancellation or one rollback does not reverse an upgrade.
+Before upgrading, stop learner traffic and let requests finish before changing code. Keep JAVAVM enabled. DDL/native operations may commit independently; browser cancellation or one rollback does not reverse an upgrade.
 
 At a failure or timeout, stop dependent steps and use [recovery](deployment-recovery.md). Preserve receipts and codes; do not clear history, reset accounts, overwrite credentials or delete graphs to make checks pass.
+
+After either route, check [Journal](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) in an owned conversation and reopen its saved evidence. A missing Journal control is a package/application mismatch to investigate, not a reason to recreate conversations or ask their questions again.

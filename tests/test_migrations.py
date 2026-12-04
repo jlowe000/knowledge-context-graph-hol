@@ -299,22 +299,23 @@ class MigrationArtifactsTests(unittest.TestCase):
         from scripts.build_apex_supporting import contract_artifacts
         historical_bodies = ['2.1.0-apl-r1-006-kcv_deploy_contract-package-body',
                              '2.1.0-apl-r2-003-kcv_deploy_contract-package-body',
-                             '2.1.0-apl-r3-003-kcv_deploy_contract-package-body']
+                             '2.1.0-apl-r3-003-kcv_deploy_contract-package-body',
+                             '2.1.0-apl-r4-005-kcv_deploy_contract-package-body']
         historical_body = historical_bodies[-1]
         generated = contract_artifacts(ROOT,
-            through_migration='2.1.0-apl-r4-004-backend-ready',
-            target_version='2.1.0', target_checkpoint='2.1.0-apl-r4-ready',
+            through_migration='2.2.0-release-001-backend-ready',
+            target_version='2.2.0', target_checkpoint='2.2.0-release-ready',
             replaces_body_migration=historical_body)
         for suffix in ('spec', 'body'):
             name = f'kcv_deploy_contract.{suffix}.sql'
             self.assertEqual(generated[name], (ROOT / 'sql/generated' / name).read_bytes())
         metadata = json.loads(generated['manifest.json'])
         verified = {item['id'] for item in metadata['verified_migrations']}
-        self.assertEqual(len(verified), 119)
-        self.assertIn('2.1.0-apl-r4-004-backend-ready', verified)
+        self.assertEqual(len(verified), 122)
+        self.assertIn('2.2.0-release-001-backend-ready', verified)
         self.assertTrue(set(historical_bodies).issubset(verified))
-        self.assertNotIn('2.1.0-apl-r4-005-kcv_deploy_contract-package-body', verified)
-        self.assertNotIn('2.1.0-apl-r4-ready', verified)
+        self.assertNotIn('2.2.0-release-002-kcv_deploy_contract-package-body', verified)
+        self.assertNotIn('2.2.0-release-ready', verified)
         self.assertTrue(metadata['excludes_own_body'])
         self.assertEqual(metadata['replacement_contract']['historical_body_receipts_retained'], historical_bodies)
         self.assertEqual(metadata['replacement_contract']['physical_body_check_omitted'], historical_body)
@@ -328,7 +329,7 @@ class MigrationArtifactsTests(unittest.TestCase):
             contract_artifacts(ROOT, through_migration=historical_body)
         with self.assertRaisesRegex(ValueError, 'backend-ready'):
             contract_artifacts(ROOT,
-                through_migration='2.1.0-apl-r4-005-kcv_deploy_contract-package-body',
+                through_migration='2.2.0-release-002-kcv_deploy_contract-package-body',
                 replaces_body_migration=historical_body)
 
     def test_historical_r3_contract_still_regenerates_exact_frozen_body(self):
@@ -341,6 +342,16 @@ class MigrationArtifactsTests(unittest.TestCase):
         frozen = ROOT / 'db/changes/2.1.0-apl-r3/2.1.0-apl-r3-003-kcv_deploy_contract-package-body.sql'
         self.assertEqual(body.strip(), migration.read(frozen).strip())
 
+    def test_historical_r4_contract_still_regenerates_exact_frozen_body(self):
+        from scripts.build_apex_supporting import contract_artifacts
+        generated = contract_artifacts(ROOT,
+            through_migration='2.1.0-apl-r4-004-backend-ready',
+            target_version='2.1.0', target_checkpoint='2.1.0-apl-r4-ready',
+            replaces_body_migration='2.1.0-apl-r3-003-kcv_deploy_contract-package-body')
+        body = migration.sql_units(generated['kcv_deploy_contract.body.sql'].decode())[0]
+        frozen = ROOT / 'db/changes/2.1.0-apl-r4/2.1.0-apl-r4-005-kcv_deploy_contract-package-body.sql'
+        self.assertEqual(body.strip(), migration.read(frozen).strip())
+
     def test_credential_action_expands_only_operation_check_in_complete_table_contract(self):
         items = migration.validate_manifest(ROOT)['migrations']
         old = next(item for item in items if item['id']=='2.1.0-apl-004-kcv_deploy_runs')
@@ -350,7 +361,7 @@ class MigrationArtifactsTests(unittest.TestCase):
         self.assertNotEqual(before, expected)
         self.assertEqual(migration.read(ROOT / new['verification']), expected)
         self.assertEqual(new['supersedes'], [old['id']])
-        latest = items[-1]
+        latest = next(item for item in items if item['id']=='2.1.0-apl-r4-ready')
         self.assertEqual(latest['id'], '2.1.0-apl-r4-ready')
         final_check = migration.read(ROOT / latest['verification'])
         self.assertIn(expected.strip(), final_check)

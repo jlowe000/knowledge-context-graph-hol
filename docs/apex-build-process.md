@@ -2,6 +2,8 @@
 
 This is the dev maintainer workflow. **Native APEX import/export is part of the application build.** It turns the maintained APEXlang application and generated Supporting Objects into the reviewed installation artifacts. Clean-install and upgrade acceptance then test those artifacts separately.
 
+**Current source target: v2.2.0, unreleased.** Its [version/upgrade contract](branch-workflow.md#supported-packaging-contracts) and learner procedures are defined; package assembly requires matching native exports/receipts and exact independently reviewed template hashes. Package-route acceptance remains pending. Retained v2.1 native artifacts are historical and fail the new source/version checks. The procedure below describes how to produce and test successor artifacts; it does not report that a v2.2 build or installation has run. See the [current packaging prerequisites](apex-led-release-packaging-plan.md).
+
 The maintained source is in Git. Historical `work/` folders, deployed demo data and old application backups are not source inputs. Generated output can live in a new directory outside the repository and outside `work/`.
 
 ## Inputs and outputs
@@ -18,7 +20,7 @@ Keep credentials, wallet files, private connection settings and runtime learner 
 
 ## 1. Select source, tooling and a new output directory
 
-Run from the dev repository root in Oracle Linux/Bash with the documented Python environment and local Java/SQLcl. A container is not required. Review the current source and migration contract before building; do not modify source during generation.
+Run from a clean isolated dev source checkout in Oracle Linux/Bash with the documented Python environment and local Java/SQLcl. A container is not required. Review the current source and migration contract before building; do not modify source during generation. The release builder snapshots nonignored untracked files, so do not run it over experiments or personal work. Arrange an isolated source and controlled editorial inputs without moving those files. Publication preparation additionally requires a clean committed branch named `dev`.
 
 For example, create a disposable build directory outside the checkout:
 
@@ -106,7 +108,7 @@ Keep the reviewed definition-only SQL export at [apex/kcv-explorer.sql](../apex/
 
 ## 7. Build and test the consumer package
 
-After the native exports and matching receipts are reviewed, the release builder accepts arbitrary explicit input/output paths:
+After the native exports, matching receipts and version-matched learner templates are reviewed, the release builder accepts arbitrary explicit input/output paths. The pending v2.2 learner-documentation gate must be satisfied with the reviewed template hashes before assembling a candidate:
 
 ```bash
 .venv/bin/python scripts/build_release.py \

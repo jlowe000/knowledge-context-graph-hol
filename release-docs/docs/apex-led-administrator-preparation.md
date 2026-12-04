@@ -1,6 +1,6 @@
 # Prepare ADB and the APEX workspace
 
-This prepares a facilitator-managed environment for the **v2.1.0 distribution**. All four APEX-led and SQL-first core paths passed on prepared environments, but positive execution of these public preparation templates remains untested. The prepared-environment tests did not rehearse new-database creation or first Java enablement/restart. See [validation](scenario-validation.md).
+This prepares a facilitator-managed environment for the **v2.2.0 candidate**. See the [current route results and limits](scenario-validation.md). Prepared-environment installation results do not establish positive execution of every public preparation template, new-database creation or first Java enablement/restart. Environment preparation and package acceptance remain separate results.
 
 ## 1. Select the database and access
 
@@ -48,6 +48,8 @@ Expected: the intended empty owner has quota/grants, but no project backend yet.
 3. **Only when the chosen import method needs Builder sign-in:** if ADB's Builder sign-in uses database SSO, confirm the corresponding database login. When absent, [13_create_builder_login.sql](../sql/admin/13_create_builder_login.sql) creates the chosen `KCV_INSTALLER_USER` with **CREATE SESSION only**, using private `KCV_BUILDER_PASSWORD`. It grants no roles, project-object access or workspace membership and refuses to reset an existing login. Complete workspace membership separately in step 2.
 4. Create individual learner accounts with [08_create_apex_app_user.sql](../sql/admin/08_create_apex_app_user.sql), supplying the same owner/workspace and a distinct `KCV_APP_USER` with private `KCV_APEX_PASSWORD`. These are app-only APEX accounts; they do not need database logins or Builder privileges.
 5. For APEX-led ZIP import, verify the installer reaches the intended workspace's **App Builder → Import**. For SQL-first/DEV-led imports, verify the installer can sign into the installed runtime app after owner binding; a separate Builder database login and REST setup are not required just to use Deployment setup. Administration Services and the runtime app login are different destinations. Do not reset passwords to guess which sign-in a page expects.
+
+On ADB's credentials-first APEX entry (`/ords/apex`), sign in with the prepared installer database login, then select the intended workspace and open **App Builder**. Confirm the workspace before importing. Signing in as database `ADMIN` opens the internal **Administration Services** workspace for instance and workspace management; use the workspace's installer account for its App Builder. The installed app has its own sign-in page, where its APEX installer or learner account is used. Keep the entry link and credentials in the private handover.
 
 For an upgrade, keep the existing workspace and learner accounts. Verify or add the authorised installer separately; do not recreate the application users.
 

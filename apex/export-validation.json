@@ -1,26 +1,27 @@
 {
-  "recorded_date": "2026-11-27",
-  "product_version": "2.1.0",
-  "application_source_sha256": "e9aee1a07900b662d13cc5fc823801b32996db3d701590bc31bcd28fe9d50122",
-  "export_sql_sha256": "819c8ac55a732b3c7236f4e30c2cfde9e849b2c1bb766aaae67a76e3991eb576",
+  "recorded_date": "2026-12-03",
+  "product_version": "2.2.0",
+  "application_source_sha256": "82c584e4e19ccc3bd72d6298bbf1e97cf20864094dd907c6e87c02352f0bd98e",
+  "export_sql_sha256": "efce28ff040e324faabccd761103bfdaa7e5eded9fefbe385a7a802a138d98f6",
   "engine_import_export_verified": true,
-  "schema_ready_marker": "2.1.0-apl-r4-ready",
+  "schema_ready_marker": "2.2.0-release-ready",
   "engine": {
     "apex": "26.1.6",
     "sqlcl": "26.3.1.301.1413",
     "format": "APPLICATION_SOURCE",
     "supporting_objects_exported": false
   },
-  "verification_scope": "The maintained version was deliberately advanced to2.1.0. A native application-only import into an empty isolated workspace and native APEXlang/SQL exports passed. All16 SQL-embedded assets equal maintained source; eleven pages and both deployment pages are present. Canonical121-step Supporting Objects in the companion ZIP remain byte-equivalent. This is export verification, not new deployment/learner acceptance.",
+  "verification_scope": "Both native formats originate from the same isolated version 2.2.0 build. Native application-only import and exports passed with Supporting Objects execution disabled and the backend empty. The ready marker identifies the required schema contract, not achieved backend readiness. Four package installation routes remain pending.",
   "native_import": {
     "application_only": true,
     "supporting_objects_executed": false,
     "empty_target_schema_before_and_after": true,
     "pages": 11,
     "owned_static_assets": 16,
-    "declared_application_version": "2.1.0"
+    "declared_application_version": "2.2.0"
   },
   "public_artifact_review": {
+    "independent_review": "source manager",
     "finite_sensitive_pattern_findings": 0,
     "runtime_table_dml": 0,
     "all_embedded_assets_match_authored_source": true,
@@ -38,22 +39,22 @@
       901,
       9999
     ],
-    "metadata_policy": "Unmodified native SQL contains isolated numeric source IDs and a generic test-owner identifier. Required Worksheet wrappers override target identity; no private endpoint, credential, workspace account or learner rows are included."
+    "metadata_policy": "Unmodified native SQL retains generic isolated test-owner and numeric source IDs; supplied Worksheet wrappers override target identity. No private endpoint, credential, workspace account or learner rows are included.",
+    "scope_limit": "Finite known-pattern and canonical-byte review; not exhaustive secret detection."
   },
   "prior_receipt": {
-    "product_version": "2.0.0",
-    "sha256": "61b05894b511aeddc54fe0873840cf1d95b140d872272f6e1c9b068a9fc4db14",
+    "product_version": "2.1.0",
+    "sha256": "8a4a05c66f645ca124b9c051442784c7ff1e4f4a7f3d3489644a1f928973e745",
     "retained_in_git_history": true,
-    "source_commit": "44604fcc68071503838480a5f08d7048ac77cfb8"
+    "source_commit": "4a43029c671088ffc15345fd1c73de88594314c7"
   },
   "related_acceptance_records": [
-    "db/verification/apex-led-candidate-validation.json",
-    "db/verification/release-v2.1-paths-validation.json",
+    "db/verification/release-v2.2-paths-validation.json",
     "apex/apexlang-export-validation.json"
   ],
   "known_limitations": [
-    "Final v2.1 SQL-first clean/upgrade and APEX-led browser installation tests remain pending in the four-route acceptance record.",
-    "Existing native APEXlang validation warning for regionBody remains.",
-    "A freshly provisioned ADB and first Java enablement/restart are outside this prepared-environment test."
+    "Four actual installation/upgrade route acceptances remain pending.",
+    "Native validation retains the existing deprecated regionBody slot warning.",
+    "Prepared-environment tests do not cover newly provisioned ADB or first Java enablement/restart."
   ]
 }

@@ -1,6 +1,6 @@
 # Upgrade the application or public collection
 
-For an existing installation, use the [version-aware installation selector](installation-paths.md). Published v2.0.0 uses the v2.1.0 upgrade; v1 first uses the pinned published v2.0.0 bridge. The old package-by-package sequence is historical, not a direct v1-to-v2.1 recipe. Keep schema/app upgrade separate from an optional public-collection update.
+For an existing installation, use the [version-aware installation selector](installation-paths.md). The v2.2 candidate supports direct upgrade from published v2.1.0 only; its route acceptance is pending. Older versions first complete their pinned published bridges with matching files. The historical package-by-package sequence is not a direct upgrade to v2.2. Keep schema/app upgrade separate from an optional public-collection update.
 
 ## Keep application and collection updates separate
 

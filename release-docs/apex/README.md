@@ -1,6 +1,6 @@
 # APEX application deployment
 
-This v2.1.0 distribution contains two application transports. Its four prepared-environment deployment routes passed within the separate scopes in [v2.1 validation](../db/verification/release-v2.1-paths-validation.json); older r13/v2.0 tests retain their historical scope.
+This v2.2.0 distribution candidate contains two application transports. Clean installation and direct upgrade from published v2.1.0 are pending in [v2.2 validation](../db/verification/release-v2.2-paths-validation.json). Historical v2.1/r13/v2.0 tests do not establish acceptance of this package.
 
 | Route | Artifact | Backend/readiness |
 | --- | --- | --- |
@@ -15,3 +15,5 @@ For Worksheet app installers, select the complete outer DECLARE through END with
 APEXlang is maintained by dev; package users need no authoring environment. APEX 26.1-compatible support and the APEXlang route's ORDS/REST prerequisites are described in [administrator preparation](../docs/apex-led-administrator-preparation.md). Do not alter version metadata to force import.
 
 The export includes application definitions, versioned assets and applicable attribution. It does not contain learner rows, credentials, app accounts, downloaded PDFs or populated personal graphs. The [architecture](../docs/architecture.md) explains runtime services; [deployment readiness](../docs/deployment-setup.md) explains the six required checks and optional keyword fallback.
+
+After installation or upgrade, confirm an owned conversation exposes [Journal](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) and can reopen saved evidence. If it is missing, have the installer verify the package and application export; do not recreate saved work to compensate.

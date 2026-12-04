@@ -5,9 +5,12 @@ from pathlib import Path
 import re
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from scripts import build_release as release
 from scripts import build_apexlang_zip as packaging
+from scripts import build_apex_worksheet as worksheet
+from tests import test_apex_worksheet as worksheet_tests
 
 
 def sha(raw):
@@ -21,7 +24,18 @@ def package_fixture():
 
 
 class SqlFirstDeliveryPackagingTests(unittest.TestCase):
-    def test_v21_delivery_set_includes_both_forms_with_exact_contract_and_export(self):
+    def setUp(self):
+        self.source = tempfile.TemporaryDirectory()
+        self.addCleanup(self.source.cleanup)
+        self.root = Path(self.source.name)
+        worksheet_tests.WorksheetContractTests().fixture(self.root, '2.2.0')
+        # Real validation against synthetic matching inputs; never bypass the
+        # production stale-export guard or silently read the old native export.
+        patcher = patch.object(worksheet, 'ROOT', self.root)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_delivery_set_preserves_both_forms_with_matching_synthetic_contract_and_export(self):
         with tempfile.TemporaryDirectory() as folder:
             stage = Path(folder)
             installer = stage/'sql/install'
@@ -30,18 +44,17 @@ class SqlFirstDeliveryPackagingTests(unittest.TestCase):
                         for name in ('install','upgrade') for suffix in ('','_script')}
             self.assertEqual({path.name for path in outputs}, expected)
             self.assertEqual({path.name for path in installer.iterdir()}, expected)
-            inventory = release.runtime_inventory(stage)
+            inventory = release.runtime_inventory(stage, '2.2.0')
             self.assertEqual(set(inventory), {'sql/install/'+name for name in expected})
-            bound_hashes = {
-                'install':'2fe0210090adc426261519ba84c1a40135a54d21262bd2c0fa554bfdfcf6aa13',
-                'upgrade':'08980ad557fe336aeeaecc1ea1cdf2a72b724727f73436a65377c07b3dcdc57e'}
             for name in ('install','upgrade'):
                 with self.subTest(mode=name):
                     bound = installer/f'20_{name}_apex.sql'
                     script = installer/f'20_{name}_apex_script.sql'
-                    self.assertEqual(sha(bound.read_bytes()), bound_hashes[name])
                     bound_sql = bound.read_text(encoding='utf-8')
                     script_sql = script.read_text(encoding='utf-8')
+                    self.assertIn("product_version='2.2.0'", bound_sql)
+                    self.assertIn('current physical contract', bound_sql)
+                    self.assertIn('null; -- native export fixture', bound_sql)
                     start = 'DECLARE l_checkpoint_count NUMBER;'
                     end = ' APEX_APPLICATION_INSTALL.SET_WORKSPACE(l_workspace);'
                     self.assertEqual(bound_sql[bound_sql.index(start):bound_sql.index(end)],
@@ -268,7 +281,7 @@ class V21PublicationTests(unittest.TestCase):
             path.write_bytes(('fixture '+name).encode())
         self.record = {'format_version': 1, 'product_version': '2.1.0', 'status': 'passed',
                        'pending_checks': [], 'publication_approved': True,
-                       'accepted_runtime_files': release.runtime_inventory(self.stage), 'routes': {}}
+                       'accepted_runtime_files': release.runtime_inventory(self.stage, '2.1.0'), 'routes': {}}
         for route in release.V21_ROUTES:
             self.record['routes'][route] = {'status': 'passed', 'pending_checks': [],
                                           'artifacts': dict(self.record['accepted_runtime_files'])}

@@ -1,4 +1,4 @@
--- GENERATED candidate; verified prefix SHA-256 61baca875ec1ea83e72008e5d453b5e2d1e410ebd8344a78f3822d51fbc786da.
+-- GENERATED candidate; verified prefix SHA-256 107f2a38d308ec22b7516a876ea36f676d1f01dab12e2425035ad4ffc592d2ea.
 -- The final-ready migration/full verifier checks this body separately.
 CREATE OR REPLACE PACKAGE BODY kcv_deploy_contract AS
  PROCEDURE verify_schema IS
@@ -422,6 +422,12 @@ BEGIN
  require(l_n=1,'Missing or incompatible completion receipt: 2.1.0-apl-r4-003-kcv_deploy-package-body');
  SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.1.0-apl-r4-004-backend-ready' AND payload_sha256='4547ce832086a3a7a03169451150e24dfa8e5e851229fc31552bac5c5d4c741a' AND phase='COMPLETE';
  require(l_n=1,'Missing or incompatible completion receipt: 2.1.0-apl-r4-004-backend-ready');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.1.0-apl-r4-005-kcv_deploy_contract-package-body' AND payload_sha256='8ec3d669290b56e30eb09083fe2241aa422119282f06d5a26f10c7bbbe794594' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.1.0-apl-r4-005-kcv_deploy_contract-package-body');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.1.0-apl-r4-ready' AND payload_sha256='bfd965ec8cf6165dc982e8ef5bcfaadf7ed8efecf319de21937503ad65f7d1ee' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.1.0-apl-r4-ready');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.2.0-release-001-backend-ready' AND payload_sha256='4547ce832086a3a7a03169451150e24dfa8e5e851229fc31552bac5c5d4c741a' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.2.0-release-001-backend-ready');
 l_expected:=TO_CLOB('');
  l_expected:=l_expected||TO_CLOB('{"name":"KCV_SETTINGS","temporary":"N","columns":[{"name":"SETTING_KEY","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":64,"char_used":"B"},{"name":"SETTING_VALUE","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":4000,"char_used":"B"}],"constraints":[{"type":"P","columns":"SETTING_KEY"}]}');
  check_table(l_expected);
@@ -3386,8 +3392,8 @@ END;
  DBMS_OUTPUT.PUT_LINE('KCV replacement-prefix schema verification passed');
 END;
 
- FUNCTION target_version RETURN VARCHAR2 IS BEGIN RETURN '2.1.0'; END;
- FUNCTION target_checkpoint RETURN VARCHAR2 IS BEGIN RETURN '2.1.0-apl-r4-ready'; END;
+ FUNCTION target_version RETURN VARCHAR2 IS BEGIN RETURN '2.2.0'; END;
+ FUNCTION target_checkpoint RETURN VARCHAR2 IS BEGIN RETURN '2.2.0-release-ready'; END;
  FUNCTION dataset_ref RETURN VARCHAR2 IS BEGIN RETURN '84d93fdad0b42d8e21affa9aa2b96312f15a0dfc'; END;
  FUNCTION dataset_manifest_sha256 RETURN VARCHAR2 IS BEGIN RETURN 'dae8efdcd9e99874c8dfc3d9a3ccaf4a861f76b3b5442f71f075a6d9b64ef8ad'; END;
 END kcv_deploy_contract;

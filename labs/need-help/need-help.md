@@ -36,9 +36,9 @@ You have the name of the lab/task you were attempting and its exact displayed er
    | Object already exists | An earlier attempt created it; inspect progress instead of dropping everything |
    | Model call returns JSON/API error | Exact supported model name/region, profile attributes, credential owner and effective OCI inference permission |
    | Loader asks for substitutions | Cancel; obtain an unchanged release loader; do not enter guessed substitution values |
-   | App import fails | Workspace exists, KCV_LAB parsing schema, compatible APEX version and complete generated installer |
+   | App import fails | Intended workspace and its mapped parsing schema match the selected target; verify compatible APEX version and the complete matching installer |
    | KCV_USER cannot access App Builder | Expected: it is an app end user. Use the Worksheet deployment route or an administrator-provided developer account |
-   | Popup says earlier response unavailable | Expected for a pre-feature answer; ask a new question after trace capture is installed |
+   | Popup says earlier response unavailable | Historical details may not have been captured. Keep the limitation visible; current evidence is not that answer's trace. Do not ask again merely to repair a saved record. |
    | Popup has no recorded evidence | Inspect recorded tool status; proposals/no-call runs are not proof of graph retrieval |
    | Model request appears slow | Wait/read its status; do not start duplicate inference calls merely to monitor it |
    | “Another answer or refinement is running” persists | Ask the schema administrator to inspect the specific run/lease; never clear all leases while a real request may still run |
@@ -50,12 +50,15 @@ You have the name of the lab/task you were attempting and its exact displayed er
 | Symptom | Check before retrying |
 | --- | --- |
 | Schema part fails or receipt differs | Keep the failed step/error; stop dependent setup. Do not clear receipts or rerun raw DDL. Use the selected clean/migration route. |
-| App import rejects readiness or target | Verify the matching v2.1 contract and actual schema/workspace/alias. SQL-first also requires generated 03 binding; an upgrade retains the original app ID. |
+| App import rejects readiness or target | Verify the matching v2.2 contract and actual schema/workspace/alias. SQL-first also requires generated 03 binding; an upgrade retains the original app ID. |
 | Workspace is unavailable after creation | Verify mapping and explicit enablement; an ADD_WORKSPACE call alone is insufficient. |
 | Search shows Keyword only or Partial | Inspect local model setup/coverage, separately from chat profile/IAM. |
 | A saved context is missing | Check the app account, application and status filter. Sharing an account is not separate-user isolation. |
 | An answer is Incomplete | Read its explanation/status. Do not treat text alone as successful evidence-backed completion. |
 | Deletion unfinished | Open the dedicated review and explicitly retry after diagnosis; ordinary access is fenced. |
+| Journal is missing | Open an owned saved conversation; the fictional sample view has no Journal. For v2.2, have the installer check the matching package/export before accepting installation. Do not recreate conversations. |
+| Journal is empty or saved evidence is unavailable | Follow the [Journal state guidance](../my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal). Empty records do not prove no activity; a missing trace is not repaired by a new question. |
+| Saved conversation or evidence is unavailable | Return to My Contexts and choose your own available conversation. Keep access restrictions intact; ask the facilitator if your own work remains unavailable. |
 
 ## Task 2: Gather safe diagnostics
 
@@ -89,4 +92,4 @@ You have the name of the lab/task you were attempting and its exact displayed er
 ## Acknowledgements
 
 - **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — November 2026
+- **Last Updated** — December 2026

@@ -1,6 +1,6 @@
 # APEX-led clean installation
 
-**v2.1.0: this package's prepared-environment clean core path passed.** Actual App Builder/Supporting Objects installation, guided setup, a learner answer and saved-evidence reopening passed within the recorded scope. Public administrator preparation and first Java enablement/restart were not established by this rehearsal. See [validation](scenario-validation.md). Use this path for an empty project schema and new app. An existing published v2.0.0 app uses [APEX-led upgrade](apex-led-upgrade.md).
+**v2.2.0 distribution: the APEX-led clean functional outcome passed with assisted reconciliation.** The original wizard's terminal completion presentation was not observed; the [validation guide](scenario-validation.md) records the installation, guided setup and learner evidence together with that limit. Use an empty project schema and new app. An existing published v2.1.0 app uses [APEX-led upgrade](apex-led-upgrade.md); older versions first use the [supported bridges](installation-paths.md#choose-the-experience-and-starting-state).
 
 ## Before opening App Builder
 
@@ -13,12 +13,13 @@ Have the reviewed `apex/kcv-explorer.apx.zip` and package manifest. Keep it inta
 1. Enter the intended workspace's **App Builder**. Confirm the parsing schema is the new empty project owner.
 2. Choose **Import**, select `apex/kcv-explorer.apx.zip` and choose **Application, Page or Component Export**. Do not unzip/edit it.
 3. Choose **Auto Assign New Application ID**, unless an administrator reserved an unused ID for this workspace. Record the assigned ID/alias privately.
-4. Complete the app-definition import, then the separate **Supporting Objects** step. Choose **Install** once.
-5. Wait for its result and inspect prerequisite/schema checks. Supporting Objects creates the ordered backend, compiles/verifies it and binds it to this app/workspace.
+4. Complete the app-definition import. Open the imported application's **Supporting Objects** and choose **Install Supporting Objects**.
+5. Confirm the parsing schema, choose **Next** and review the validation results. On the confirmation page, choose **Import** once to install the Supporting Objects.
+6. Wait for the installation result and inspect its prerequisite/schema checks. Supporting Objects creates the ordered backend, compiles/verifies it and binds it to this app/workspace.
 
 Expected outcome: app and backend installation succeed for the intended owner. No credential, personal graph or learner answer is restored from the ZIP. App-definition import alone is insufficient.
 
-Do not also run the SQL-first fresh installer. On failure/timeout, use [recovery](deployment-recovery.md) before another submission; do not delete objects or receipts to make a partial target appear clean.
+Do not also run the SQL-first fresh installer. If installation reports a failure, times out or stays on its execution page, the database may still be working. Do not refresh or resubmit that execution page. Have the facilitator inspect actual activity and installation state using [recovery](deployment-recovery.md) before another submission; do not delete objects or receipts to make a partial target appear clean.
 
 ## 2. Complete setup
 
@@ -34,7 +35,7 @@ Sign out of the installer account. With an individual app-only account:
 
 1. Open Sample Contexts and copy one into My Contexts. Check fictional identity fields are cleared; enter a non-sensitive learning purpose.
 2. Save, review and apply it. Ask one bounded question and inspect Sources and Answer lineage for evidence/limits.
-3. Sign out/in and reopen the same context, conversation and answer without asking again.
+3. Open **Journal** in that owned conversation and follow the [saved-conversation check](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal). Sign out/in and reopen its saved answer and evidence without asking again. If Journal is missing, have the installer resolve the package/export mismatch.
 4. Verify a separate learner cannot see this library or enter setup; record any checks not performed.
 
-These are package acceptance steps, not automatic results of import. Record actual outcomes in [v2.1 validation](../db/verification/release-v2.1-paths-validation.json). Share the app URL privately; learners need no OCI, database or Builder login. Continue with [My Contexts](../labs/my-contexts/my-contexts.md).
+These are package acceptance steps, not automatic results of import. Record actual outcomes in [v2.2 validation](../db/verification/release-v2.2-paths-validation.json). Share the app URL privately; learners need no OCI, database or Builder login. Continue with [My Contexts](../labs/my-contexts/my-contexts.md).

@@ -1,6 +1,6 @@
 # Ordered schema installation parts
 
-Choose **fresh** for an empty project schema. Choose **upgrade** only when starting from the verified published v2.0 baseline with valid migration receipts. A v1 installation must first follow the pinned published v2.0 bridge; direct v1-to-v2.1 acceptance is not claimed. Do not run both routes.
+Choose **fresh** for an empty project schema. Choose **upgrade** only when starting from the verified published v2.1.0 baseline with valid migration receipts. Older installations must first follow the published upgrade guides to reach v2.1.0; direct v1/v2.0-to-v2.2 acceptance is not claimed. Do not run both routes.
 
 Within the chosen route, select **one execution form**: upload the complete [combined clean installer](../00_install_schema.sql) or [combined upgrade installer](../01_upgrade_schema.sql), as appropriate, or use the corresponding numbered parts below. Both forms contain the same ordered canonical steps; the combined file keeps them in one outer failure-stop block. Use Worksheet **Open File** to load the entire SQL file and **Run Script (F5)** as the actual project owner. Combined files reduce file handling, but their size and actual Worksheet execution must be checked for the specific release; generation is not transport acceptance.
 

@@ -25,6 +25,8 @@ My Contexts adds owned drafts, immutable ready revisions, private RDF overlays, 
 
 Saving does not publish a ready revision. Review/apply creates one. Existing conversations keep their selected revision until explicit adoption of the latest ready revision. Historical answers keep their original context/evidence. A new public collection is adopted deliberately; it does not rewrite earlier answers.
 
+[Journal](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) reads one owned conversation's retained turns and notes, with separate ordering and pages. Reopening saved answer evidence reuses its recorded trace without generating another answer. Dates, question/answer links, access and learner review may be unrecorded; the view does not invent them or treat proposed next steps as verified outcomes. It adds no combined history across conversations.
+
 ## How SPARQL supports a question
 
 The application retrieves evidence **before** calling `KCV_GROUNDED_TEAM`. SQL/PLSQL executes SPARQL through Oracle's `SEM_MATCH` table function over the selected context overlay and pinned public graph. This is a schematic relationship, not a complete Worksheet statement:

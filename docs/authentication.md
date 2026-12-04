@@ -132,7 +132,7 @@ FROM dual
 
 If it fails, inspect the reported error: check schema credential ownership, matching signing key/fingerprint, effective user-group or dynamic-group policies, compartment, supported model/region and database outbound connectivity. Authentication and inference remain unvalidated until a real call succeeds.
 
-For v2.1.0, this manual diagnostic greeting does not record the deployment model-test receipt. After importing the app and running generated 03 owner binding, complete [STATUS_JSON, TEST_MODEL and ENABLE_LEARNING](deployment-setup.md#sql-first-final-readiness). Skip this optional greeting if the required setup test will provide the same access check; do not send duplicate calls merely to follow both guides. The APEX-led installer uses the guided configuration/test instead of these SQL profile steps.
+This manual diagnostic greeting does not record the deployment model-test receipt. After importing the app and running generated 03 owner binding, complete [STATUS_JSON, TEST_MODEL and ENABLE_LEARNING](deployment-setup.md#sql-first-final-readiness). Skip this optional greeting if the required setup test will provide the same access check; do not send duplicate calls merely to follow both guides. The APEX-led installer uses the guided configuration/test instead of these SQL profile steps. The v2.2 [route results and limits](scenario-validation.md) distinguish tested SQLcl execution from the unverified Database Actions walkthrough; a credential's existence is not a successful model test.
 
 ### JSON syntax error when exercising the profile
 

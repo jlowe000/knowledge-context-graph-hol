@@ -1,6 +1,6 @@
 # Complete deployment readiness
 
-All three deployment experiences use the same backend/readiness contract and the runtime app's Deployment setup for normal credential/model configuration. **This package's four APEX-led and SQL-first prepared-environment routes passed within their recorded scopes**; see [validation](scenario-validation.md). Installing objects, importing the app and enabling learners are separate steps.
+All three deployment experiences use the same backend/readiness contract and the runtime app's Deployment setup for normal credential/model configuration. The [validation guide](scenario-validation.md) distinguishes current route results and their actual setup clients. Installing objects, importing the app and enabling learners are separate steps.
 
 ## Required checks
 

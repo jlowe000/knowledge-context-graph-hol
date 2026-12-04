@@ -1,4 +1,4 @@
--- UPGRADE part 016 of 024. Run Script as the project owner.
+-- UPGRADE part 016 of 025. Run Script as the project owner.
 -- Run in manifest order. Stop after any error; do not skip ahead.
 -- An oversized atomic step is retained intact to preserve its checks.
 DECLARE l_step CLOB;
@@ -4865,7 +4865,7 @@ EXCEPTION WHEN OTHERS THEN
 END;');
  EXECUTE IMMEDIATE l_step;
  l_step:=TO_CLOB('');
- l_step:=l_step||TO_CLOB('BEGIN DBMS_OUTPUT.PUT_LINE(''KCV_SCHEMA_PART_COMPLETE=upgrade:016/024'');END;');
+ l_step:=l_step||TO_CLOB('BEGIN DBMS_OUTPUT.PUT_LINE(''KCV_SCHEMA_PART_COMPLETE=upgrade:016/025'');END;');
  EXECUTE IMMEDIATE l_step;
 END;
 /

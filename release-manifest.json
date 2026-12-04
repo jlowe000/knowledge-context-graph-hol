@@ -1,30 +1,30 @@
 {
   "format_version": 1,
   "distribution": "release",
-  "product_version": "2.1.0",
-  "release_label": "2.1.0",
+  "product_version": "2.2.0",
+  "release_label": "2.2.0",
   "distribution_status": "prepared_for_publication",
   "publication": {
     "remote_state": "not_checked",
     "push_performed": false,
     "tag_created": false,
-    "acceptance_record_sha256": "0c0c72c0ddfca193e99510dd3a1502ae8b387177269ef9ca34cecf76349bc4d7",
+    "acceptance_record_sha256": "8ad029464164ae5a3d2fbad39bf93c628545ac0186ecb302e9c47f351b60aee8",
     "note": "Local packaging only; exact accepted runtime comparison is required before publication.",
     "accepted_runtime_comparison": {
       "comparison": "passed",
-      "accepted_runtime_files": 293,
+      "accepted_runtime_files": 299,
       "routes": [
         "apex_led_clean",
         "apex_led_upgrade",
         "sql_first_clean",
         "sql_first_upgrade"
       ],
-      "acceptance_record": "db/verification/release-v2.1-paths-validation.json",
+      "acceptance_record": "db/verification/release-v2.2-paths-validation.json",
       "sql_first_transport_evidence": "reviewed_attestation",
       "scope": "Exact non-document runtime hashes are machine-checked. SQL-first execution and derivation evidence are reviewed attestations; external evidence files are not revalidated by this builder. Generation does not create deployment acceptance."
     }
   },
-  "source_commit": "ab8439c617583bc80c7e256bc1dd100aa60b2627",
+  "source_commit": "501f2173e4cac2b834b5be35da5f12b4ff5f156c",
   "source_dirty": false,
   "python_required_for_learner": false,
   "dataset_kind": "attributed_editorial_summary",
@@ -43,27 +43,27 @@
     },
     {
       "path": "apex/apexlang-validation.json",
-      "sha256": "ff189c55c944fb8f87ec8279d38d4cf5d40861f05cebd894abc45e861257143a"
+      "sha256": "aa5e7096127c86c1fda583f70ef6e3b1d80be8e25a03ab03db7e1a6c76679884"
     },
     {
       "path": "apex/explorer.js",
-      "sha256": "2e9dcbd0b741241996f4f9d95f47ef8c5564dd9ee81a6fff6363ba3a32310f99"
+      "sha256": "29adb4b38262de9c81371721f416162ea882481f96138f1fc62a6fd28ba285bc"
     },
     {
       "path": "apex/export-validation.json",
-      "sha256": "8a4a05c66f645ca124b9c051442784c7ff1e4f4a7f3d3489644a1f928973e745"
+      "sha256": "e7966de937103624b99cc8f3d41e877c108e554d2dd72eee5a979c495b4f8c40"
     },
     {
       "path": "apex/kcv-explorer.apx.zip",
-      "sha256": "db2c90feb59ac5712441fa2336a35a0f1a350495dc92be1701306502b56371cc"
+      "sha256": "75901aa9acdd252d94fa6a114fb8d56e1d9efb2ae511881f8eb80776cb4d7e5c"
     },
     {
       "path": "apex/kcv-explorer.sql",
-      "sha256": "819c8ac55a732b3c7236f4e30c2cfde9e849b2c1bb766aaae67a76e3991eb576"
+      "sha256": "efce28ff040e324faabccd761103bfdaa7e5eded9fefbe385a7a802a138d98f6"
     },
     {
       "path": "apex/README.md",
-      "sha256": "40b91d733bd42245a0412fc4ff1f344bf6bce71cbfd39eef7577d656ac62331f"
+      "sha256": "699108d1941d18e3ba4686a40ae8604ced269ef5ae4e31978904199248b066d5"
     },
     {
       "path": "data/contexts.json",
@@ -119,7 +119,7 @@
     },
     {
       "path": "db/manifest.json",
-      "sha256": "6577188e9ea090d8437982de153ddfca4d406259aaf05c36f3a1ee17ae7202bd"
+      "sha256": "608156b7c99c8ce2286348a0a861ade777c0ed00f960fa1fb0da7c1487b0c539"
     },
     {
       "path": "db/README.md",
@@ -162,28 +162,32 @@
       "sha256": "0c0c72c0ddfca193e99510dd3a1502ae8b387177269ef9ca34cecf76349bc4d7"
     },
     {
+      "path": "db/verification/release-v2.2-paths-validation.json",
+      "sha256": "8ad029464164ae5a3d2fbad39bf93c628545ac0186ecb302e9c47f351b60aee8"
+    },
+    {
       "path": "db/verification/sample-navigation-validation.json",
       "sha256": "1b44f5eb8ac715a9458ea158f932ce696a52541f4a2e92e8e547e096a93cb97e"
     },
     {
       "path": "docs/apex-led-administrator-preparation.md",
-      "sha256": "dea48396b822b690edce396689de431f68b083c73a7448ac948f10444ffc48f6"
+      "sha256": "15d1d9e6be20aa2363fe87bbe19d63b9eeb122d55bfa428894cb6c6737eaf990"
     },
     {
       "path": "docs/apex-led-installation.md",
-      "sha256": "d1739b45922908d89c295ea4321a371a2fc830cc94ef02ef19b79e30826095cb"
+      "sha256": "6a35a55da2f8478c7751c9729af3f0e0363c5f592e35eef9cdc5e9ad76eef626"
     },
     {
       "path": "docs/apex-led-upgrade.md",
-      "sha256": "03ec06a62886f93b6788fde3e72a39b2cd24f0e186658177e046ca25816ac0d1"
+      "sha256": "26d75ff812a164a227779fd5fafd9af44c39feae934eac15f90e08537b57be77"
     },
     {
       "path": "docs/architecture.md",
-      "sha256": "3abdc74fd7252e7725618abb8d3b3d62ddd0a671d76f962800e5eb4b9d3c45e7"
+      "sha256": "4e1068070d2a4196d324c85a29b565eba6a99a0f239829ce3c745d67b4cb4128"
     },
     {
       "path": "docs/authentication.md",
-      "sha256": "a1d47156c20b0acafef01ff991166c11daf26c99831d4267e4b10b92c606e0af"
+      "sha256": "a680172e04b006a3285587bea93917199b2ad1a4c8550c4f2154f854885eb1a2"
     },
     {
       "path": "docs/cleanup.md",
@@ -191,7 +195,7 @@
     },
     {
       "path": "docs/content-ingestion-upgrade.md",
-      "sha256": "ed7267cba73651d0239c15875fb6b49906e8ba761f1f900a7b66de8c4ca9af8a"
+      "sha256": "7bf86862e55519df65cd47c018839d0ef13ec7507b4068caf9fe47fb465c7a0f"
     },
     {
       "path": "docs/context-search.md",
@@ -199,15 +203,15 @@
     },
     {
       "path": "docs/deployment-recovery.md",
-      "sha256": "5733e0ca0200e5070149a1280109f39066b2b9288b90d546927fe5e0341389b9"
+      "sha256": "f2634fc1a50cd6ef081812b439351bb60b6a9aa8101c2c6e17aad69df5048e3d"
     },
     {
       "path": "docs/deployment-setup.md",
-      "sha256": "89b91c7be87568a46286f8c6bd1cc8be96573b815435ceed4f5f25894f7a9d8a"
+      "sha256": "873ab7826b6c17166d98dfa23954ba6cb5bb8ab4b8ef12e812877397c487ff1e"
     },
     {
       "path": "docs/fresh-serverless-deployment.md",
-      "sha256": "c1e2859be9b905a10755012faf741a101f4a5603bfd046b761bd29aa6ba6d8ff"
+      "sha256": "87688eaeea4233c8a295047b81fc2d63893c93b1ec3d00e2e888ed70c4fe120e"
     },
     {
       "path": "docs/github-dataset-load.md",
@@ -215,23 +219,23 @@
     },
     {
       "path": "docs/installation-paths.md",
-      "sha256": "14ce94a48f199a0b3a942fc693656a85210f6369f9b878becf839e1b360c3c43"
+      "sha256": "805b6463b69f191cb472b410148c24c8465f3c47eac51b23b28f371eb3a0a20a"
     },
     {
       "path": "docs/learning-paths.md",
-      "sha256": "43ce68da75cd2721f65447233f66a2a05bb0a64178f4e1c9172b4047b7512a9a"
+      "sha256": "6b0fee0390d16677129bb8900c3f987b776adcd7e9d6e3029d63c0a0b5cf286e"
     },
     {
       "path": "docs/livelabs-authoring-alignment.md",
       "sha256": "31388d0e680af54465ad1bd2a7cd45e8dc3efe9f77d638a49e2980c845c85282"
     },
     {
-      "path": "docs/migrate-to-v2.1.md",
-      "sha256": "cadd2e292ba55d340a2c5224e686bc3176fef5a382bacf257f4fe34afba2441e"
+      "path": "docs/migrate-to-v2.2.md",
+      "sha256": "899a168227edafdab9051afe6cf9dee2ce7a294a37842d5a2705d731fe8a3bfe"
     },
     {
       "path": "docs/migrate-to-v2.md",
-      "sha256": "3a9f3e058324685e69813db6e868838a0aceb9ba0dea65dddb84f6f69d779ee1"
+      "sha256": "9bf5f6d857d97329c5fa524a197aab2c05a372418fd422bd0fe459bb15e5d5e4"
     },
     {
       "path": "docs/oracle-apex-skills.md",
@@ -247,7 +251,7 @@
     },
     {
       "path": "docs/scenario-validation.md",
-      "sha256": "439dde412e0c437239e2694e460aa1430f608fdee26a55024ef401b155fc272e"
+      "sha256": "36475f37e84996aeea2bb6b0f8547742f4eeb9a37b2c5ab036126af2c529ed00"
     },
     {
       "path": "docs/screenshots.md",
@@ -255,11 +259,11 @@
     },
     {
       "path": "docs/sql-catalogue.md",
-      "sha256": "38e9298895ef6744f050b069b845e228c6212ce08b663e082514400e36b38c40"
+      "sha256": "7dde6fe1cb7a13a3b029ddf7d941265a472537deba9e0f7316bfc99db3d7f5fc"
     },
     {
       "path": "docs/ui-walkthrough.md",
-      "sha256": "f5950997d4bbbef2a65d919ba8204ebec00ccc34c2cd65ad21ae6ec0005f2bac"
+      "sha256": "618fa0982c3e74101727af1b19b247a121648f8342089899ee345351e76c3e96"
     },
     {
       "path": "docs/upstream-comparison.md",
@@ -271,7 +275,7 @@
     },
     {
       "path": "generated/build-report.json",
-      "sha256": "8e9c32442d06741c63a400b4bfed681d7a936fb741780c66836b0e0a0cad5274"
+      "sha256": "02b4305f2c98af4836c104d5351e1386fc407ce5536375ca162b8f860e656c07"
     },
     {
       "path": "generated/dataset-preview.md",
@@ -307,11 +311,11 @@
     },
     {
       "path": "labs/configure-database/configure-database.md",
-      "sha256": "382c14e778f202846461626c007798e00e6a83e229e5e22390fdd221be21ab26"
+      "sha256": "5345d0d5df7a8e4091de8a237a2f428da29741f15bb8aad51456f09d94828116"
     },
     {
       "path": "labs/deploy-explorer/deploy-explorer.md",
-      "sha256": "8b5003bf1de58b8bda3940965d64bac0b2c86a3b28509f017572b22347dc2ae4"
+      "sha256": "c7cafdfbccd07b71f7ec08dbdc14db2db3a640260d68a607b81705dcedbdece7"
     },
     {
       "path": "labs/explore-evidence/explore-evidence.md",
@@ -331,19 +335,19 @@
     },
     {
       "path": "labs/load-knowledge/load-knowledge.md",
-      "sha256": "c12d70c467b195795b4f055b004fac28aef79e28c6da7553f9284a54cf3df33d"
+      "sha256": "7be0396d83bf48e9040ee26f1f4240332f9118cb8931a1aa69cf1c05ca0c06fc"
     },
     {
       "path": "labs/my-contexts/my-contexts.md",
-      "sha256": "faf79e221a9fc4517cd578614a434e0c8cc9618b53f9b9b157fd533ce9d23848"
+      "sha256": "91aa7722f94fbacb102b369dc83045dbe555615ba8b98cda20676c2a9c9a80b6"
     },
     {
       "path": "labs/need-help/need-help.md",
-      "sha256": "7a4ea9f74d034002b55350c73ca589c14466281b94d122badb9178a21b0005e8"
+      "sha256": "b76766c112afe73bbaee7851ac95ba22c802d2dc83a3b251e752a568aae5673b"
     },
     {
       "path": "labs/prepare-environment/prepare-environment.md",
-      "sha256": "76b9f7dbd3ffddc818e92e22b1c71afbd484fb5aa00298f5747121d77777d139"
+      "sha256": "749b09c9d5cd205483301b0b763d0c410e7b51fc05a0644885bff88efbc44844"
     },
     {
       "path": "labs/provision-database/provision-database.md",
@@ -371,7 +375,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "8286862585c0f53c56d141170c8fab80ae75fbf8c9674269b3961a8c42614e43"
+      "sha256": "3bb435b046c4088262f746ef28320b576bc00011bf4806279a207e8ed18506fe"
     },
     {
       "path": "references/content-ingestion-checks.json",
@@ -415,7 +419,7 @@
     },
     {
       "path": "release-provenance.json",
-      "sha256": "a54e80a5cd51915a303260454616acf2b31db762f29e095c07bd8d60678f3d89"
+      "sha256": "19f042d4a424e3626992d117d252c02e64cff087fd93fb85a341114317d0df45"
     },
     {
       "path": "review-examples/examples.json",
@@ -511,19 +515,19 @@
     },
     {
       "path": "sql/install/00_install_schema.sql",
-      "sha256": "909046667910010acee9b942513d81dfb58e2868ab7d345722ca4122d6229733"
+      "sha256": "c7564366d177427e72b74988aa126069a1b4758f30729b36404998c2e2128924"
     },
     {
       "path": "sql/install/01_upgrade_schema.sql",
-      "sha256": "35c70156134f25e1a964785877343e4836cd8344fc918e99937e4596c0e3b5e9"
+      "sha256": "88ae1bda4653c06e988d3f8c7e1e0c97568932913baa799e2d96351ccc68c19a"
     },
     {
       "path": "sql/install/02_verify_schema.sql",
-      "sha256": "b3f427d8a10c65698d105a4ee7672f0cb33cc870dfb5dad56f3a0aec4be0aa48"
+      "sha256": "e7525d707b1c1cc838a58fa56a166d94687ef04e3e42218ac3ea9e2e20c4a334"
     },
     {
       "path": "sql/install/03_bind_deployment_owner.sql",
-      "sha256": "05120d7ca9833aae2530907f4be885d803217999f3c20db316524c5750c9b3c7"
+      "sha256": "d955442610b99edbd3fd991747795769e25da9383d9e5ce4609c03eaa2e48a21"
     },
     {
       "path": "sql/install/10_load_dataset.sql",
@@ -535,19 +539,19 @@
     },
     {
       "path": "sql/install/20_install_apex.sql",
-      "sha256": "2fe0210090adc426261519ba84c1a40135a54d21262bd2c0fa554bfdfcf6aa13"
+      "sha256": "a54fa770ce196796f1f4f706d01914154b8837c483108c8a3cc9039970e85c4e"
     },
     {
       "path": "sql/install/20_install_apex_script.sql",
-      "sha256": "9c650620bb4c635be13dd60689c02853cf5c876287d1a726e7e42381622becb3"
+      "sha256": "25ec19ac4916fdd564b60792901b5311c63f69ebf7f798245822aa9878554540"
     },
     {
       "path": "sql/install/20_upgrade_apex.sql",
-      "sha256": "08980ad557fe336aeeaecc1ea1cdf2a72b724727f73436a65377c07b3dcdc57e"
+      "sha256": "d3d9c7d3024cde252f8c03034dc836f6112d5adb195ad35704aa8e04a8696dea"
     },
     {
       "path": "sql/install/20_upgrade_apex_script.sql",
-      "sha256": "2f32d74fc29e766e643de6c2fcf69d37be1aa2c67b7cba0dbf8edac9f25e5495"
+      "sha256": "2289b2c0ab39d6063296e6226a4251316857402f403f32948a6d70d8c5c8aada"
     },
     {
       "path": "sql/install/dataset-parts/001.sql",
@@ -583,207 +587,215 @@
     },
     {
       "path": "sql/install/schema-parts/fresh/001.sql",
-      "sha256": "6d5ad5ee93c77b5c052b5ec8fed003ad2165e3940a72bd96dfe5bbb991289e45"
+      "sha256": "8ae206c74da7fc414749c3df8b2c3c259fd6f24dce895e1464e282809b78c814"
     },
     {
       "path": "sql/install/schema-parts/fresh/002.sql",
-      "sha256": "b25e4696e3e68bf852c54b34365257413285ccd5a30e0390298571029f22a7fb"
+      "sha256": "feec934cfa9bcea551366bb84936e8a148e33b5c0ac8eab347fcd34b768c6dac"
     },
     {
       "path": "sql/install/schema-parts/fresh/003.sql",
-      "sha256": "1f8c02f428e39a9a57f9e069b5221c07737bb85aed1ad5e937141b20fa33d678"
+      "sha256": "54d85358f621b51accf5f949738cfe5631e01812247f775864fe9de43a760247"
     },
     {
       "path": "sql/install/schema-parts/fresh/004.sql",
-      "sha256": "c8244631056a7b6fdfa348b372ac6decaa4bdfc439a62881c9c97a154150e07e"
+      "sha256": "a9c4916c2b5765ba6ad800f57043dad5d5b7ec994a4b123e0a8ed4b00216810e"
     },
     {
       "path": "sql/install/schema-parts/fresh/005.sql",
-      "sha256": "9258241aa51b2cbd8c1fd7dee79e166a9a8567edbc886cf0b0913dc30a1f085c"
+      "sha256": "4c54328fc7cf61d9e6f1e4780406ac1aae824f7cb92c0f16a5e0ea889409d6e2"
     },
     {
       "path": "sql/install/schema-parts/fresh/006.sql",
-      "sha256": "fead89523cceefdd712736893d4460f90ddadc5729aabcdb7ef181a76ae01a97"
+      "sha256": "75e336fe3e9bf96cc28c627e772f79252c4865be6ed878a6dc28655887b2e642"
     },
     {
       "path": "sql/install/schema-parts/fresh/007.sql",
-      "sha256": "d1354fb73eb4960cbb6d108625ee6093c04d9e77c8eadf7232dd5f6d4882d29a"
+      "sha256": "fd6c28057feeef261284c1e390ca61923144d836fe206e75fd48732218c0edf6"
     },
     {
       "path": "sql/install/schema-parts/fresh/008.sql",
-      "sha256": "2a0c2aa919cb8b40d7370209da66baf1d7bd24e7d13be724fa06ff5f64f3faa1"
+      "sha256": "1c17fb2cd68812b051481771b38b3fe086a4afcacd4d5c7fb130c1fb22a8d47c"
     },
     {
       "path": "sql/install/schema-parts/fresh/009.sql",
-      "sha256": "b52347296f06f39283666709c2c42ba1fa04229c1ebdde16cf2601c7d2d0b173"
+      "sha256": "31289526cf745fc236f6c55c3587c850325988ad16a6579dada6db53a82ebddf"
     },
     {
       "path": "sql/install/schema-parts/fresh/010.sql",
-      "sha256": "eb66a37262594d8d7799d97aca74dfbb089e5effcf8f6c14794c52c5b1f05421"
+      "sha256": "572e9fd38483bcd251e7b2297db549881386c2477119e0ff17d1c7d1a482b955"
     },
     {
       "path": "sql/install/schema-parts/fresh/011.sql",
-      "sha256": "d3f51c6aa8854fa5d019091692c2c50a73ea1e2580500deab831f25070c7d244"
+      "sha256": "2baf60d0ab544d402ae8bb5b573162b6acf4c6d2502cd6ccc7a4d23507050993"
     },
     {
       "path": "sql/install/schema-parts/fresh/012.sql",
-      "sha256": "fb7c730d7b67e49acd6ec848534171e33d58410104419a3d7915cd260c412d3b"
+      "sha256": "779e72d2ed9a365518e76bd989d66c00431c2ab30d17b7a3775e3365ead43a00"
     },
     {
       "path": "sql/install/schema-parts/fresh/013.sql",
-      "sha256": "f7c52ea6651ffc08bbc26908b8bc9e50338d82e16bbccd6f6782cf89bc7c4a40"
+      "sha256": "dd109fe82f6954bd8626881915df9e9010dcd90e130e6a506425be0a206863d6"
     },
     {
       "path": "sql/install/schema-parts/fresh/014.sql",
-      "sha256": "596eb42b180675e59effb5b59698071cbcc97e816ce9980dba0bbe3532f814ca"
+      "sha256": "64b5e2628774f5621e8bb5b61d43716c68d4eb411c2e6480e4e56916c8bddc80"
     },
     {
       "path": "sql/install/schema-parts/fresh/015.sql",
-      "sha256": "989cc3aa91a3748a2b2c43a0ae92eb8973e7fc9b7310dd28b2d593560cadfb30"
+      "sha256": "8ae178194f7fd3bd4d5932004c62f60c602c8cd17ebdbd92078a124f5205c5df"
     },
     {
       "path": "sql/install/schema-parts/fresh/016.sql",
-      "sha256": "9770aa9fae876b7e07b860aea006f2df0938daea6e22625b30b6d5c65d8700b6"
+      "sha256": "68eca0a6c74d148488a7e853de0cf8a73bc1936270f7d2c11f3da2a0182cc88c"
     },
     {
       "path": "sql/install/schema-parts/fresh/017.sql",
-      "sha256": "b647345de54629a181353b4f30e36d19d204dd2042736d9df0824e6278524f93"
+      "sha256": "bacdf70277171e9da4b801a5a91f8ae3dc10d080414fb0b5614894a46545f5f8"
     },
     {
       "path": "sql/install/schema-parts/fresh/018.sql",
-      "sha256": "311abdbe6b273011b224ebaab235b199492762fdcbb9c083307f046ce14ffacd"
+      "sha256": "0ba06e9f0ef3de8f358dc9574160b6d9a417c5267a34dbe223a97fc9f681f511"
     },
     {
       "path": "sql/install/schema-parts/fresh/019.sql",
-      "sha256": "2306c4b99a99d7a99d55a7acc6a35f3bb8e6ffa48c55c1391c53036448746c61"
+      "sha256": "8cb996ea8e9f708d20ecbe4b691ed6d7e9ce1596864ef62d904f38e3aa094a2b"
     },
     {
       "path": "sql/install/schema-parts/fresh/020.sql",
-      "sha256": "4424fa40905d70b6e4ab0bc3aac4a6780e5055c92a16cc97cd3d0272cd0e2678"
+      "sha256": "a75c51fe208f36c76b497a94bb41f2a5d2884bdea222ba0263e842659aad9439"
     },
     {
       "path": "sql/install/schema-parts/fresh/021.sql",
-      "sha256": "1c84aecc0ad439fa5a0fed0dd6774b052ff2195de71932f366083d64e50e83dd"
+      "sha256": "32e4de80dd612ea14da17b0151d1b3872b72d2f105419d7aca871a4ea8b9b3c1"
     },
     {
       "path": "sql/install/schema-parts/fresh/022.sql",
-      "sha256": "cfc0635fd0df053d6201e64d40c23278766e2c31c37fd3ac9d04c80db055da03"
+      "sha256": "4ecf14045bcf157af4c8c34181fc5218fec2af48fb6118c2a1c9a5ad1e2faddd"
     },
     {
       "path": "sql/install/schema-parts/fresh/023.sql",
-      "sha256": "22a46e2c10846c0f7a3ad04e8765c15ab9f13bc1491323061f6268b3e34ed935"
+      "sha256": "61451952b497b9b00505993f4ac9fe91a7a498b01751bcfab1fe5738835e70e1"
     },
     {
       "path": "sql/install/schema-parts/fresh/024.sql",
-      "sha256": "25ee29cb18e92f8d17bfcc4339d7fc1277390c73312ffc5d6d3c740d72b77055"
+      "sha256": "8b0a36941fabbc59611ee905761ebf6d1ccfcfbd7d2bdee35486427231afe707"
     },
     {
       "path": "sql/install/schema-parts/fresh/025.sql",
-      "sha256": "68d484dd7854481d2dcb3723a6146d164095b071bfa10e8c28934b841c709db8"
+      "sha256": "68dee8aa0d149905119289fdcefa74da7a72d02f84bb1991edf499cb72bb6825"
+    },
+    {
+      "path": "sql/install/schema-parts/fresh/026.sql",
+      "sha256": "8cde957a6b88450477f2f6ca140a07fbb8513baa2cda5689323316942c9a89a2"
     },
     {
       "path": "sql/install/schema-parts/manifest.json",
-      "sha256": "9e53985436202970b6cebc5ebe863c4752df0243a0de03f463d3882b812d1e75"
+      "sha256": "f57d3eacc38734a1579b147398fe1e39fc821bf8e287f5dde04ece8abbe5ecce"
     },
     {
       "path": "sql/install/schema-parts/README.md",
-      "sha256": "2186333694f77e657cd5496e297626da4fac98a71bbaa8bf86ff7b4693ae999e"
+      "sha256": "27d8a62b1e0d75ec395b666671c90ee1b571e36f9b379cdb21ac54cad03c31f4"
     },
     {
       "path": "sql/install/schema-parts/upgrade/001.sql",
-      "sha256": "87fa09ad4fc6a9ca9ee52ad362a90e461d0592e7f432017c862b1953c4082f9f"
+      "sha256": "686c80914e330d5aabe27cec0ea34534b43ec09e5fb0a59548445c059b0267f0"
     },
     {
       "path": "sql/install/schema-parts/upgrade/002.sql",
-      "sha256": "ad7053fc1d9744a018ef26865d307ff987180247e6588a07151f09a9fc8ae8db"
+      "sha256": "e512d7bbcb2247e5959998a53d47af08e2a67395bad7a4b38cc429008a077e02"
     },
     {
       "path": "sql/install/schema-parts/upgrade/003.sql",
-      "sha256": "7a10233fa7593ed6e65aa11ec34127ebe76db5373136ff262d8ca48b392ef4ef"
+      "sha256": "d48969d61e236ffa2195d8bf0b741167d06fca148abe519f9885bb5abab3919d"
     },
     {
       "path": "sql/install/schema-parts/upgrade/004.sql",
-      "sha256": "2a9873c51d408ba60a0023631c09585627c1833a05743f250c98f448e3d3d2ae"
+      "sha256": "d30987af27eca6e9c545f3902abb8dd884c0f30c941b8a7c29cd2b22f88d09e7"
     },
     {
       "path": "sql/install/schema-parts/upgrade/005.sql",
-      "sha256": "d102ae15decf75e32bb0ee72c3ad9bf09c569fd09844a0ab6469bdbd10dc0c46"
+      "sha256": "caa744f89d192a5f3aeadd5c1e744e4061226d65cdd94d12a66cb3f8275fcbb6"
     },
     {
       "path": "sql/install/schema-parts/upgrade/006.sql",
-      "sha256": "0b1e77e6201656ec0d5b5c829541a03a0872a229c715befdd3eed0b28f086402"
+      "sha256": "f3cbe60609bbd7c2a1bc34cc2ee2ee27ddecc5d30a672764553ed65a1896600f"
     },
     {
       "path": "sql/install/schema-parts/upgrade/007.sql",
-      "sha256": "06dc26a5ea0c883a06918fc4f46621c1cf9eca5b6bb0fe458a31328337cf64b3"
+      "sha256": "f8664d75cfa726a1f4739d2db85663e1267b18d63241b740a21c73add15659bf"
     },
     {
       "path": "sql/install/schema-parts/upgrade/008.sql",
-      "sha256": "bdff10f5add82c5a5f75c194d48c62898a57c22632f69a36df06b0b0f90b49fa"
+      "sha256": "d90f86be35cae9b30008288082e75e1a5f321fbd56e3b89bc9c5f396ab7f406d"
     },
     {
       "path": "sql/install/schema-parts/upgrade/009.sql",
-      "sha256": "be0a573502a974e04cda8d8b291191012e5961a7467e9ca3a2eca3d404ab166e"
+      "sha256": "f0b6fa735024ba48e65e1eaa4dbb14fb449c6eb95fdd465b18fe3b5a6ae8403c"
     },
     {
       "path": "sql/install/schema-parts/upgrade/010.sql",
-      "sha256": "6e80b77bb4fc0cb1b2cd5fea2fdc30b447760e04a2c7e946bd498f633fb1b651"
+      "sha256": "b06ed6af8fa186c9e5a30351c861a586afe7a0c8636254ffeb8cd3d082f13164"
     },
     {
       "path": "sql/install/schema-parts/upgrade/011.sql",
-      "sha256": "d089069a1c39098cfd4603bc0196c62e1c91cca207d41d8d5d0af8dca70dd04a"
+      "sha256": "8eefda3e187f91e8e73520f26e7a9832f20901a52da2a8c0dd951f48bb7f7aa2"
     },
     {
       "path": "sql/install/schema-parts/upgrade/012.sql",
-      "sha256": "e894ad6943f1bf0e3275201a5038d7a47ba829c9e5dd3126d84faf3d1a28206b"
+      "sha256": "dcb807174b8afcfbf84ad16cc671a45c6da9aeffbfeec2b53084ad378af42273"
     },
     {
       "path": "sql/install/schema-parts/upgrade/013.sql",
-      "sha256": "6b89dff15dc268ed797aa6a31b1a81f0dcbce341ee71348615017e2af4502e84"
+      "sha256": "0707af153005d2ee8dd20e508a49e31b09a3d1cec86a7e86c8ae93db411e02b7"
     },
     {
       "path": "sql/install/schema-parts/upgrade/014.sql",
-      "sha256": "2c1506c9f09a9046eb4dd9f6f48354556b7d6549f43b8781b86ea5be2ca23347"
+      "sha256": "27efb687822460da94357460a5a63fe661614298eebe49871166d3e859a02345"
     },
     {
       "path": "sql/install/schema-parts/upgrade/015.sql",
-      "sha256": "5257830233a2ebbac6b596ce503c4dfc5673f273a06cc466344a1159d4d10289"
+      "sha256": "8115c77061ab23fbd38dc70d80b04f059f94c27174c79bd4119f89b3223d6947"
     },
     {
       "path": "sql/install/schema-parts/upgrade/016.sql",
-      "sha256": "5fae9ef456ee8a8c306eda203e87252485e791ee5a5a3c259ff50d21572ecd3b"
+      "sha256": "061c81ab80e1d3b393cfa6f0f3ffb674cf4290d6644eb41fc879cf8b30be8715"
     },
     {
       "path": "sql/install/schema-parts/upgrade/017.sql",
-      "sha256": "3ca8f9f757f6699cae973791ba0a38e98384a3934acdb89f74915e38512544c2"
+      "sha256": "b11534e9ad4e14bee198081f65345d8a3cc709e490264699aafadfa3ce0458c2"
     },
     {
       "path": "sql/install/schema-parts/upgrade/018.sql",
-      "sha256": "275809fd41ebec3ce71b2200006eb16f7a43ef138a0a8e5010d803b0427b5814"
+      "sha256": "b52a4f72ef13618ecf46826b94dc55fcc3b8486b3054df57ad1613b2fbbab1a1"
     },
     {
       "path": "sql/install/schema-parts/upgrade/019.sql",
-      "sha256": "1fe5e1aa0084bdbb458838c35573bfbb9cb5956829bc180f15eb923a0a91f8d3"
+      "sha256": "6fa952c43825752e8567a5214440a37b49d3a9034a05c4ad0b977bb7043de99c"
     },
     {
       "path": "sql/install/schema-parts/upgrade/020.sql",
-      "sha256": "7340cd7e10349303747bed45bb8ec468288a2d3992ac17bf4df812405e5dcb04"
+      "sha256": "1713930d732ae6ebff20d0e3ff55312e41b275cc4ad2bdbb8da3bad96ee62c6d"
     },
     {
       "path": "sql/install/schema-parts/upgrade/021.sql",
-      "sha256": "cb910cd3218f49b5622736771c18f5ed2d63ee495d8ef2320804b44846177edc"
+      "sha256": "f3be96c722b2ba00ced86028f7d2a880aaefa49c7ce328e95ee5a01b6ee0a9ae"
     },
     {
       "path": "sql/install/schema-parts/upgrade/022.sql",
-      "sha256": "393ae1a74d28946d00a9958fc54b93a1ed8862cebd7f63235bc96f7e4964d5e0"
+      "sha256": "24fdcfa572b34aff4edaeeb5516389e906e7bef38b02a80ff9bb8be486c10983"
     },
     {
       "path": "sql/install/schema-parts/upgrade/023.sql",
-      "sha256": "5046f82521db9e77e955362f1f1091a865df9e7743f8ce43414c7dcfbbfdbe7e"
+      "sha256": "370e446aaa9f4f0ab76950a985f98f3fe07823ff243239f1905141fbce80f942"
     },
     {
       "path": "sql/install/schema-parts/upgrade/024.sql",
-      "sha256": "598be1d76947ecc57c0c1de1caf43a453e06e2931ad89049e3d957ff9b6c78c3"
+      "sha256": "8598724c7c9d2eb5e490a66e006dbd0bf202b25241479b2f8dd1874ae7073377"
+    },
+    {
+      "path": "sql/install/schema-parts/upgrade/025.sql",
+      "sha256": "2be7fdad8f801268dd3438674daa274dc2eeca0a851f9fbd337665e07a7e5e6e"
     },
     {
       "path": "sql/queries/00_create_conversation.sql",
@@ -1302,8 +1314,20 @@
       "sha256": "bcaec495a6faaa34e1047acb3cfc8cff9747597a983d35a2d326074f5f3d1a1d"
     },
     {
+      "path": "sql/recovery/2.2.0-release-001-backend-ready.sql",
+      "sha256": "5c2de95c0cfa440053d412319ea7c798819bdc6c4cc87a54f8f949cd0916f346"
+    },
+    {
+      "path": "sql/recovery/2.2.0-release-002-kcv_deploy_contract-package-body.sql",
+      "sha256": "8cf4a9d2129418f090c2dac4cb9273976a317529b069fac5dfdb8dac54eb2c51"
+    },
+    {
+      "path": "sql/recovery/2.2.0-release-ready.sql",
+      "sha256": "3b6033a2c614bc0b059db22257d1e1f6197ae173b2c0a2873cfdf0667d709e70"
+    },
+    {
       "path": "sql/recovery/manifest.json",
-      "sha256": "3e80706c29171269e084577edded16056420f488b3eee61d404ca6fa04e62fea"
+      "sha256": "d2832cd930bced02d165cc7cea2c6477670cfdc0b8d8cdd69aa8d8f950489ed2"
     },
     {
       "path": "sql/recovery/README.md",
@@ -1407,7 +1431,7 @@
     },
     {
       "path": "VERSION",
-      "sha256": "c89b87c262e9d5ffd20e73aac74a1772adcc9f5a21682cc33adcf5086e5fef5c"
+      "sha256": "c4a2383a03bdb6739d16a0e24058e4b9c7da4e63d203e0be2f448868cc03c530"
     }
   ]
 }

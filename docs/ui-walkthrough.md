@@ -23,10 +23,13 @@ The [My Contexts lab](../labs/my-contexts/my-contexts.md) gives the full persona
 | Refine | Edit/save/review/apply, then choose Use the latest ready revision in the existing conversation | The conversation changes only on explicit adoption; older answers keep old context/evidence |
 | Record | Save an observation and possible next step | A revision-linked learning record, not automatic fact acceptance or model training |
 | Return | Sign out/in, search the library and reopen | The same app account can continue its saved work |
+| Review saved work | Open Journal in one owned conversation, then Open saved answer evidence | Retained turns and notes stay separate; available answer evidence reopens without a new answer request |
 
 Search matches titles and saved details, optionally by local semantic similarity. Read Saved objective, Why it matched and coverage notices. All/Draft/Active/Archived filters remain owner-scoped. The [search guide](context-search.md) explains keyword fallback and why this differs from public knowledge retrieval.
 
 Archive is reversible: choose Archived, open the context and Unarchive. Delete Context is permanent and has a separate review/retry flow; only test it on disposable work. See [acceptance status](scenario-validation.md), which distinguishes native deletion from the final browser confirmation.
+
+Follow the [Journal task](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) for its independent turn/note pages, unknown dates or pairings, empty/unavailable states and keyboard controls. Notes and proposed next steps are not verified outcomes. The fictional sample view has no personal Journal.
 
 ## Explain one answer
 

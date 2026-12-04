@@ -1,8 +1,8 @@
 {
   "format_version": 1,
-  "product_version": "2.1.0",
-  "ready_checkpoint": "2.1.0-apl-r4-ready",
-  "project_migrations": 121,
+  "product_version": "2.2.0",
+  "ready_checkpoint": "2.2.0-release-ready",
+  "project_migrations": 124,
   "grouping_target_bytes": 1048576,
   "size_limit_is_strict": false,
   "execution_acceptance": "not established by generation",
@@ -11,29 +11,29 @@
       {
         "ordinal": 1,
         "path": "fresh/001.sql",
-        "sha256": "6d5ad5ee93c77b5c052b5ec8fed003ad2165e3940a72bd96dfe5bbb991289e45",
+        "sha256": "8ae206c74da7fc414749c3df8b2c3c259fd6f24dce895e1464e282809b78c814",
         "bytes": 2789,
         "exceeds_grouping_target": false,
         "steps": [
           "bootstrap"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:001/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:001/026"
       },
       {
         "ordinal": 2,
         "path": "fresh/002.sql",
-        "sha256": "b25e4696e3e68bf852c54b34365257413285ccd5a30e0390298571029f22a7fb",
-        "bytes": 4451801,
+        "sha256": "feec934cfa9bcea551366bb84936e8a148e33b5c0ac8eab347fcd34b768c6dac",
+        "bytes": 4535007,
         "exceeds_grouping_target": true,
         "steps": [
           "retired-candidate-preflight"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:002/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:002/026"
       },
       {
         "ordinal": 3,
         "path": "fresh/003.sql",
-        "sha256": "1f8c02f428e39a9a57f9e069b5221c07737bb85aed1ad5e937141b20fa33d678",
+        "sha256": "54d85358f621b51accf5f949738cfe5631e01812247f775864fe9de43a760247",
         "bytes": 1048117,
         "exceeds_grouping_target": false,
         "steps": [
@@ -80,34 +80,34 @@
           "2.0.0-c2-005-kcv_access-package-body",
           "2.0.0-c2-006-kcv_personal_context_api-package"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:003/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:003/026"
       },
       {
         "ordinal": 4,
         "path": "fresh/004.sql",
-        "sha256": "c8244631056a7b6fdfa348b372ac6decaa4bdfc439a62881c9c97a154150e07e",
+        "sha256": "a9c4916c2b5765ba6ad800f57043dad5d5b7ec994a4b123e0a8ed4b00216810e",
         "bytes": 168629,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c2-007-kcv_personal_context_api-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:004/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:004/026"
       },
       {
         "ordinal": 5,
         "path": "fresh/005.sql",
-        "sha256": "9258241aa51b2cbd8c1fd7dee79e166a9a8567edbc886cf0b0913dc30a1f085c",
-        "bytes": 1153886,
+        "sha256": "4c54328fc7cf61d9e6f1e4780406ac1aae824f7cb92c0f16a5e0ea889409d6e2",
+        "bytes": 1178252,
         "exceeds_grouping_target": true,
         "steps": [
           "2.0.0-c2-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:005/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:005/026"
       },
       {
         "ordinal": 6,
         "path": "fresh/006.sql",
-        "sha256": "fead89523cceefdd712736893d4460f90ddadc5729aabcdb7ef181a76ae01a97",
+        "sha256": "75e336fe3e9bf96cc28c627e772f79252c4865be6ed878a6dc28655887b2e642",
         "bytes": 214916,
         "exceeds_grouping_target": false,
         "steps": [
@@ -115,23 +115,23 @@
           "2.0.0-c2-009-kcv_access-session-binding-package-body",
           "2.0.0-c2-010-recompile-context-api"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:006/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:006/026"
       },
       {
         "ordinal": 7,
         "path": "fresh/007.sql",
-        "sha256": "d1354fb73eb4960cbb6d108625ee6093c04d9e77c8eadf7232dd5f6d4882d29a",
-        "bytes": 1186987,
+        "sha256": "fd6c28057feeef261284c1e390ca61923144d836fe206e75fd48732218c0edf6",
+        "bytes": 1211419,
         "exceeds_grouping_target": true,
         "steps": [
           "2.0.0-c2-identity-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:007/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:007/026"
       },
       {
         "ordinal": 8,
         "path": "fresh/008.sql",
-        "sha256": "2a0c2aa919cb8b40d7370209da66baf1d7bd24e7d13be724fa06ff5f64f3faa1",
+        "sha256": "1c17fb2cd68812b051481771b38b3fe086a4afcacd4d5c7fb130c1fb22a8d47c",
         "bytes": 1040957,
         "exceeds_grouping_target": false,
         "steps": [
@@ -153,56 +153,56 @@
           "2.0.0-c3-r1-002-kcv_trace-package-body",
           "2.0.0-c3-r1-003-kcv_apex-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:008/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:008/026"
       },
       {
         "ordinal": 9,
         "path": "fresh/009.sql",
-        "sha256": "b52347296f06f39283666709c2c42ba1fa04229c1ebdde16cf2601c7d2d0b173",
+        "sha256": "31289526cf745fc236f6c55c3587c850325988ad16a6579dada6db53a82ebddf",
         "bytes": 244777,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r1-004-kcv_personal_journey-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:009/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:009/026"
       },
       {
         "ordinal": 10,
         "path": "fresh/010.sql",
-        "sha256": "eb66a37262594d8d7799d97aca74dfbb089e5effcf8f6c14794c52c5b1f05421",
-        "bytes": 1277698,
+        "sha256": "572e9fd38483bcd251e7b2297db549881386c2477119e0ff17d1c7d1a482b955",
+        "bytes": 1302076,
         "exceeds_grouping_target": true,
         "steps": [
           "2.0.0-c3-r1-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:010/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:010/026"
       },
       {
         "ordinal": 11,
         "path": "fresh/011.sql",
-        "sha256": "d3f51c6aa8854fa5d019091692c2c50a73ea1e2580500deab831f25070c7d244",
+        "sha256": "2baf60d0ab544d402ae8bb5b573162b6acf4c6d2502cd6ccc7a4d23507050993",
         "bytes": 256376,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r2-001-kcv_scenario-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:011/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:011/026"
       },
       {
         "ordinal": 12,
         "path": "fresh/012.sql",
-        "sha256": "fb7c730d7b67e49acd6ec848534171e33d58410104419a3d7915cd260c412d3b",
-        "bytes": 1153799,
+        "sha256": "779e72d2ed9a365518e76bd989d66c00431c2ab30d17b7a3775e3365ead43a00",
+        "bytes": 1178177,
         "exceeds_grouping_target": true,
         "steps": [
           "2.0.0-c3-r2-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:012/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:012/026"
       },
       {
         "ordinal": 13,
         "path": "fresh/013.sql",
-        "sha256": "f7c52ea6651ffc08bbc26908b8bc9e50338d82e16bbccd6f6782cf89bc7c4a40",
+        "sha256": "dd109fe82f6954bd8626881915df9e9010dcd90e130e6a506425be0a206863d6",
         "bytes": 463306,
         "exceeds_grouping_target": false,
         "steps": [
@@ -210,40 +210,40 @@
           "2.0.0-c3-r3-002-kcv_personal_journey-package-body",
           "2.0.0-c3-r3-003-kcv_apex-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:013/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:013/026"
       },
       {
         "ordinal": 14,
         "path": "fresh/014.sql",
-        "sha256": "596eb42b180675e59effb5b59698071cbcc97e816ce9980dba0bbe3532f814ca",
-        "bytes": 1044648,
-        "exceeds_grouping_target": false,
+        "sha256": "64b5e2628774f5621e8bb5b61d43716c68d4eb411c2e6480e4e56916c8bddc80",
+        "bytes": 1056508,
+        "exceeds_grouping_target": true,
         "steps": [
-          "2.0.0-c3-r3-ready",
-          "2.0.0-c3-r4-001-kcv_response_tool_calls-origin"
+          "2.0.0-c3-r3-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:014/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:014/026"
       },
       {
         "ordinal": 15,
         "path": "fresh/015.sql",
-        "sha256": "989cc3aa91a3748a2b2c43a0ae92eb8973e7fc9b7310dd28b2d593560cadfb30",
-        "bytes": 271434,
+        "sha256": "8ae178194f7fd3bd4d5932004c62f60c602c8cd17ebdbd92078a124f5205c5df",
+        "bytes": 283952,
         "exceeds_grouping_target": false,
         "steps": [
+          "2.0.0-c3-r4-001-kcv_response_tool_calls-origin",
           "2.0.0-c3-r4-002-kcv_response_runs-model-start",
           "2.0.0-c3-r4-003-kcv_trace-package",
           "2.0.0-c3-r4-004-kcv_scenario-package",
           "2.0.0-c3-r4-005-kcv_trace-package-body",
           "2.0.0-c3-r4-006-kcv_scenario-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:015/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:015/026"
       },
       {
         "ordinal": 16,
         "path": "fresh/016.sql",
-        "sha256": "9770aa9fae876b7e07b860aea006f2df0938daea6e22625b30b6d5c65d8700b6",
-        "bytes": 997029,
+        "sha256": "68eca0a6c74d148488a7e853de0cf8a73bc1936270f7d2c11f3da2a0182cc88c",
+        "bytes": 1021437,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r4-ready",
@@ -252,12 +252,12 @@
           "2.0.0-c3-r5-003-kcv_context_delete-package",
           "2.0.0-c3-r5-004-kcv_access-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:016/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:016/026"
       },
       {
         "ordinal": 17,
         "path": "fresh/017.sql",
-        "sha256": "b647345de54629a181353b4f30e36d19d204dd2042736d9df0824e6278524f93",
+        "sha256": "bacdf70277171e9da4b801a5a91f8ae3dc10d080414fb0b5614894a46545f5f8",
         "bytes": 379996,
         "exceeds_grouping_target": false,
         "steps": [
@@ -265,13 +265,13 @@
           "2.0.0-c3-r5-006-kcv_personal_journey-package-body",
           "2.0.0-c3-r5-007-kcv_context_delete-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:017/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:017/026"
       },
       {
         "ordinal": 18,
         "path": "fresh/018.sql",
-        "sha256": "311abdbe6b273011b224ebaab235b199492762fdcbb9c083307f046ce14ffacd",
-        "bytes": 1021535,
+        "sha256": "0ba06e9f0ef3de8f358dc9574160b6d9a417c5267a34dbe223a97fc9f681f511",
+        "bytes": 1045913,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r5-ready",
@@ -280,26 +280,26 @@
           "2.0.0-c3-r6-003-kcv_context_search-package-body",
           "2.0.0-c3-r6-004-kcv_personal_context_api-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:018/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:018/026"
       },
       {
         "ordinal": 19,
         "path": "fresh/019.sql",
-        "sha256": "2306c4b99a99d7a99d55a7acc6a35f3bb8e6ffa48c55c1391c53036448746c61",
-        "bytes": 850915,
+        "sha256": "8cb996ea8e9f708d20ecbe4b691ed6d7e9ce1596864ef62d904f38e3aa094a2b",
+        "bytes": 875293,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r6-005-kcv_personal_journey-package-body",
           "2.0.0-c3-r6-ready",
           "2.0.0-c3-r7-001-kcv_context_search-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:019/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:019/026"
       },
       {
         "ordinal": 20,
         "path": "fresh/020.sql",
-        "sha256": "4424fa40905d70b6e4ab0bc3aac4a6780e5055c92a16cc97cd3d0272cd0e2678",
-        "bytes": 940386,
+        "sha256": "a75c51fe208f36c76b497a94bb41f2a5d2884bdea222ba0263e842659aad9439",
+        "bytes": 964764,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r7-ready",
@@ -312,35 +312,35 @@
           "2.1.0-apl-r1-003-kcv_deploy-package",
           "2.1.0-apl-r1-004-kcv_deploy-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:020/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:020/026"
       },
       {
         "ordinal": 21,
         "path": "fresh/021.sql",
-        "sha256": "1c84aecc0ad439fa5a0fed0dd6774b052ff2195de71932f366083d64e50e83dd",
-        "bytes": 128715,
+        "sha256": "32e4de80dd612ea14da17b0151d1b3872b72d2f105419d7aca871a4ea8b9b3c1",
+        "bytes": 153175,
         "exceeds_grouping_target": false,
         "steps": [
           "2.1.0-apl-r1-005-backend-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:021/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:021/026"
       },
       {
         "ordinal": 22,
         "path": "fresh/022.sql",
-        "sha256": "cfc0635fd0df053d6201e64d40c23278766e2c31c37fd3ac9d04c80db055da03",
-        "bytes": 1368737,
+        "sha256": "4ecf14045bcf157af4c8c34181fc5218fec2af48fb6118c2a1c9a5ad1e2faddd",
+        "bytes": 1370833,
         "exceeds_grouping_target": true,
         "steps": [
           "2.1.0-apl-r1-006-kcv_deploy_contract-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:022/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:022/026"
       },
       {
         "ordinal": 23,
         "path": "fresh/023.sql",
-        "sha256": "22a46e2c10846c0f7a3ad04e8765c15ab9f13bc1491323061f6268b3e34ed935",
-        "bytes": 1008942,
+        "sha256": "61451952b497b9b00505993f4ac9fe91a7a498b01751bcfab1fe5738835e70e1",
+        "bytes": 1006039,
         "exceeds_grouping_target": false,
         "steps": [
           "2.1.0-apl-r1-ready",
@@ -348,18 +348,18 @@
           "2.1.0-apl-r2-002-backend-ready",
           "2.1.0-apl-r2-003-kcv_deploy_contract-package-body",
           "2.1.0-apl-r2-ready",
-          "2.1.0-apl-r3-001-kcv_deploy-package-body",
-          "2.1.0-apl-r3-002-backend-ready"
+          "2.1.0-apl-r3-001-kcv_deploy-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:023/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:023/026"
       },
       {
         "ordinal": 24,
         "path": "fresh/024.sql",
-        "sha256": "25ee29cb18e92f8d17bfcc4339d7fc1277390c73312ffc5d6d3c740d72b77055",
-        "bytes": 673632,
+        "sha256": "8b0a36941fabbc59611ee905761ebf6d1ccfcfbd7d2bdee35486427231afe707",
+        "bytes": 827193,
         "exceeds_grouping_target": false,
         "steps": [
+          "2.1.0-apl-r3-002-backend-ready",
           "2.1.0-apl-r3-003-kcv_deploy_contract-package-body",
           "2.1.0-apl-r3-ready",
           "2.1.0-apl-r4-001-kcv_deploy_runs-operation",
@@ -367,49 +367,62 @@
           "2.1.0-apl-r4-003-kcv_deploy-package-body",
           "2.1.0-apl-r4-004-backend-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:024/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:024/026"
       },
       {
         "ordinal": 25,
         "path": "fresh/025.sql",
-        "sha256": "68d484dd7854481d2dcb3723a6146d164095b071bfa10e8c28934b841c709db8",
-        "bytes": 770481,
+        "sha256": "68dee8aa0d149905119289fdcefa74da7a72d02f84bb1991edf499cb72bb6825",
+        "bytes": 989245,
         "exceeds_grouping_target": false,
         "steps": [
           "2.1.0-apl-r4-005-kcv_deploy_contract-package-body",
           "2.1.0-apl-r4-ready",
+          "2.2.0-release-001-backend-ready",
+          "2.2.0-release-002-kcv_deploy_contract-package-body",
+          "2.2.0-release-ready"
+        ],
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:025/026"
+      },
+      {
+        "ordinal": 26,
+        "path": "fresh/026.sql",
+        "sha256": "8cde957a6b88450477f2f6ca140a07fbb8513baa2cda5689323316942c9a89a2",
+        "bytes": 355659,
+        "exceeds_grouping_target": false,
+        "steps": [
           "final-schema-verification"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:025/025"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=fresh:026/026"
       }
     ],
     "upgrade": [
       {
         "ordinal": 1,
         "path": "upgrade/001.sql",
-        "sha256": "87fa09ad4fc6a9ca9ee52ad362a90e461d0592e7f432017c862b1953c4082f9f",
+        "sha256": "686c80914e330d5aabe27cec0ea34534b43ec09e5fb0a59548445c059b0267f0",
         "bytes": 2793,
         "exceeds_grouping_target": false,
         "steps": [
           "bootstrap"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:001/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:001/025"
       },
       {
         "ordinal": 2,
         "path": "upgrade/002.sql",
-        "sha256": "ad7053fc1d9744a018ef26865d307ff987180247e6588a07151f09a9fc8ae8db",
-        "bytes": 4451805,
+        "sha256": "e512d7bbcb2247e5959998a53d47af08e2a67395bad7a4b38cc429008a077e02",
+        "bytes": 4535011,
         "exceeds_grouping_target": true,
         "steps": [
           "retired-candidate-preflight"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:002/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:002/025"
       },
       {
         "ordinal": 3,
         "path": "upgrade/003.sql",
-        "sha256": "7a10233fa7593ed6e65aa11ec34127ebe76db5373136ff262d8ca48b392ef4ef",
+        "sha256": "d48969d61e236ffa2195d8bf0b741167d06fca148abe519f9885bb5abab3919d",
         "bytes": 671826,
         "exceeds_grouping_target": false,
         "steps": [
@@ -422,23 +435,23 @@
           "2.0.0-c2-006-kcv_personal_context_api-package",
           "2.0.0-c2-007-kcv_personal_context_api-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:003/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:003/025"
       },
       {
         "ordinal": 4,
         "path": "upgrade/004.sql",
-        "sha256": "2a9873c51d408ba60a0023631c09585627c1833a05743f250c98f448e3d3d2ae",
-        "bytes": 1153890,
+        "sha256": "d30987af27eca6e9c545f3902abb8dd884c0f30c941b8a7c29cd2b22f88d09e7",
+        "bytes": 1178256,
         "exceeds_grouping_target": true,
         "steps": [
           "2.0.0-c2-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:004/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:004/025"
       },
       {
         "ordinal": 5,
         "path": "upgrade/005.sql",
-        "sha256": "d102ae15decf75e32bb0ee72c3ad9bf09c569fd09844a0ab6469bdbd10dc0c46",
+        "sha256": "caa744f89d192a5f3aeadd5c1e744e4061226d65cdd94d12a66cb3f8275fcbb6",
         "bytes": 214920,
         "exceeds_grouping_target": false,
         "steps": [
@@ -446,23 +459,23 @@
           "2.0.0-c2-009-kcv_access-session-binding-package-body",
           "2.0.0-c2-010-recompile-context-api"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:005/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:005/025"
       },
       {
         "ordinal": 6,
         "path": "upgrade/006.sql",
-        "sha256": "0b1e77e6201656ec0d5b5c829541a03a0872a229c715befdd3eed0b28f086402",
-        "bytes": 1186991,
+        "sha256": "f3cbe60609bbd7c2a1bc34cc2ee2ee27ddecc5d30a672764553ed65a1896600f",
+        "bytes": 1211423,
         "exceeds_grouping_target": true,
         "steps": [
           "2.0.0-c2-identity-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:006/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:006/025"
       },
       {
         "ordinal": 7,
         "path": "upgrade/007.sql",
-        "sha256": "06dc26a5ea0c883a06918fc4f46621c1cf9eca5b6bb0fe458a31328337cf64b3",
+        "sha256": "f8664d75cfa726a1f4739d2db85663e1267b18d63241b740a21c73add15659bf",
         "bytes": 1040961,
         "exceeds_grouping_target": false,
         "steps": [
@@ -484,56 +497,56 @@
           "2.0.0-c3-r1-002-kcv_trace-package-body",
           "2.0.0-c3-r1-003-kcv_apex-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:007/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:007/025"
       },
       {
         "ordinal": 8,
         "path": "upgrade/008.sql",
-        "sha256": "bdff10f5add82c5a5f75c194d48c62898a57c22632f69a36df06b0b0f90b49fa",
+        "sha256": "d90f86be35cae9b30008288082e75e1a5f321fbd56e3b89bc9c5f396ab7f406d",
         "bytes": 244781,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r1-004-kcv_personal_journey-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:008/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:008/025"
       },
       {
         "ordinal": 9,
         "path": "upgrade/009.sql",
-        "sha256": "be0a573502a974e04cda8d8b291191012e5961a7467e9ca3a2eca3d404ab166e",
-        "bytes": 1277702,
+        "sha256": "f0b6fa735024ba48e65e1eaa4dbb14fb449c6eb95fdd465b18fe3b5a6ae8403c",
+        "bytes": 1302080,
         "exceeds_grouping_target": true,
         "steps": [
           "2.0.0-c3-r1-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:009/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:009/025"
       },
       {
         "ordinal": 10,
         "path": "upgrade/010.sql",
-        "sha256": "6e80b77bb4fc0cb1b2cd5fea2fdc30b447760e04a2c7e946bd498f633fb1b651",
+        "sha256": "b06ed6af8fa186c9e5a30351c861a586afe7a0c8636254ffeb8cd3d082f13164",
         "bytes": 256380,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r2-001-kcv_scenario-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:010/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:010/025"
       },
       {
         "ordinal": 11,
         "path": "upgrade/011.sql",
-        "sha256": "d089069a1c39098cfd4603bc0196c62e1c91cca207d41d8d5d0af8dca70dd04a",
-        "bytes": 1153803,
+        "sha256": "8eefda3e187f91e8e73520f26e7a9832f20901a52da2a8c0dd951f48bb7f7aa2",
+        "bytes": 1178181,
         "exceeds_grouping_target": true,
         "steps": [
           "2.0.0-c3-r2-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:011/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:011/025"
       },
       {
         "ordinal": 12,
         "path": "upgrade/012.sql",
-        "sha256": "e894ad6943f1bf0e3275201a5038d7a47ba829c9e5dd3126d84faf3d1a28206b",
+        "sha256": "dcb807174b8afcfbf84ad16cc671a45c6da9aeffbfeec2b53084ad378af42273",
         "bytes": 463310,
         "exceeds_grouping_target": false,
         "steps": [
@@ -541,40 +554,40 @@
           "2.0.0-c3-r3-002-kcv_personal_journey-package-body",
           "2.0.0-c3-r3-003-kcv_apex-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:012/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:012/025"
       },
       {
         "ordinal": 13,
         "path": "upgrade/013.sql",
-        "sha256": "6b89dff15dc268ed797aa6a31b1a81f0dcbce341ee71348615017e2af4502e84",
-        "bytes": 1044652,
-        "exceeds_grouping_target": false,
+        "sha256": "0707af153005d2ee8dd20e508a49e31b09a3d1cec86a7e86c8ae93db411e02b7",
+        "bytes": 1056512,
+        "exceeds_grouping_target": true,
         "steps": [
-          "2.0.0-c3-r3-ready",
-          "2.0.0-c3-r4-001-kcv_response_tool_calls-origin"
+          "2.0.0-c3-r3-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:013/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:013/025"
       },
       {
         "ordinal": 14,
         "path": "upgrade/014.sql",
-        "sha256": "2c1506c9f09a9046eb4dd9f6f48354556b7d6549f43b8781b86ea5be2ca23347",
-        "bytes": 271438,
+        "sha256": "27efb687822460da94357460a5a63fe661614298eebe49871166d3e859a02345",
+        "bytes": 283956,
         "exceeds_grouping_target": false,
         "steps": [
+          "2.0.0-c3-r4-001-kcv_response_tool_calls-origin",
           "2.0.0-c3-r4-002-kcv_response_runs-model-start",
           "2.0.0-c3-r4-003-kcv_trace-package",
           "2.0.0-c3-r4-004-kcv_scenario-package",
           "2.0.0-c3-r4-005-kcv_trace-package-body",
           "2.0.0-c3-r4-006-kcv_scenario-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:014/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:014/025"
       },
       {
         "ordinal": 15,
         "path": "upgrade/015.sql",
-        "sha256": "5257830233a2ebbac6b596ce503c4dfc5673f273a06cc466344a1159d4d10289",
-        "bytes": 997033,
+        "sha256": "8115c77061ab23fbd38dc70d80b04f059f94c27174c79bd4119f89b3223d6947",
+        "bytes": 1021441,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r4-ready",
@@ -583,12 +596,12 @@
           "2.0.0-c3-r5-003-kcv_context_delete-package",
           "2.0.0-c3-r5-004-kcv_access-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:015/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:015/025"
       },
       {
         "ordinal": 16,
         "path": "upgrade/016.sql",
-        "sha256": "5fae9ef456ee8a8c306eda203e87252485e791ee5a5a3c259ff50d21572ecd3b",
+        "sha256": "061c81ab80e1d3b393cfa6f0f3ffb674cf4290d6644eb41fc879cf8b30be8715",
         "bytes": 380000,
         "exceeds_grouping_target": false,
         "steps": [
@@ -596,13 +609,13 @@
           "2.0.0-c3-r5-006-kcv_personal_journey-package-body",
           "2.0.0-c3-r5-007-kcv_context_delete-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:016/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:016/025"
       },
       {
         "ordinal": 17,
         "path": "upgrade/017.sql",
-        "sha256": "3ca8f9f757f6699cae973791ba0a38e98384a3934acdb89f74915e38512544c2",
-        "bytes": 1021539,
+        "sha256": "b11534e9ad4e14bee198081f65345d8a3cc709e490264699aafadfa3ce0458c2",
+        "bytes": 1045917,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r5-ready",
@@ -611,26 +624,26 @@
           "2.0.0-c3-r6-003-kcv_context_search-package-body",
           "2.0.0-c3-r6-004-kcv_personal_context_api-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:017/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:017/025"
       },
       {
         "ordinal": 18,
         "path": "upgrade/018.sql",
-        "sha256": "275809fd41ebec3ce71b2200006eb16f7a43ef138a0a8e5010d803b0427b5814",
-        "bytes": 850919,
+        "sha256": "b52a4f72ef13618ecf46826b94dc55fcc3b8486b3054df57ad1613b2fbbab1a1",
+        "bytes": 875297,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r6-005-kcv_personal_journey-package-body",
           "2.0.0-c3-r6-ready",
           "2.0.0-c3-r7-001-kcv_context_search-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:018/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:018/025"
       },
       {
         "ordinal": 19,
         "path": "upgrade/019.sql",
-        "sha256": "1fe5e1aa0084bdbb458838c35573bfbb9cb5956829bc180f15eb923a0a91f8d3",
-        "bytes": 940390,
+        "sha256": "6fa952c43825752e8567a5214440a37b49d3a9034a05c4ad0b977bb7043de99c",
+        "bytes": 964768,
         "exceeds_grouping_target": false,
         "steps": [
           "2.0.0-c3-r7-ready",
@@ -643,35 +656,35 @@
           "2.1.0-apl-r1-003-kcv_deploy-package",
           "2.1.0-apl-r1-004-kcv_deploy-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:019/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:019/025"
       },
       {
         "ordinal": 20,
         "path": "upgrade/020.sql",
-        "sha256": "7340cd7e10349303747bed45bb8ec468288a2d3992ac17bf4df812405e5dcb04",
-        "bytes": 128719,
+        "sha256": "1713930d732ae6ebff20d0e3ff55312e41b275cc4ad2bdbb8da3bad96ee62c6d",
+        "bytes": 153179,
         "exceeds_grouping_target": false,
         "steps": [
           "2.1.0-apl-r1-005-backend-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:020/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:020/025"
       },
       {
         "ordinal": 21,
         "path": "upgrade/021.sql",
-        "sha256": "cb910cd3218f49b5622736771c18f5ed2d63ee495d8ef2320804b44846177edc",
-        "bytes": 1368741,
+        "sha256": "f3be96c722b2ba00ced86028f7d2a880aaefa49c7ce328e95ee5a01b6ee0a9ae",
+        "bytes": 1370837,
         "exceeds_grouping_target": true,
         "steps": [
           "2.1.0-apl-r1-006-kcv_deploy_contract-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:021/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:021/025"
       },
       {
         "ordinal": 22,
         "path": "upgrade/022.sql",
-        "sha256": "393ae1a74d28946d00a9958fc54b93a1ed8862cebd7f63235bc96f7e4964d5e0",
-        "bytes": 1008946,
+        "sha256": "24fdcfa572b34aff4edaeeb5516389e906e7bef38b02a80ff9bb8be486c10983",
+        "bytes": 1006043,
         "exceeds_grouping_target": false,
         "steps": [
           "2.1.0-apl-r1-ready",
@@ -679,18 +692,18 @@
           "2.1.0-apl-r2-002-backend-ready",
           "2.1.0-apl-r2-003-kcv_deploy_contract-package-body",
           "2.1.0-apl-r2-ready",
-          "2.1.0-apl-r3-001-kcv_deploy-package-body",
-          "2.1.0-apl-r3-002-backend-ready"
+          "2.1.0-apl-r3-001-kcv_deploy-package-body"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:022/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:022/025"
       },
       {
         "ordinal": 23,
         "path": "upgrade/023.sql",
-        "sha256": "5046f82521db9e77e955362f1f1091a865df9e7743f8ce43414c7dcfbbfdbe7e",
-        "bytes": 673636,
+        "sha256": "370e446aaa9f4f0ab76950a985f98f3fe07823ff243239f1905141fbce80f942",
+        "bytes": 827197,
         "exceeds_grouping_target": false,
         "steps": [
+          "2.1.0-apl-r3-002-backend-ready",
           "2.1.0-apl-r3-003-kcv_deploy_contract-package-body",
           "2.1.0-apl-r3-ready",
           "2.1.0-apl-r4-001-kcv_deploy_runs-operation",
@@ -698,20 +711,33 @@
           "2.1.0-apl-r4-003-kcv_deploy-package-body",
           "2.1.0-apl-r4-004-backend-ready"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:023/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:023/025"
       },
       {
         "ordinal": 24,
         "path": "upgrade/024.sql",
-        "sha256": "598be1d76947ecc57c0c1de1caf43a453e06e2931ad89049e3d957ff9b6c78c3",
-        "bytes": 770485,
+        "sha256": "8598724c7c9d2eb5e490a66e006dbd0bf202b25241479b2f8dd1874ae7073377",
+        "bytes": 989249,
         "exceeds_grouping_target": false,
         "steps": [
           "2.1.0-apl-r4-005-kcv_deploy_contract-package-body",
           "2.1.0-apl-r4-ready",
+          "2.2.0-release-001-backend-ready",
+          "2.2.0-release-002-kcv_deploy_contract-package-body",
+          "2.2.0-release-ready"
+        ],
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:024/025"
+      },
+      {
+        "ordinal": 25,
+        "path": "upgrade/025.sql",
+        "sha256": "2be7fdad8f801268dd3438674daa274dc2eeca0a851f9fbd337665e07a7e5e6e",
+        "bytes": 355663,
+        "exceeds_grouping_target": false,
+        "steps": [
           "final-schema-verification"
         ],
-        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:024/024"
+        "success_marker": "KCV_SCHEMA_PART_COMPLETE=upgrade:025/025"
       }
     ]
   }

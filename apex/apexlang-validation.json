@@ -1,42 +1,37 @@
 {
   "format_version": 1,
-  "recorded_date": "2026-11-27",
-  "product_version": "2.1.0",
-  "declared_application_version": "2.1.0",
-  "archive_sha256": "db2c90feb59ac5712441fa2336a35a0f1a350495dc92be1701306502b56371cc",
-  "application_source_sha256": "e9aee1a07900b662d13cc5fc823801b32996db3d701590bc31bcd28fe9d50122",
-  "schema_manifest_sha256": "6577188e9ea090d8437982de153ddfca4d406259aaf05c36f3a1ee17ae7202bd",
-  "canonical_supporting_manifest_sha256": "b3031ce0f1e9373cf950dc78c48ba7a64896954a9d7a84ee086c09a31bd14091",
+  "recorded_date": "2026-12-03",
+  "product_version": "2.2.0",
+  "declared_application_version": "2.2.0",
+  "archive_sha256": "75901aa9acdd252d94fa6a114fb8d56e1d9efb2ae511881f8eb80776cb4d7e5c",
+  "application_source_sha256": "82c584e4e19ccc3bd72d6298bbf1e97cf20864094dd907c6e87c02352f0bd98e",
+  "schema_manifest_sha256": "608156b7c99c8ce2286348a0a861ade777c0ed00f960fa1fb0da7c1487b0c539",
+  "canonical_supporting_manifest_sha256": "61dcd87ec0907b1bf0ac33486dc2ea27fb73189319c5c9b3c3fcc43515d5b711",
   "native_export": {
     "status": "passed",
     "format": "APEXLANG",
     "apex_version": "26.1.6",
     "supporting_objects_exported": true,
-    "scope": "Native import/export with Supporting Objects execution explicitly disabled; final product version authored deliberately."
+    "scope": "Same isolated build as the definition-only SQL; Supporting Objects execution disabled and backend empty."
   },
   "native_zip_validation": {
     "status": "passed",
-    "archive_sha256": "db2c90feb59ac5712441fa2336a35a0f1a350495dc92be1701306502b56371cc",
+    "archive_sha256": "75901aa9acdd252d94fa6a114fb8d56e1d9efb2ae511881f8eb80776cb4d7e5c",
     "apex_version": "26.1.6"
   },
   "security_review": {
     "status": "passed",
+    "independent_review": "source manager",
     "private_deployment_metadata": false,
-    "native_metadata": "Source application ID only; importer selects the actual target. No workspace, schema, salts or connection settings retained.",
+    "native_metadata": "Source application ID only; importer selects target. Generic application declaration alias normalized by the reviewed packager. No workspace, owner, salts or connection settings retained.",
     "canonical_supporting_roundtrip": true,
     "maintained_assets_matched": 16,
     "finite_sensitive_pattern_findings": 0,
-    "synthetic_canary_findings": 0,
     "runtime_rows_included": false,
-    "scope_limit": "Finite known-pattern and canonical-byte review, not a claim that unknown secret values were obtained or exhaustively searched."
-  },
-  "prior_candidate_comparison": {
-    "version_only_application_change": true,
-    "schema_migrations_changed": false,
-    "prior_receipt": "db/verification/apex-led-candidate-validation.json",
-    "scope": "All native components match the accepted prior candidate apart from the authored version and minimal native source ID."
+    "scope_limit": "Finite known-pattern and canonical-byte review; not exhaustive secret detection."
   },
   "deployment_acceptance": "pending four-route release package checks",
+  "publication_approved": false,
   "known_limitations": [
     "Native validation retains the existing deprecated regionBody slot warning.",
     "Native validation and canonical roundtrip do not establish App Builder installation, SQL-first deployment, model connectivity or learner acceptance."

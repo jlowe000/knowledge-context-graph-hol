@@ -605,6 +605,21 @@
       "migration_id": "2.1.0-apl-r4-ready",
       "path": "2.1.0-apl-r4-ready.sql",
       "sha256": "bcaec495a6faaa34e1047acb3cfc8cff9747597a983d35a2d326074f5f3d1a1d"
+    },
+    {
+      "migration_id": "2.2.0-release-001-backend-ready",
+      "path": "2.2.0-release-001-backend-ready.sql",
+      "sha256": "5c2de95c0cfa440053d412319ea7c798819bdc6c4cc87a54f8f949cd0916f346"
+    },
+    {
+      "migration_id": "2.2.0-release-002-kcv_deploy_contract-package-body",
+      "path": "2.2.0-release-002-kcv_deploy_contract-package-body.sql",
+      "sha256": "8cf4a9d2129418f090c2dac4cb9273976a317529b069fac5dfdb8dac54eb2c51"
+    },
+    {
+      "migration_id": "2.2.0-release-ready",
+      "path": "2.2.0-release-ready.sql",
+      "sha256": "3b6033a2c614bc0b059db22257d1e1f6197ae173b2c0a2873cfdf0667d709e70"
     }
   ]
 }

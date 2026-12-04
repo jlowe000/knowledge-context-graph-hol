@@ -11,7 +11,7 @@ Learning and deployment are separate choices. You can use or understand this col
 
 ## Use an existing application
 
-Ask your facilitator for the app URL and an individual app login. You need **no OCI account, database login, SQL, wallet or local developer tools**. Sharing an account shares its personal library. Start in My Contexts, save or copy a draft, review/apply it, ask a question and inspect **Sources** and **Answer lineage**. Return to the saved conversation after signing in again.
+Ask your facilitator for the app URL and an individual app login. You need **no OCI account, database login, SQL, wallet or local developer tools**. Sharing an account shares its personal library. Start in My Contexts, save or copy a draft, review/apply it, ask a question and inspect **Sources** and **Answer lineage**. Return to the saved conversation after signing in again. In v2.2, [Journal](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) lets you review that conversation's saved turns, notes and available answer evidence without another answer request.
 
 Read the evidence labels. This distribution supplies attributed editorial summaries; earlier hosted demonstrations may contain extracted passages with different IDs. Proposed relevance is not an observed business outcome. Semantic library search is optional; a keyword-only banner is expected when its local model is unavailable.
 
@@ -29,4 +29,4 @@ Use a deployed sample and an authorised project-owner Worksheet to follow the [d
 
 Select [clean installation or upgrade](installation-paths.md) within the chosen experience. Both release routes require a supported ADB, but neither requires every learner to have OCI access. A new schema on an approved existing database can be a clean installation; an existing project schema is an upgrade even on a temporary database.
 
-This v2.1.0 distribution has four passed prepared-environment routes. Its [four-route record](../db/verification/release-v2.1-paths-validation.json) retains the execution and coverage limits separately from earlier r13 and v2.0.0 results.
+Review this v2.2.0 distribution's [current route results and limits](scenario-validation.md) alongside its [artifact-specific record](../db/verification/release-v2.2-paths-validation.json). Tested SQLcl execution and the unverified Database Actions learner walkthrough are identified separately. Documentation and agent checks do not establish human learning or adoption.

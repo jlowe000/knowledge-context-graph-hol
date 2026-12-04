@@ -12,10 +12,11 @@ Estimated Lab Time: 30–45 minutes plus model response and source-reading time;
 - Distinguish a saved draft, a ready revision and a conversation's selected revision.
 - Inspect evidence and retain observations without changing public source knowledge.
 - Search, reopen and archive your own work.
+- Review one saved conversation in Journal and reopen its recorded evidence without another answer request.
 
 ### Prerequisites
 
-A working v2 application and **your own app account**. My Contexts belongs to the signed-in account in this application. Sharing a login shares its library. Use synthetic information while learning. Chat questions send context to the configured chat service; local library search uses a separate in-database model.
+A working application and **your own app account**; the Journal task requires v2.2. My Contexts belongs to the signed-in account in this application. Sharing a login shares its library. Use synthetic information while learning. Chat questions send context to the configured chat service; local library search uses a separate in-database model. If an app was supplied, you do not need to install another one; ask the facilitator about its available features.
 
 ## Task 1: Save a starting point
 
@@ -60,7 +61,29 @@ Alternatively, use **Sample Contexts** → choose Alex, Sam or Casey → enter y
 
 **Expected outcome:** saved work persists across sign-ins. Search uses saved context details, not chat transcripts. Edits can change result ordering; it is not a frozen snapshot.
 
-## Task 6: Manage the library
+## Task 6: Review one conversation in Journal
+
+1. From **My Contexts**, open an owned context and one of its saved conversations. Choose **Journal** in the conversation workspace. Journal belongs to that selected conversation; the separate fictional sample view does not offer it.
+2. Read **Saved conversation turns**. The page contains up to 20 retained turns, oldest to newest within that page. Questions and answers keep their recorded order, but dates and explicit question-to-answer links are not available for all history. Do not infer pairs or missing activity from their position.
+3. Read **Saved notes and proposed next steps** separately. It shows up to 20 notes, newest recorded note first. A learner-recorded note or proposed next step does not prove that an action was completed or an outcome verified. The two sections are not one dated timeline.
+4. For a saved answer, choose **Open saved answer evidence**. Inspect **Sources**, **Answer lineage**, **Overview** and **Limits** for that answer's recorded context and evidence. **Close** or Escape returns to the answer control. Opening, paging, refreshing and reopening Journal do not generate another model answer.
+
+Use **Earlier turns** or **Earlier notes** for the corresponding older page, and **Latest turns** or **Latest notes** to return to that section's latest page. The sections page independently. **Refresh journal** reloads the latest saved records for both sections. Wait while a section says it is loading; buttons may be disabled while it loads or when no further page is available. Keyboard users can Tab to the controls and activate them with Enter or Space; when a paging control becomes unavailable, focus moves to that section's heading.
+
+| What you see | Meaning and next step |
+| --- | --- |
+| No saved turns or notes | That section has no retained records for this conversation. It does not establish that no activity occurred. There is no need to ask a question or add a note merely to fill Journal. |
+| Beginning of saved records reached | No earlier page was returned. Use the corresponding Latest control to return to recent records. |
+| Saved evidence unavailable for this answer | The historical process details were not captured or are unavailable. Current evidence is not a replacement for that answer's trace; keep the limitation visible and do not regenerate an answer to repair it. |
+| Exploration incomplete | The required evidence step did not complete successfully. Read the saved explanation and limitations; text alone is not a supported answer. |
+| Saved conversation or evidence is unavailable | Return to **My Contexts** and select an available conversation under your account. Do not try another person's link or alter an identifier. Ask the facilitator if your own work remains unavailable. |
+| Journal is absent from an owned conversation | Confirm you opened a saved personal conversation. If it is a v2.2 installation, ask the installer to check the matching package and app export; do not recreate conversations or repeat questions. |
+
+Returned or cited material is not proof that you accessed or reviewed it; historical access and learner-confirmed review are not recorded here. Each answer retains its recorded context revision. Switching conversations shows the newly selected conversation, not a combined history. Journal is a read-only view of saved work, not a new outcome record or export.
+
+**Expected outcome:** you can explain what this conversation retained, reopen available answer evidence, and recognize gaps without creating another answer. Package-route checks and human learning are recorded separately in [validation status](../../docs/scenario-validation.md).
+
+## Task 7: Manage the library
 
 Archive a disposable context. Find it with **Status → Archived**, open it and select **Unarchive**. Its previous Draft/Active state and history return. **Duplicate** creates another draft without copying conversations or observations.
 
@@ -75,4 +98,4 @@ Archive a disposable context. Find it with **Status → Archived**, open it and 
 ## Acknowledgements
 
 - **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — November 2026
+- **Last Updated** — December 2026

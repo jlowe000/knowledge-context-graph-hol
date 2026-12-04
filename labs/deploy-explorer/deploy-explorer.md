@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This is the **SQL-first clean** app-installation lab for the v2.1.0 distribution. App Builder users follow [APEX-led installation](../../docs/apex-led-installation.md). Existing apps use [same-ID upgrade](../../docs/migrate-to-v2.1.md). Do not combine schema transports.
+This is the **SQL-first clean** app-installation lab for the v2.2.0 distribution. Its functional route passed through SQLcl; the Database Actions walkthrough remains unverified. App Builder users follow [APEX-led installation](../../docs/apex-led-installation.md). Existing published v2.1 apps use [same-ID upgrade](../../docs/migrate-to-v2.2.md); older versions first use their [supported bridges](../../docs/installation-paths.md#choose-the-experience-and-starting-state). Do not combine schema transports.
 
 Estimated Lab Time: 15–25 minutes plus import/model waiting time; planning estimate.
 
@@ -14,7 +14,7 @@ Estimated Lab Time: 15–25 minutes plus import/model waiting time; planning est
 
 ### Prerequisites
 
-Current static-schema verification and approved OCI identity/model access. The RDF network, stored credential/profile, collection and conversation registrations are configured after app import and binding through Deployment setup. Use the matching curated package and actual password-enabled owner Worksheet. This route's [package acceptance](../../db/verification/release-v2.1-paths-validation.json) passed within its recorded mixed Worksheet/SQLcl scope; the schema/app installation and binding ran in Worksheet.
+Current static-schema verification and approved OCI identity/model access. The RDF network, stored credential/profile, collection and conversation registrations are configured after app import and binding through Deployment setup. Use the matching curated package and actual password-enabled owner Worksheet. The [recorded route evidence](../../docs/scenario-validation.md) covers SQLcl execution; the Database Actions walkthrough remains unverified. Complete the configuration and readiness checks for your own installation.
 
 ## Task 1: Create and enable the workspace
 
@@ -50,7 +50,7 @@ Expected: all required checks READY and learning explicitly enabled. Optional lo
 
 ## Task 5: Verify the learner experience
 
-Sign in as an app-only learner. Open Sample Contexts and My Contexts and check menu navigation. Copy a sample or save a synthetic personal draft, review/apply it, ask one learning question and inspect Sources and Answer lineage. Sign out/in and reopen the same answer without asking again.
+Sign in as an app-only learner. Open Sample Contexts and My Contexts and check menu navigation. Copy a sample or save a synthetic personal draft, review/apply it, ask one learning question and inspect Sources and Answer lineage. Open **Journal**, then sign out/in and reopen the same saved answer's evidence through the [Journal task](../my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal), without asking again. If Journal is missing, resolve the package/export mismatch before accepting the installation.
 
 For read-only collection inspection and optional native checks, follow [Load knowledge and inspect registrations](../load-knowledge/load-knowledge.md) after setup. As the owner, run the [native scenario check](../../integration-test/verify_scenario_native.sql) only after readiness is enabled: complete block, Run Statement, actual KCV_SCHEMA. Its no-inference graph/refinement checks are separate from the real answer. Verify another app-only account cannot see private work or open setup; report unperformed checks.
 
@@ -65,4 +65,4 @@ Record the exact package/result in [validation](../../docs/scenario-validation.m
 ## Acknowledgements
 
 - **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — November 2026
+- **Last Updated** — December 2026

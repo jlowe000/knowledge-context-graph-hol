@@ -2,7 +2,7 @@
 
 This is the dev maintainer workflow. **Native APEX import/export is part of the application build.** It turns the maintained APEXlang application and generated Supporting Objects into the reviewed installation artifacts. Clean-install and upgrade acceptance then test those artifacts separately.
 
-**Current source target: v2.2.0, unreleased.** Its [version/upgrade contract](branch-workflow.md#supported-packaging-contracts) and learner procedures are defined; package assembly requires matching native exports/receipts and exact independently reviewed template hashes. Package-route acceptance remains pending. Retained v2.1 native artifacts are historical and fail the new source/version checks. The procedure below describes how to produce and test successor artifacts; it does not report that a v2.2 build or installation has run. See the [current packaging prerequisites](apex-led-release-packaging-plan.md).
+**Current source version: v2.2.0.** The [published learner distribution](https://github.com/jlowe000/knowledge-context-graph-hol/releases/tag/v2.2.0) includes matching native exports and four accepted functional clean/upgrade routes within its [recorded limits](https://github.com/jlowe000/knowledge-context-graph-hol/blob/v2.2.0/docs/scenario-validation.md). This dev checkout retains pre-publication templates and metadata; see the [source/release distinction](branch-workflow.md#current-learner-release). The procedure below remains the maintainer workflow for successor artifacts: select matching native exports/receipts, independently reviewed template hashes and appropriate acceptance for the exact changed inputs. Historical v2.1 artifacts do not satisfy the v2.2 gates. See the [packaging prerequisites](apex-led-release-packaging-plan.md).
 
 The maintained source is in Git. Historical `work/` folders, deployed demo data and old application backups are not source inputs. Generated output can live in a new directory outside the repository and outside `work/`.
 
@@ -108,7 +108,7 @@ Keep the reviewed definition-only SQL export at [apex/kcv-explorer.sql](../apex/
 
 ## 7. Build and test the consumer package
 
-After the native exports, matching receipts and version-matched learner templates are reviewed, the release builder accepts arbitrary explicit input/output paths. The pending v2.2 learner-documentation gate must be satisfied with the reviewed template hashes before assembling a candidate:
+After the native exports, matching receipts and version-matched learner templates are reviewed, the release builder accepts arbitrary explicit input/output paths. The v2.2 learner-documentation gate must be satisfied with the reviewed hashes for the selected source templates before each new assembly:
 
 ```bash
 .venv/bin/python scripts/build_release.py \

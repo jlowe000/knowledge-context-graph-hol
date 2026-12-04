@@ -1,8 +1,8 @@
 # Package the APEX-led and SQL-first deployment experiences
 
-**Current source target: v2.2.0, unreleased.** The version/packaging/readiness contract supports APEX-led and SQL-first clean installation and direct upgrade from published v2.1.0. The [v2.2 acceptance record](../db/verification/release-v2.2-paths-validation.json) is pending, with publication approval false and no accepted runtime inventory. Local contract checks do not establish native compilation, learner installation or an accepted distribution. See the [exact supported target/origin matrix](branch-workflow.md#supported-packaging-contracts).
+**Current source version: v2.2.0; [learner release published](https://github.com/jlowe000/knowledge-context-graph-hol/releases/tag/v2.2.0).** Its [tagged acceptance record](https://github.com/jlowe000/knowledge-context-graph-hol/blob/v2.2.0/db/verification/release-v2.2-paths-validation.json) contains four passed functional clean/upgrade routes, the exact accepted runtime inventory and publication approval. Direct upgrade is from published v2.1.0 only. The [recorded limits](https://github.com/jlowe000/knowledge-context-graph-hol/blob/v2.2.0/docs/scenario-validation.md) distinguish assisted APEX-led reconciliation and SQLcl execution from the unverified terminal-wizard presentation and Database Actions walkthrough. This dev checkout's [local record](../db/verification/release-v2.2-paths-validation.json) retains candidate evidence and pre-publication approval metadata; see the [source/release distinction](branch-workflow.md#current-learner-release) and [target/origin matrix](branch-workflow.md#supported-packaging-contracts).
 
-**Before a v2.2 package can be assembled:** produce reviewed matching native SQL, APEXlang ZIP, canonical Supporting Objects and truthful export receipts; independently review all selected learner templates and record their exact hashes in the v2.2 documentation acceptance. The templates now include the Journal journey and [v2.1-to-v2.2 migration guide](../release-docs/docs/migrate-to-v2.2.md), with runtime checks pending. Retained v2.1 native receipts remain historical until replaced by observed matching exports. The builder rejects stale native inputs and unreviewed or changed templates. Do not relabel receipts, reuse old approval or distribute historical pass claims as v2.2 evidence. The earlier v2.1 results are retained [below](#historical-v210-runtime-acceptance).
+**For each new package assembly:** select reviewed matching native SQL, APEXlang ZIP, canonical Supporting Objects and truthful export receipts; independently review the selected learner templates and use their exact hashes. The published v2.2 package completed these gates. Local templates retain pre-publication wording for the Journal and [v2.1-to-v2.2 migration guide](../release-docs/docs/migrate-to-v2.2.md); do not substitute them for the tagged learner instructions. Historical v2.1 receipts cannot satisfy v2.2 matching checks. The builder rejects stale native inputs and unreviewed or changed templates. Do not relabel receipts or reuse approval for changed inputs. Earlier v2.1 results are retained [below](#historical-v210-runtime-acceptance).
 
 ## Inputs and artifact boundaries
 
@@ -15,7 +15,7 @@ The [source build process](apex-build-process.md) explains how to generate these
 | Reviewed native APEXlang ZIP plus [ZIP receipt](../apex/apexlang-export-validation.json) | Exact archive bytes, native validation/provenance, source and canonical-manifest hashes |
 | Reviewed canonical Supporting Objects directory | Local input matching the receipt and frozen migration chain; not distributed as a work directory |
 | Public dataset and release-docs templates | Attributed summaries, approved pins and version-matched learner/deployment experiences; independently review the complete selected v2.2 template inventory and record exact hashes |
-| [Selected four-route record](../db/verification/release-v2.2-paths-validation.json) | Pending for v2.2; complete only from actual route evidence and an exact accepted runtime inventory |
+| [Selected four-route record](../db/verification/release-v2.2-paths-validation.json) | Four functional routes passed for the accepted candidate; use [tagged acceptance](https://github.com/jlowe000/knowledge-context-graph-hol/blob/v2.2.0/db/verification/release-v2.2-paths-validation.json) for published approval and exact artifacts. New inputs require matching evidence. |
 
 The builder receives the ZIP and canonical directory explicitly; it does not search ignored work folders for whichever candidate is newest. Example paths below are placeholders for your reviewed local artifacts, not a command to synthesize a receipt or regenerate a different canonical tree.
 
@@ -39,14 +39,14 @@ Inspect release-provenance.json, release-manifest.json, dataset pin/hash and the
 
 ## Test four paths independently
 
-These v2.2 checks are required after a concrete package is available; none is established by the source contract increment.
+The published v2.2 distribution completed these four functional routes within the limits shown. Successor candidates still require acceptance tied to their exact artifacts; a source version increment alone establishes none of these results.
 
 | Route | Starting point | Required result | v2.2 status |
 | --- | --- | --- | --- |
-| APEX-led clean | New prepared empty owner/workspace | Actual ZIP import and Supporting Objects Install, private guided setup, learner evidence/persistence | Pending |
-| APEX-led upgrade | Populated published v2.1.0 app | Same-ID replacement and Supporting Objects Upgrade, readiness and preserved-work comparison | Pending |
-| SQL-first clean | New password-enabled owner/Worksheet | Complete schema transport, new SQL app import, generated owner binding, model test, explicit enablement and learner checks | Pending |
-| SQL-first upgrade | Populated published v2.1.0 app | Ordered upgrade and same app ID, binding/readiness, preserved graph/context/history and reopening | Pending |
+| APEX-led clean | New prepared empty owner/workspace | Actual ZIP import and Supporting Objects Install, private guided setup, learner evidence/persistence | Passed with assisted reconciliation; original terminal wizard completion unobserved |
+| APEX-led upgrade | Populated published v2.1.0 app | Same-ID replacement and Supporting Objects Upgrade, readiness and preserved-work comparison | Passed with assisted reconciliation; original terminal wizard success unobserved |
+| SQL-first clean | New password-enabled owner/Worksheet | Complete schema transport, new SQL app import, generated owner binding, model test, explicit enablement and learner checks | Passed through SQLcl; Database Actions walkthrough unverified |
+| SQL-first upgrade | Populated published v2.1.0 app | Ordered upgrade and same app ID, binding/readiness, preserved graph/context/history and reopening | Passed through SQLcl; Database Actions walkthrough unverified |
 
 After each route, confirm that Journal is present and reopens saved answers and evidence. A displayed version or readiness count cannot detect an old exported UI. If Journal is absent, stop acceptance and resolve the package/export mismatch; do not recreate conversations or repeat questions to hide it. Reuse deeper shared-artifact UX checks only with their exact scope recorded.
 
@@ -82,6 +82,6 @@ The default build remains a candidate. For the APEX-led profiles, `--prepare-pub
 - Exact agreement with the accepted runtime inventory and each route's recorded artifact hashes.
 - Both native application's declared versions matching VERSION.
 
-Use the same explicit ZIP/receipt/canonical flags with `--prepare-publication` and a new output directory. Do not use `--accepted-release-commit` for an APEX-led profile: that is the separate historical v2.0 publication-correction gate and is rejected here. The v2.2 pending record currently satisfies none of the route/publication acceptance requirements.
+Use the same explicit ZIP/receipt/canonical flags with `--prepare-publication` and a new output directory. Do not use `--accepted-release-commit` for an APEX-led profile: that is the separate historical v2.0 publication-correction gate and is rejected here. The [tagged v2.2 record](https://github.com/jlowe000/knowledge-context-graph-hol/blob/v2.2.0/db/verification/release-v2.2-paths-validation.json) records the approved publication inputs. The local dev record remains a pre-publication candidate record; a successor publication still needs its own explicit approval and unchanged-input checks.
 
 Changed runtime requires affected deployment acceptance against the changed artifacts; documentation-only regeneration still needs manifest/provenance review. Only the selected acceptance record is excluded from its own runtime inventory; historical records remain hash-covered. Keep the [v2.0 record](../db/verification/release-v2-paths-validation.json), [v2.1 record](../db/verification/release-v2.1-paths-validation.json) and [earlier r13 evidence](../db/verification/apex-led-candidate-validation.json) unchanged in historical scope. Publication packaging is local; it does not update release, push, tag or grant approval. Follow [branch promotion](branch-workflow.md#maintainer-promotion) only within the user's explicit authorisation: populate release from reviewed distribution output, never by merging dev.

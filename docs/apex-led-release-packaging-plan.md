@@ -4,6 +4,10 @@
 
 **For each new package assembly:** select reviewed matching native SQL, APEXlang ZIP, canonical Supporting Objects and truthful export receipts; independently review the selected learner templates and use their exact hashes. The published v2.2 package completed these gates. Local templates retain pre-publication wording for the Journal and [v2.1-to-v2.2 migration guide](../release-docs/docs/migrate-to-v2.2.md); do not substitute them for the tagged learner instructions. Historical v2.1 receipts cannot satisfy v2.2 matching checks. The builder rejects stale native inputs and unreviewed or changed templates. Do not relabel receipts or reuse approval for changed inputs. Earlier v2.1 results are retained [below](#historical-v210-runtime-acceptance).
 
+## Explicit-input alternative
+
+Use the [release pipeline](release-pipeline.md) when packaging from a pinned source and separately declared native/editorial/canonical inputs, with acceptance and publication authority outside the frozen payload. Its source-owned artifact-mode documentation overrides are separately reviewed. The legacy input/default route below remains supported; neither route's package generation establishes a new native or installation pass.
+
 ## Inputs and artifact boundaries
 
 The [source build process](apex-build-process.md) explains how to generate these inputs without historical `work/` staging folders. Native application import/export is part of that build, followed by separate installation acceptance. Supporting Objects are generated from the tracked migration contract; output directories are configurable. A single end-to-end Bash orchestrator remains future work.

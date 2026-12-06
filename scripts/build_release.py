@@ -7,7 +7,7 @@ from datetime import datetime
 import hashlib
 import io
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 import shutil
 import subprocess
@@ -101,20 +101,22 @@ def apex_led_version(version):
     return release_profile(version).apex_led
 
 
-def build_sql_first_app_installers(installer, *, include_script_inputs=False):
+def build_sql_first_app_installers(installer, *, include_script_inputs=False, source_root=None, native_sql=None, native_receipt=None):
     """Keep bind delivery stable; optionally add explicit editable F5 templates.
 
     This generates transport artifacts only, never deployment acceptance. Each
     form uses the same reviewed native export and complete canonical verifier.
     """
     installer = Path(installer)
+    inputs = {} if source_root is None and native_sql is None and native_receipt is None else {
+        'source_root': source_root, 'native_sql': native_sql, 'native_receipt': native_receipt}
     outputs = []
     for name, mode in [('install', 'new'), ('upgrade', 'upgrade')]:
         outputs.append(build_apex_installer(output=installer/f'20_{name}_apex.sql',
-                                            mode=mode, runtime_targets=True))
+                                            mode=mode, runtime_targets=True, **inputs))
         if include_script_inputs:
             outputs.append(build_apex_installer(output=installer/f'20_{name}_apex_script.sql',
-                                                mode=mode, worksheet_script_inputs=True))
+                                                mode=mode, worksheet_script_inputs=True, **inputs))
     return outputs
 
 
@@ -623,46 +625,95 @@ def compare_accepted_package(root, stage, commit):
             'scope': 'All other payload files match accepted SHA-256 values. Historical acceptance records remain unchanged; no new database execution.'}
 
 
+def render_document(relative, text):
+    """Render reviewed source prose using the established learner transformations."""
+    if relative.startswith('labs/'):
+        text = text.replace('work/worksheet/10_load_dataset.sql', 'sql/install/10_load_dataset.sql')
+        text = text.replace('work/worksheet/dataset-parts/', 'sql/install/dataset-parts/')
+        text = text.replace('These are your generated files from the preparation lab.', 'These numbered files are supplied with the release; no local generation is needed.')
+        text = text.replace('work/worksheet/20_install_apex.sql', 'sql/install/20_install_apex.sql')
+        text = text.replace('your Oracle Linux generated files are accessible', 'the release SQL files are accessible')
+        text = text.replace('generated `10_load_dataset.sql`', 'supplied `10_load_dataset.sql`')
+        text = text.replace('your generated file from the preparation lab', 'the supplied release file checked in with this branch')
+        text = text.replace('verified public passages', 'attributed editorial summaries')
+        text = text.replace('Public evidence, native graph', 'Attributed summaries, native graph')
+        if PurePosixPath(relative).parent.name == 'load-knowledge':
+            text = text.replace('regenerate the loader with the current project code', 'obtain an unchanged copy of the release loader')
+            text = text.replace('regenerated loader', 'release loader')
+            text = text.replace('Load verified passages', 'Load attributed editorial summaries')
+            text = text.replace('Public evidence', 'Editorial summaries')
+            text = text.replace('source data', 'summary data')
+        if PurePosixPath(relative).parent.name == 'explore-evidence':
+            text = text.replace('complete saved passages', 'complete saved editorial summaries')
+            text = text.replace('With the supplied baseline,', 'The release uses summaries rather than the extracted text shown in the screenshots. With the supplied baseline,')
+    text = re.sub(r'(?m)^[ \t]*</?copy>[ \t]*\r?\n?', '', text)
+    if re.search(r'</?copy>', text, re.I):
+        raise ValueError('Unexpected inline LiveLabs copy wrapper')
+    return text.replace('\r\n', '\n')
+
+
 def build(output, *, prepare_publication=False, accepted_release_commit=None,
-          apexlang_archive=None, apexlang_receipt=None, apexlang_canonical=None):
+          apexlang_archive=None, apexlang_receipt=None, apexlang_canonical=None,
+          source_root=None, native_sql=None, native_receipt=None, editorial_basis=None,
+          documentation_review=None, release_record=None, artifact_mode=False, source_identity=None):
+    root = Path(source_root) if source_root is not None else ROOT
+    from kcv.release_inputs import read_json, validate_requirements, documentation, digest, ReleaseError
+    if artifact_mode and (prepare_publication or accepted_release_commit or not all(
+            (source_identity, native_sql, native_receipt, editorial_basis, documentation_review, release_record,
+             apexlang_archive, apexlang_receipt, apexlang_canonical))):
+        raise ReleaseError('artifact_mode_requires_explicit_inputs')
     output = Path(output).resolve()
     if output.exists(): raise ValueError('Use a new output folder; existing output is never deleted')
-    version_file = ROOT / 'VERSION'
+    version_file = root / 'VERSION'
     version = version_file.read_text(encoding='utf-8').strip() if version_file.exists() else None
     profile = release_profile(version)  # Reject unknown targets before any source scan or staging.
-    require_distribution_documentation(ROOT, profile)
+    if not artifact_mode:
+        require_distribution_documentation(root, profile)
     # Cover validation and copying with the same source snapshot. A changed
     # public input must never become the baseline after its access check.
-    snapshot = source_snapshot(ROOT)
+    snapshot = dict(source_identity) if artifact_mode else source_snapshot(root)
+    templates = None
+    if artifact_mode:
+        if snapshot.get('dirty') is not False:
+            raise ReleaseError('artifact_source_not_clean')
+        review = read_json(documentation_review)
+        templates = documentation(root, profile, selected_documents(profile), review)
+        requirements = validate_requirements(read_json(release_record), profile)
     if not version_file.is_file() or version_file.read_text(encoding='utf-8').strip() != version:
         raise ValueError('Source version changed during contract selection; rebuild from a stable reviewed tree')
-    require_distribution_documentation(ROOT, profile)
+    if not artifact_mode:
+        require_distribution_documentation(root, profile)
     receipt = None
     apexlang = None
     if version_file.exists():
         if profile.apex_led:
             # Missing ZIP inputs must fail with the new route's actionable gate,
             # rather than reporting only the unrelated historical SQL export.
-            apexlang = reviewed_apexlang_package(ROOT, version, apexlang_archive,
+            apexlang = reviewed_apexlang_package(root, version, apexlang_archive,
                                                 apexlang_receipt, apexlang_canonical)
         if int(version.split('.')[0]) >= 2:
             # A new source tree plus an old engine export is not a v2 distribution.
             # This checks import/export provenance, not all release acceptance gates.
-            receipt = verify_upgrade_export(ROOT)
-    distribution = distribution_metadata(ROOT, snapshot, version, prepare_publication)
+            receipt = (verify_upgrade_export(root, native_sql=native_sql, native_receipt=native_receipt)
+                       if artifact_mode else verify_upgrade_export(root))
+    distribution = ({'artifact_contract': 'kce.release-payload/v1'} if artifact_mode
+                    else distribution_metadata(root, snapshot, version, prepare_publication))
     if prepare_publication and not apex_led_version(version) and not accepted_release_commit:
         raise ValueError('Supply the full accepted release commit for publication comparison')
     if apex_led_version(version) and accepted_release_commit:
         raise ValueError(f'{version} uses its four-route artifact record; the v2.0 publication-only commit gate is separate')
-    if (ROOT / 'data/public-content-summaries.json').exists():
+    if (root / 'data/public-content-summaries.json').exists():
         from kcv.editorial import validate_summary_basis
-        validate_summary_basis(ROOT)
+        if artifact_mode:
+            validate_summary_basis(root, basis_path=editorial_basis)
+        else:
+            validate_summary_basis(root)
     # Every source needs an actual access result or an explicit public classification.
     from kcv.public_access import validate_url, public_rule, retained_publisher
-    policy = pipeline.read(ROOT / 'references/public-source-policy.json')
+    policy = pipeline.read(root / 'references/public-source-policy.json')
     prefixes = policy['url_prefixes']
-    checks = {r['source_id']: r for r in pipeline.read(ROOT / 'references/public-access-checks.json')['checks']}
-    for source in pipeline.sources(ROOT) + pipeline.catalog(ROOT):
+    checks = {r['source_id']: r for r in pipeline.read(root / 'references/public-access-checks.json')['checks']}
+    for source in pipeline.sources(root) + pipeline.catalog(root):
         checked = checks.get(source['id'], {})
         validate_url(source['url'])
         try:
@@ -695,14 +746,14 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
                 raise ValueError('Unverified manual source must remain explicit catalogue metadata: ' + source['id'])
     # Reject an altered/unverified public input before requiring unrelated build
     # metadata. The same intake boundary can therefore be tested independently.
-    schema_manifest = migrations.validate_manifest(ROOT)
-    migrations.build(ROOT, check=True)
+    schema_manifest = migrations.validate_manifest(root)
+    migrations.build(root, check=True)
     if not apex_led_version(version):
-        verify_optional_baseline(ROOT, check=True)
+        verify_optional_baseline(root, check=True)
     with tempfile.TemporaryDirectory(prefix='kcv-release-') as temporary:
         stage = Path(temporary)
         def copy(relative):
-            source = ROOT / relative
+            source = root / relative
             target = stage / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             if source.is_dir(): shutil.copytree(source, target)
@@ -720,19 +771,25 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
             (stage/APEX_LED_ARCHIVE).parent.mkdir(parents=True, exist_ok=True)
             (stage/APEX_LED_ARCHIVE).write_bytes(apexlang['archive_bytes'])
             write(stage/APEX_LED_RECEIPT, apexlang['receipt_text'])
-            current_acceptance = json.loads(checked_validation_record(ROOT/profile.acceptance_path))
-            if current_acceptance.get('product_version') != version or current_acceptance.get('format_version') != 1:
-                raise ValueError(f'{version} candidate acceptance record has the wrong version or format')
-            copy(profile.acceptance_path)
+            if artifact_mode:
+                write(stage/profile.acceptance_path, json.dumps(requirements, sort_keys=True, indent=2)+'\n')
+            else:
+                current_acceptance = json.loads(checked_validation_record(root/profile.acceptance_path))
+                if current_acceptance.get('product_version') != version or current_acceptance.get('format_version') != 1:
+                    raise ValueError(f'{version} candidate acceptance record has the wrong version or format')
+                copy(profile.acceptance_path)
             for relative in profile.historical_acceptance_paths:
-                checked_validation_record(ROOT/relative)
+                checked_validation_record(root/relative)
                 copy(relative)
         for name in VALIDATION_RECORDS + (['apex-led-candidate-validation.json'] if apexlang else []):
             relative = 'db/verification/' + name
-            checked_validation_record(ROOT / relative)
+            checked_validation_record(root / relative)
             copy(relative)
-        checked_validation_record(ROOT/'apex/export-validation.json')
-        copy('apex/export-validation.json')
+        if artifact_mode:
+            write(stage/'apex/export-validation.json', checked_validation_record(Path(native_receipt)))
+        else:
+            checked_validation_record(root/'apex/export-validation.json')
+            copy('apex/export-validation.json')
         copy('db/manifest.json')
         # This is an informational manifest, not a bundled Liquibase authoring tree.
         write(stage/'db/README.md', '# Schema provenance\n\nThe manifest records the immutable migration chain used to generate the supplied SQL. '
@@ -744,13 +801,16 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
         for name in ['verify_worksheet.sql', 'verify_scenario_native.sql', 'verify_github_dataset.sql',
                      'verify_source_packet_scope.sql']:
             copy('integration-test/' + name)
-        copy('apex/kcv-explorer.sql')
+        if artifact_mode:
+            write(stage/'apex/kcv-explorer.sql', Path(native_sql).read_text(encoding='utf-8'))
+        else:
+            copy('apex/kcv-explorer.sql')
         copy('apex/explorer.js')
         for name in ['model.svg']:
             copy('generated/' + name)
         # Release documentation is maintained separately from contributor docs.
         for relative in selected_documents(profile):
-            source = ROOT/'release-docs'/relative
+            source = templates[relative] if artifact_mode else root/'release-docs'/relative
             target = stage/relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
@@ -768,15 +828,19 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
             '-- Contains attributed editorial summaries, not extracted PDF text or source quotations.')
         write(installer / '10_load_dataset.sql', loader)
         shutil.copytree(stage / 'work/worksheet/dataset-parts', installer / 'dataset-parts')
-        build_release_sql.build(ROOT, installer/'schema-parts')
-        build_release_sql.package_recovery(ROOT, stage/'sql/recovery', schema_manifest)
-        build_sql_first_app_installers(installer, include_script_inputs=bool(apexlang))
+        build_release_sql.build(root, installer/'schema-parts')
+        build_release_sql.package_recovery(root, stage/'sql/recovery', schema_manifest)
+        if artifact_mode:
+            build_sql_first_app_installers(installer, include_script_inputs=bool(apexlang),
+                source_root=root, native_sql=native_sql, native_receipt=native_receipt)
+        else:
+            build_sql_first_app_installers(installer, include_script_inputs=bool(apexlang))
         pipeline.write(stage / 'data/release-summaries.json', {
             'content_kind': 'attributed_editorial_summary',
             'not_verbatim_source_text': True, 'passages': passages})
         report.update({'content_kind': 'attributed_editorial_summary',
             'full_source_text_location': 'Not bundled; summaries in data/release-summaries.json',
-            'native_serverless_validation': 'see_recorded_release_path_acceptance',
+            'native_serverless_validation': ('acceptance_is_external' if artifact_mode else 'see_recorded_release_path_acceptance'),
             'validation_record': validation_path(version),
             'package_generation_is_deployment_acceptance': False,
             'model_extraction': 'not_applicable', 'distribution': 'release'})
@@ -788,55 +852,33 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
             'Summary IDs and hashes identify the editorial text. Follow the PDF links to inspect the original pages.')
         write(stage / 'generated/dataset-preview.md', preview)
         # Change only the generated release copies, leaving dev's original path intact.
-        for p in (stage / 'labs').rglob('*.md'):
-            text = p.read_text(encoding='utf-8')
-            text = text.replace('work/worksheet/10_load_dataset.sql', 'sql/install/10_load_dataset.sql')
-            text = text.replace('work/worksheet/dataset-parts/', 'sql/install/dataset-parts/')
-            text = text.replace('These are your generated files from the preparation lab.', 'These numbered files are supplied with the release; no local generation is needed.')
-            text = text.replace('work/worksheet/20_install_apex.sql', 'sql/install/20_install_apex.sql')
-            text = text.replace('your Oracle Linux generated files are accessible', 'the release SQL files are accessible')
-            text = text.replace('generated `10_load_dataset.sql`', 'supplied `10_load_dataset.sql`')
-            text = text.replace('your generated file from the preparation lab', 'the supplied release file checked in with this branch')
-            text = text.replace('verified public passages', 'attributed editorial summaries')
-            text = text.replace('Public evidence, native graph', 'Attributed summaries, native graph')
-            if p.parent.name == 'load-knowledge':
-                text = text.replace('regenerate the loader with the current project code', 'obtain an unchanged copy of the release loader')
-                text = text.replace('regenerated loader', 'release loader')
-                text = text.replace('Load verified passages', 'Load attributed editorial summaries')
-                text = text.replace('Public evidence', 'Editorial summaries')
-                text = text.replace('source data', 'summary data')
-            if p.parent.name == 'explore-evidence':
-                text = text.replace('complete saved passages', 'complete saved editorial summaries')
-                text = text.replace('With the supplied baseline,', 'The release uses summaries rather than the extracted text shown in the screenshots. With the supplied baseline,')
-            write(p, text)
         # Missing operational documentation is a packaging failure. Contributor
         # references must be deliberately expressed in release-docs, never hidden
         # by automatically rewriting broken links to a vague dev reference.
         for p in stage.rglob('*.md'):
-            # LiveLabs uses these wrappers for its renderer. GitHub code blocks
-            # must contain only copyable SQL, not the renderer's literal tags.
-            text=p.read_text(encoding='utf-8')
-            text=re.sub(r'(?m)^[ \t]*</?copy>[ \t]*\r?\n?', '', text)
-            if re.search(r'</?copy>',text,re.I):
-                raise ValueError('Unexpected inline LiveLabs copy wrapper: '+str(p.relative_to(stage)))
-            write(p,text)
+            write(p, render_document(p.relative_to(stage).as_posix(), p.read_text(encoding='utf-8')))
         # No private runtime or PDF extraction files are copied into the result.
         shutil.rmtree(stage / 'work')
         # Stable byte hashes across Windows/Linux clones; .gitattributes enforces LF.
         normalize_release_text(stage)
         if apexlang and (stage/APEX_LED_ARCHIVE).read_bytes() != apexlang['archive_bytes']:
             raise ValueError('Packaging altered the reviewed APEXlang ZIP')
+        if artifact_mode:
+            verify_publication_versions(stage, version)
+            for name, item in review['templates'].items():
+                if digest((stage/name).read_bytes()) != item['output_sha256']:
+                    raise ReleaseError('documentation_output_changed')
         if prepare_publication:
             if apexlang:
                 verify_publication_versions(stage, version)
             distribution['publication']['accepted_runtime_comparison'] = (
-                compare_route_acceptance(ROOT, stage, version) if profile.apex_led
-                else compare_accepted_package(ROOT, stage, accepted_release_commit))
+                compare_route_acceptance(root, stage, version) if profile.apex_led
+                else compare_accepted_package(root, stage, accepted_release_commit))
         write(stage/'release-provenance.json', json.dumps({
             'format_version': 1, 'product_version': version,
             **distribution,
             'source': snapshot,
-            'application_source_sha256': application_source_hash(ROOT),
+            'application_source_sha256': application_source_hash(root),
             'application_export_sha256': hashlib.sha256((stage/'apex/kcv-explorer.sql').read_bytes()).hexdigest(),
             'schema_manifest_sha256': hashlib.sha256((stage/'db/manifest.json').read_bytes()).hexdigest(),
             'schema_ready_checkpoint': schema_manifest['migrations'][-1]['id'],
@@ -861,7 +903,7 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
             'source_count': report['source_count'], 'catalogue_count': report['catalog_count'],
             'total_content_count': report['total_content_count'], 'files': file_rows})
         validate(stage)
-        if source_snapshot(ROOT) != snapshot:
+        if not artifact_mode and source_snapshot(root) != snapshot:
             raise ValueError('Source changed during packaging; rebuild from a stable reviewed tree')
         shutil.copytree(stage, output)
     return output

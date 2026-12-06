@@ -29,6 +29,10 @@ An existing v2.0 installation must use the published v2.1 bridge before the v2.2
 
 The v2.2 source contract retains the coupled product/readiness model: `VERSION`, the database manifest target, the final migration version and the generated readiness target agree. Three append-only steps extend the 121 historical migrations to 124, ending at `2.2.0-release-ready`; the replacement deployment contract verifies the preceding 122-step backend checkpoint, and the full final verifier also checks the replacement body. A matching count alone is not readiness. The matching v2.2.0 native SQL export and APEXlang ZIP are included in the [published distribution](https://github.com/jlowe000/knowledge-context-graph-hol/tree/v2.2.0) and bound by its [acceptance record](https://github.com/jlowe000/knowledge-context-graph-hol/blob/v2.2.0/db/verification/release-v2.2-paths-validation.json). Historical v2.1.0 receipts retain their original scope; APEX terminal-wizard success remains unobserved. Recheck exact input and artifact identities before reusing this acceptance for later work.
 
+## Explicit-input release pipeline
+
+The [release pipeline](release-pipeline.md) provides a separate explicit-input route: pinned source, declared native/editorial inputs, reviewed documentation overrides, frozen assets and external acceptance/authority. Its guarded publisher code uses the accepted artifact tree; it never merges dev into release. The existing route below and historical v2.2 records remain intact. New adapter tests are local/synthetic; live publication through that adapter is not claimed.
+
 ## Maintainer promotion
 
 1. Integrate reviewed source changes into dev. Begin release preparation by pinning the source, selected version/capabilities, upgrade origins and acceptance gaps; maintain implementation/tests and the separate app-use, developer-learning and deployment templates under `release-docs/`.

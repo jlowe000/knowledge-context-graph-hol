@@ -1,4 +1,5 @@
 """Validate attributed editorial summaries without publishing extracted source bodies."""
+from pathlib import Path
 from . import pipeline as p
 from .public_access import validate_url
 
@@ -53,10 +54,10 @@ def catalogue_summary_passages(root=p.ROOT):
     return result
 
 
-def validate_summary_basis(root=p.ROOT):
+def validate_summary_basis(root=p.ROOT, *, basis_path=None):
     """Maintainer check against ignored raw chunks; release users need no raw files."""
     summaries = catalogue_summary_passages(root)
-    raw = {x['id']: x for x in p.read(root / 'work/catalog-passages.json')}
+    raw = {x['id']: x for x in p.read(Path(basis_path) if basis_path is not None else root / 'work/catalog-passages.json')}
     for summary in summaries:
         locators = []
         for identity, sha in zip(summary['basis_passage_ids'], summary['basis_text_sha256']):

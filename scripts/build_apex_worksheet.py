@@ -25,13 +25,14 @@ def application_source_hash(root=ROOT):
     return digest.hexdigest()
 
 
-def verify_upgrade_export(root=ROOT):
+def verify_upgrade_export(root=ROOT, *, native_sql=None, native_receipt=None):
     """Require the import/export acceptance receipt, not a stale v1 SQL file."""
-    root=Path(root);receipt_path=root/'apex/export-validation.json'
+    root=Path(root);receipt_path=Path(native_receipt) if native_receipt is not None else root/'apex/export-validation.json'
+    sql_path=Path(native_sql) if native_sql is not None else root/'apex/kcv-explorer.sql'
     if not receipt_path.exists():
         raise ValueError('No validated v2 engine export: import the authored app, export SQL and record apex/export-validation.json first')
     receipt=json.loads(receipt_path.read_text(encoding='utf-8'))
-    sql_hash=hashlib.sha256((root/'apex/kcv-explorer.sql').read_text(encoding='utf-8').encode()).hexdigest()
+    sql_hash=hashlib.sha256(sql_path.read_text(encoding='utf-8').encode()).hexdigest()
     if (receipt.get('application_source_sha256')!=application_source_hash(root)
             or receipt.get('export_sql_sha256')!=sql_hash
             or receipt.get('product_version')!=(root/'VERSION').read_text().strip()
@@ -74,7 +75,8 @@ BEGIN
 """
 
 
-def build(workspace='KCV_KNOWLEDGE',schema='KCV_LAB',alias='KCV-EXPLORER',output=None,mode='new',runtime_targets=False,worksheet_script_inputs=False):
+def build(workspace='KCV_KNOWLEDGE',schema='KCV_LAB',alias='KCV-EXPLORER',output=None,mode='new',runtime_targets=False,worksheet_script_inputs=False, *, source_root=None, native_sql=None, native_receipt=None):
+    root = Path(source_root) if source_root is not None else ROOT
     if worksheet_script_inputs and runtime_targets:
         raise ValueError('Choose either Worksheet bind prompts or editable Run Script inputs')
     if worksheet_script_inputs and (workspace,schema,alias)!=('KCV_KNOWLEDGE','KCV_LAB','KCV-EXPLORER'):
@@ -83,12 +85,12 @@ def build(workspace='KCV_KNOWLEDGE',schema='KCV_LAB',alias='KCV-EXPLORER',output
         if not re.fullmatch(r'[A-Z][A-Z0-9_]{0,29}',value):raise ValueError('Invalid '+name)
     if not re.fullmatch(r'[A-Z][A-Z0-9-]{0,50}',alias):raise ValueError('Invalid application alias')
     if mode not in {'new','upgrade'}:raise ValueError('Use new or upgrade installation mode')
-    version_path=ROOT/'VERSION'
+    version_path=root/'VERSION'
     version=version_path.read_text().strip() if version_path.exists() else '1.0.0'
     if not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)',version):
         raise ValueError('VERSION must contain major.minor.patch')
-    if mode=='upgrade' or int(version.split('.')[0])>=2:verify_upgrade_export(ROOT)
-    blocks=list(export_blocks(ROOT/'apex/kcv-explorer.sql'))
+    if mode=='upgrade' or int(version.split('.')[0])>=2:verify_upgrade_export(root, native_sql=native_sql, native_receipt=native_receipt)
+    blocks=list(export_blocks(Path(native_sql) if native_sql is not None else root/'apex/kcv-explorer.sql'))
     if not all(re.match(r'\s*begin\b',b,re.I) for b in blocks):
         raise ValueError('Expected only engine-generated anonymous PL/SQL export blocks')
     def escape_amp(match):
@@ -98,7 +100,7 @@ def build(workspace='KCV_KNOWLEDGE',schema='KCV_LAB',alias='KCV-EXPLORER',output
     blocks=[re.sub(r"'(?:''|[^'])*'",escape_amp,b) for b in blocks]
     schema_gate=''
     if mode=='upgrade' or int(version.split('.')[0])>=2:
-        schema_gate=schema_verification(ROOT,version)
+        schema_gate=schema_verification(root,version)
     declarations=''
     target_checks=''
     workspace_sql,schema_sql,alias_sql=(f"'{workspace}'",f"'{schema}'",f"'{alias}'")
@@ -191,7 +193,7 @@ BEGIN
  APEX_APPLICATION_INSTALL.SET_AUTO_INSTALL_SUP_OBJ(FALSE);
 """+'\n'.join(blocks)+"\n DBMS_OUTPUT.PUT_LINE('KCV_APPLICATION_ID='||l_app_id);\nEND;\n/\n"
     if '&' in sql:raise ValueError('Unexpected ampersand outside a quoted export literal')
-    target=Path(output) if output else ROOT/('work/worksheet/20_upgrade_apex.sql' if mode=='upgrade' else 'work/worksheet/20_install_apex.sql')
+    target=Path(output) if output else root/('work/worksheet/20_upgrade_apex.sql' if mode=='upgrade' else 'work/worksheet/20_install_apex.sql')
     target.parent.mkdir(parents=True,exist_ok=True);target.write_text(sql,encoding='utf-8',newline='\n')
     return target
 

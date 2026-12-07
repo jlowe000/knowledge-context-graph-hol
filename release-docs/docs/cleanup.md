@@ -1,6 +1,6 @@
 # Cleanup and temporary resources
 
-For an app user, Archive/Unarchive manages the library reversibly; Delete Context has a separate explicit permanent review and resumable cleanup. It removes the selected context's application records, private resources and derived search chunks, retaining minimal cleanup receipts. It does not remove public knowledge, independent copies or platform audit/backups. A schema/app migration is not cleanup and must preserve existing work.
+For an app user, Archive/Unarchive manages the library reversibly; Delete Context has a separate explicit permanent review and resumable cleanup. It removes the selected context's application records, including every saved answer-reflection version and its references, private resources and derived search chunks, retaining minimal cleanup receipts. Archive retains reflection history. There is no individual-reflection-version deletion control; deleting stored records does not undo human learning. It does not remove public knowledge, independent copies or platform audit/backups. A schema/app migration is not cleanup and must preserve existing work.
 
 The environment-retirement notes below are administrator tasks, outside normal installation and migration.
 

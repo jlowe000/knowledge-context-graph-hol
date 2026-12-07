@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "product_version": "2.3.0",
+  "status": "pending",
+  "publication_approved": false,
+  "pending_checks": ["Matching native artifacts, learner instructions and four package installation routes require independent acceptance."],
+  "learner_documentation": {
+    "product_version": "2.3.0",
+    "status": "pending",
+    "pending_checks": ["Review the exact selected learner templates and their rendered output."],
+    "template_files": {}
+  },
+  "routes": {
+    "apex_led_clean": {"status": "pending", "pending_checks": ["Install and verify the exact learner package."], "artifacts": {}},
+    "apex_led_upgrade": {"status": "pending", "pending_checks": ["Upgrade a populated 2.2.0 installation and verify preservation."], "from_product_version": "2.2.0", "artifacts": {}},
+    "sql_first_clean": {"status": "pending", "pending_checks": ["Install and verify the exact SQL-first package."], "artifacts": {}},
+    "sql_first_upgrade": {"status": "pending", "pending_checks": ["Upgrade a populated 2.2.0 installation and verify preservation."], "from_product_version": "2.2.0", "artifacts": {}}
+  },
+  "accepted_runtime_files": {},
+  "validation_scope": "Requirements and pending legacy-route state only. The explicit-input pipeline retains candidate-bound acceptance separately.",
+  "limits": ["Generation and source checks do not establish native installation, authenticated application behavior or publication authority."]
+}

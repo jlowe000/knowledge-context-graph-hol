@@ -1,6 +1,6 @@
 # APEX-led clean installation
 
-**v2.2.0 APEX-led clean installation.** Follow the [package requirements and evidence guide](scenario-validation.md), and check the matching external acceptance record for observed results and limits. This procedure does not itself establish a successful wizard completion. Use an empty project schema and new app. An existing published v2.1.0 app uses [APEX-led upgrade](apex-led-upgrade.md); older versions first use the [supported bridges](installation-paths.md#choose-the-experience-and-starting-state).
+**v2.3.0 APEX-led clean installation.** Follow the [package requirements and evidence guide](scenario-validation.md), and check the matching external acceptance record for observed results and limits. This procedure does not itself establish a successful wizard completion. Use an empty project schema and new app. An existing published v2.2.0 app uses [APEX-led upgrade](apex-led-upgrade.md); older versions first use the [supported bridges](installation-paths.md#choose-the-experience-and-starting-state).
 
 ## Before opening App Builder
 
@@ -36,6 +36,7 @@ Sign out of the installer account. With an individual app-only account:
 1. Open Sample Contexts and copy one into My Contexts. Check fictional identity fields are cleared; enter a non-sensitive learning purpose.
 2. Save, review and apply it. Ask one bounded question and inspect Sources and Answer lineage for evidence/limits.
 3. Open **Journal** in that owned conversation and follow the [saved-conversation check](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal). Sign out/in and reopen its saved answer and evidence without asking again. If Journal is missing, have the installer resolve the package/export mismatch.
-4. Verify a separate learner cannot see this library or enter setup; record any checks not performed.
+4. Follow the [optional reflection task](../labs/my-contexts/my-contexts.md#task-7-record-an-optional-reflection-on-one-answer) on that saved answer. Save, reopen, edit and inspect earlier versions. Confirm the original answer and evidence remain unchanged. Skipping reflections is valid for normal app use.
+5. Verify a separate learner cannot see this library or enter setup; record any checks not performed.
 
-These are package acceptance steps, not automatic results of import. Use the [installation requirements](../db/verification/release-v2.2-paths-validation.json) to identify required cases, and record actual outcomes separately against the exact package and artifact hashes. Share the app URL privately; learners need no OCI, database or Builder login. Continue with [My Contexts](../labs/my-contexts/my-contexts.md).
+These are package acceptance steps, not automatic results of import. Use the [installation requirements](../db/verification/release-v2.3-paths-validation.json) to identify required cases, and record actual outcomes separately against the exact package and artifact hashes. Share the app URL privately; learners need no OCI, database or Builder login. Continue with [My Contexts](../labs/my-contexts/my-contexts.md).

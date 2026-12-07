@@ -2,7 +2,7 @@
 
 ## Introduction
 
-For this v2.2.0 candidate, review the [current installation/upgrade results and limits](../../docs/scenario-validation.md) and matching [artifact record](../../db/verification/release-v2.2-paths-validation.json). Use the agreed test installation while publication remains unapproved. If a facilitator supplied an app URL and login, skip deployment and start [My Contexts](../my-contexts/my-contexts.md). App users need no OCI, database or local-tool access.
+For this v2.3.0 package, review the [installation requirements](../../db/verification/release-v2.3-paths-validation.json) and [acceptance-evidence guide](../../docs/scenario-validation.md). Obtain the matching acceptance record and limits separately from the publisher or facilitator. If a facilitator supplied an app URL and login, skip deployment and start [My Contexts](../my-contexts/my-contexts.md). App users need no OCI, database or local-tool access.
 
 Estimated Lab Time: 10–15 minutes; planning estimate.
 
@@ -16,11 +16,11 @@ Estimated Lab Time: 10–15 minutes; planning estimate.
 
 Use the [installation selector](../../docs/installation-paths.md). APEX-led begins with [administrator preparation](../../docs/apex-led-administrator-preparation.md), then imports the intact app ZIP through Builder. SQL-first uses Database Actions and ordered prepared SQL. DEV-led adaptation remains on the dev branch with its own tooling.
 
-An empty schema is a clean target; an existing published v2.1.0 app is an upgrade even on a temporary database. Older versions first use their complete [published bridges](../../docs/installation-paths.md#choose-the-experience-and-starting-state). Unknown/customised/partial states need review. Never delete existing objects to make a target qualify as empty.
+An empty schema is a clean target; an existing published v2.2.0 app is an upgrade even on a temporary database. Older versions first use their complete [published bridges](../../docs/installation-paths.md#choose-the-experience-and-starting-state). Unknown/customised/partial states need review. Never delete existing objects to make a target qualify as empty.
 
 ## Task 2: Obtain one complete package
 
-Use the facilitator's exact candidate for the agreed installation test, or a published release package for an accepted deployment, not an arbitrary branch-head download. Confirm VERSION, source commit, artifact hashes and [route validation](../../db/verification/release-v2.2-paths-validation.json). Local preparation does not publish GitHub files; verify the version and acceptance state you actually downloaded.
+Use the exact versioned package selected for the agreed installation, not an arbitrary branch-head download. Confirm VERSION, source commit, artifact hashes and [installation requirements](../../db/verification/release-v2.3-paths-validation.json), plus separately supplied acceptance evidence and the selected release's publication status. Local preparation does not publish GitHub files; verify the version and release state you actually downloaded.
 
 Required route files include:
 
@@ -46,5 +46,5 @@ Expected outcome: one matching package, a supported starting state and clear acc
 
 ## Acknowledgements
 
-- **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — December 2026
+- **Author**: Jason Lowe, standalone adaptation
+- **Last Updated**: December 2026

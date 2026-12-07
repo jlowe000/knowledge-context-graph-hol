@@ -89,7 +89,7 @@ The image above is historical v1, with the older agent-tool ordering.
 
 3. Decide whether to continue exploring, narrow the question further or finish with a concrete reading/conversation action. An experiment is one possible next step, not a required outcome.
 
-**Expected outcome:** the status confirms the observation was saved against the current revision. This records feedback; it does not retrain the model, certify source claims or automatically apply a refinement. You have completed the fictional sample path. Continue with [My Contexts](../my-contexts/my-contexts.md) to create your own owned learning context.
+**Expected outcome:** the status confirms the observation was saved against the current revision. This records feedback; it does not retrain the model, certify source claims or automatically apply a refinement. You have completed the fictional sample path. Continue with [My Contexts](../my-contexts/my-contexts.md) to create your own owned learning context. In v2.3, that personal route also offers optional **Reflection and history** beside a saved assistant answer. It records your interpretation with retained versions; the fictional sample view does not provide that editor.
 
 To understand how the collection works as a developer, continue to [Understand the collection](../understand-collection/understand-collection.md). To build a different implementation, use the dev branch.
 
@@ -102,5 +102,5 @@ For a longer app journey, use the [detailed UI walkthrough](../../docs/ui-walkth
 
 ## Acknowledgements
 
-- **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — November 2026
+- **Author**: Jason Lowe, standalone adaptation
+- **Last Updated**: November 2026

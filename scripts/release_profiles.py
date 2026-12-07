@@ -37,6 +37,11 @@ PROFILES = {
         '2.2.0', ('apex_led', 'sql_first'), 'db/verification/release-v2.2-paths-validation.json',
         APEX_LED_ROUTES, '2.1.0', ('docs/migrate-to-v2.2.md',),
         ('db/verification/release-v2.1-paths-validation.json',), True),
+    '2.3.0': ReleaseProfile(
+        '2.3.0', ('apex_led', 'sql_first'), 'db/verification/release-v2.3-paths-validation.json',
+        APEX_LED_ROUTES, '2.2.0', ('docs/migrate-to-v2.3.md',),
+        ('db/verification/release-v2.1-paths-validation.json',
+         'db/verification/release-v2.2-paths-validation.json'), True),
 }
 
 

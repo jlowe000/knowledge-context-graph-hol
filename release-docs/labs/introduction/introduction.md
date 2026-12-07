@@ -13,6 +13,7 @@ In this introduction, you will:
 - Choose the experience that matches your learning objective.
 - Identify which account/access that experience needs.
 - Understand the public/fictional sample and evidence boundaries.
+- Recognise optional personal answer reflections and their retained version history, separately from context notes.
 
 ### Prerequisites
 
@@ -65,6 +66,8 @@ No Python or local build is required on release. No OCI Console or SQL knowledge
 
 3. Continue on your selected path. If blocked, use [Need help?](../need-help/need-help.md).
 
+In the v2.3 personal journey, **Reflection and history** beside a saved answer lets you record and later revise your own interpretation. Writing is optional; earlier versions remain visible. It does not change the answer or certify learning. See the [reflection task](../my-contexts/my-contexts.md#task-7-record-an-optional-reflection-on-one-answer).
+
 **Expected outcome:** you can describe the experience as question → connected evidence → refinement → next question or action.
 
 ## Learn More
@@ -75,5 +78,5 @@ No Python or local build is required on release. No OCI Console or SQL knowledge
 
 ## Acknowledgements
 
-- **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — November 2026
+- **Author**: Jason Lowe, standalone adaptation
+- **Last Updated**: November 2026

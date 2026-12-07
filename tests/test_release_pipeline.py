@@ -23,8 +23,10 @@ def write_json(path,value):
 def fixture_source(base):
     """Track explicit public source, with all legacy native/active acceptance absent."""
     source=base/'source';source.mkdir()
-    rows=pipeline.git(ROOT,'ls-files','-z').decode().split('\0')
-    excluded={'apex/kcv-explorer.sql','apex/export-validation.json',release_profile('2.2.0').acceptance_path}
+    rows=set(pipeline.git(ROOT,'ls-files','-z').decode().split('\0'))
+    rows.add('scripts/sql_transport.py')
+    rows.update('release-docs/'+name for name in build_release.selected_documents(release_profile('2.3.0')))
+    excluded={'apex/kcv-explorer.sql','apex/export-validation.json',release_profile('2.3.0').acceptance_path}
     for name in rows:
         if not name or name in excluded or name.startswith(('experiments/','agent-work/','work/')):continue
         path=ROOT/name
@@ -32,7 +34,7 @@ def fixture_source(base):
             dest=source/name;dest.parent.mkdir(parents=True,exist_ok=True)
             raw=path.read_bytes();dest.write_bytes(raw.replace(b'\r\n',b'\n') if b'\0' not in raw else raw)
     # Approved source-owned overrides are explicit inputs, even before this task is committed.
-    profile=release_profile('2.2.0')
+    profile=release_profile('2.3.0')
     for name in build_release.selected_documents(profile):
         override=ROOT/'release-docs/artifact-mode'/name
         if override.is_file():
@@ -50,17 +52,17 @@ def fixture_source(base):
 
 
 def explicit_inputs(source,identity,base):
-    external=base/'explicit';external.mkdir();profile=release_profile('2.2.0')
-    sql=external/'native.sql';sql.write_text("begin\n wwv_flow_imp.create_flow(p_flow_version=>'2.2.0');\nend;\n/\n",encoding='utf-8',newline='\n')
-    native=write_json(external/'native-receipt.json',{'fixture_only':True,'product_version':'2.2.0',
+    external=base/'explicit';external.mkdir();profile=release_profile('2.3.0')
+    sql=external/'native.sql';sql.write_text("begin\n wwv_flow_imp.create_flow(p_flow_version=>'2.3.0');\nend;\n/\n",encoding='utf-8',newline='\n')
+    native=write_json(external/'native-receipt.json',{'fixture_only':True,'product_version':'2.3.0',
         'application_source_sha256':build_apex_worksheet.application_source_hash(source),
         'export_sql_sha256':digest(sql.read_bytes()),'engine_import_export_verified':True,
         'engine':{'supporting_objects_exported':False}})
     schema=json.loads((source/'db/manifest.json').read_text());canonical_dir=external/'canonical';canonical_dir.mkdir()
-    manifest={'product_version':'2.2.0','canonical_manifest_sha256':digest((source/'db/manifest.json').read_bytes()),
+    manifest={'product_version':'2.3.0','canonical_manifest_sha256':digest((source/'db/manifest.json').read_bytes()),
               'ready_checkpoint':schema['migrations'][-1]['id'],'project_migrations':len(schema['migrations']),
               'transport':'trusted-native-apex-builder','routes':{}}
-    members={'application.apx':b'app KCV-EXPLORER (\n name: Synthetic fixture\n version: 2.2.0\n)\n',
+    members={'application.apx':b'app KCV-EXPLORER (\n name: Synthetic fixture\n version: 2.3.0\n)\n',
              '.apex/apexlang.json':b'{"mmdVersion":"26.1.0+3102"}\n',
              'deployments/default.json':b'{"app":{"id":143}}\n',
              'supporting-objects/supporting-objects.apx':b'supportingObject ()\n'}
@@ -75,7 +77,7 @@ def explicit_inputs(source,identity,base):
     for name,path in __import__('kcv.release_inputs',fromlist=['files']).files(static).items():members['shared-components/static-files/'+name]=path.read_bytes()
     members['shared-components/static-files.apx']=(source/'apex/application/shared-components/static-files.apx').read_bytes()
     archive=external/'native.apx.zip';archive.write_bytes(build_apexlang_zip.archive_bytes(members))
-    receipt=write_json(external/'zip-receipt.json',{'format_version':1,'fixture_only':True,'product_version':'2.2.0',
+    receipt=write_json(external/'zip-receipt.json',{'format_version':1,'fixture_only':True,'product_version':'2.3.0',
         'archive_sha256':digest(archive.read_bytes()),'application_source_sha256':build_apex_worksheet.application_source_hash(source),
         'schema_manifest_sha256':manifest['canonical_manifest_sha256'],
         'canonical_supporting_manifest_sha256':digest((canonical_dir/'manifest.json').read_bytes()),
@@ -97,13 +99,13 @@ def explicit_inputs(source,identity,base):
         raw=(source/relative).read_bytes()
         templates[name]={'source_path':relative,'source_sha256':digest(raw),
                          'output_sha256':digest(build_release.render_document(name,raw.decode()).encode())}
-    docs=write_json(external/'docs.json',{'schema':'kce.release-documentation/v1','product_version':'2.2.0',
+    docs=write_json(external/'docs.json',{'schema':'kce.release-documentation/v1','product_version':'2.3.0',
         'status':'passed','pending_checks':[],'lifecycle_neutral':True,'requirements_links_are_not_acceptance':True,'templates':templates})
-    requirements=write_json(external/'requirements.json',{'schema':'kce.release-requirements/v1','product_version':'2.2.0',
+    requirements=write_json(external/'requirements.json',{'schema':'kce.release-requirements/v1','product_version':'2.3.0',
         'capabilities':list(profile.capabilities),'required_routes':list(profile.required_routes),'upgrade_from':profile.upgrade_from})
     paths={'native_sql':sql,'native_sql_receipt':native,'apexlang_zip':archive,'apexlang_receipt':receipt,
            'canonical':canonical_dir,'editorial_basis':basis_path,'documentation_review':docs,'release_record':requirements}
-    record={'schema':'kce.release-inputs/v1','product_version':'2.2.0','source':identity,'inputs':{}}
+    record={'schema':'kce.release-inputs/v1','product_version':'2.3.0','source':identity,'inputs':{}}
     for name,path in paths.items():record['inputs'][name]={'path':str(path),**({'manifest_sha256':digest((path/'manifest.json').read_bytes())} if name=='canonical' else {'sha256':digest(path.read_bytes())})}
     return write_json(base/'inputs.json',record)
 
@@ -113,15 +115,15 @@ def external_records(candidate,base):
     origin=base/'distribution.git';origin.mkdir();pipeline.git(origin,'init','--bare','--quiet')
     notes=base/'notes.md';notes.write_text('Synthetic release exercise only.\n',encoding='utf-8')
     target={'schema':'kce.release-target/v1','destination_kind':'local-simulation','repository':'synthetic/project',
-            'git_remote':str(origin),'distribution_branch':'refs/heads/release','tag':'v2.2.0','expected_release_commit':None,
-            'author_name':'Synthetic Test','author_email':'test@example.invalid','release_title':'Synthetic 2.2.0',
+            'git_remote':str(origin),'distribution_branch':'refs/heads/release','tag':'v2.3.0','expected_release_commit':None,
+            'author_name':'Synthetic Test','author_email':'test@example.invalid','release_title':'Synthetic 2.3.0',
             'notes_file':str(notes),'credential_provider':None}
-    acceptance={'schema':'kce.release-acceptance/v1','product_version':'2.2.0','candidate_sha256':checked['candidate_sha256'],
+    acceptance={'schema':'kce.release-acceptance/v1','product_version':'2.3.0','candidate_sha256':checked['candidate_sha256'],
                 'evidence_kind':'synthetic','status':'passed','pending_checks':[],
                 'routes':{r:'passed' for r in profile.required_routes},'upgrade_from':profile.upgrade_from,
                 'artifact_hashes':{n:r['sha256'] for n,r in descriptor['assets'].items()},
                 'reviewer':'synthetic-test','evidence_refs':['synthetic-fixture'],'limits':['No native/runtime acceptance.']}
-    authority={'schema':'kce.release-authority/v1','product_version':'2.2.0','candidate_sha256':checked['candidate_sha256'],
+    authority={'schema':'kce.release-authority/v1','product_version':'2.3.0','candidate_sha256':checked['candidate_sha256'],
                **{k:target[k] for k in ('destination_kind','repository','tag','expected_release_commit')},
                'allowed_operations':['distribution','tag','release','assets','finalize'],'human_authorization_ref':'synthetic:test'}
     return tuple(write_json(base/(name+'.json'),value) for name,value in [('acceptance',acceptance),('authority',authority),('target',target)])
@@ -139,9 +141,9 @@ class PipelineTests(unittest.TestCase):
         folder=Path(tempfile.mkdtemp(dir=self.base));return folder
     def test_fresh_explicit_assembly_and_no_default_inputs(self):
         self.assertEqual(self.result['result'],'verified')
-        for name in ('apex/kcv-explorer.sql','apex/export-validation.json','work/catalog-passages.json',release_profile('2.2.0').acceptance_path):
+        for name in ('apex/kcv-explorer.sql','apex/export-validation.json','work/catalog-passages.json',release_profile('2.3.0').acceptance_path):
             self.assertFalse((self.source/name).exists(),name)
-        requirement=json.loads((self.candidate/'payload'/release_profile('2.2.0').acceptance_path).read_text())
+        requirement=json.loads((self.candidate/'payload'/release_profile('2.3.0').acceptance_path).read_text())
         self.assertEqual(requirement['schema'],'kce.release-requirements/v1')
     def test_repeat_build_is_deterministic_and_excludes_untracked_canary(self):
         private=self.source/'UNTRACKED-PRIVATE.txt';private.write_text('SECRET-CANARY-SHOULD-NOT-APPEAR')
@@ -168,7 +170,7 @@ class PipelineTests(unittest.TestCase):
         base=self.fresh();records=external_records(self.candidate,base);state=base/'state'
         result=publication.publish(self.candidate,*records,state)
         self.assertEqual(result['result'],'preview');self.assertFalse(state.exists())
-        self.assertEqual(result['product_version'],'2.2.0')
+        self.assertEqual(result['product_version'],'2.3.0')
         self.assertIn('expected_release_commit',result['target'])
         self.assertFalse(result['publication_performed'])
         self.assertFalse(result['mutation_performed_this_invocation'])
@@ -232,7 +234,7 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ReleaseError,'publication_intended_objects_changed'):publication.publish(self.candidate,*records,state)
     def test_conflicting_existing_tag_blocks_before_distribution(self):
         base=self.fresh();records=external_records(self.candidate,base);target=json.loads(records[2].read_text(encoding='utf-8'))
-        pipeline.git(self.source,'push','--quiet',target['git_remote'],'HEAD:refs/tags/v2.2.0')
+        pipeline.git(self.source,'push','--quiet',target['git_remote'],'HEAD:refs/tags/v2.3.0')
         with self.assertRaisesRegex(ReleaseError,'version_tag_conflict'):publication.publish(self.candidate,*records,base/'state',execute=True)
         refs=pipeline.git(self.source,'ls-remote',target['git_remote'],'refs/heads/release')
         self.assertEqual(refs,b'')
@@ -268,7 +270,7 @@ class HTTPTests(unittest.TestCase):
     def test_push_only_rewriting_fails_before_git_write(self):
         with tempfile.TemporaryDirectory(prefix='kce-push-guard-') as temporary:
             state=Path(temporary);target={'repository':'synthetic/project','git_remote':'https://github.com/synthetic/project.git',
-                                         'distribution_branch':'refs/heads/release','tag':'v2.2.0'}
+                                         'distribution_branch':'refs/heads/release','tag':'v2.3.0'}
             adapter=publication.GitPublication(target,state);adapter.initialize()
             pipeline.git(adapter.root,'config','url.https://untrusted.invalid/.pushInsteadOf','https://github.com/')
             with self.assertRaisesRegex(ReleaseError,'git_remote_rewrite_rejected'):
@@ -276,7 +278,7 @@ class HTTPTests(unittest.TestCase):
     def test_input_hash_recovery_names_only_logical_input(self):
         with tempfile.TemporaryDirectory(prefix='kce-input-guard-') as temporary:
             root=Path(temporary);value=write_json(root/'value.json',{});folder=root/'canonical';write_json(folder/'manifest.json',{})
-            record={'schema':'kce.release-inputs/v1','product_version':'2.2.0','source':{},'inputs':{}}
+            record={'schema':'kce.release-inputs/v1','product_version':'2.3.0','source':{},'inputs':{}}
             for name in pipeline.INPUT_NAMES:
                 record['inputs'][name]=({'path':str(folder),'manifest_sha256':digest(value.read_bytes())} if name=='canonical'
                     else {'path':str(value),'sha256':('0'*64 if name=='native_sql' else digest(value.read_bytes()))})
@@ -290,7 +292,7 @@ class HTTPTests(unittest.TestCase):
             def request(self,method,url,headers,body=None):
                 calls.append((method,url,headers,body));return 201,{},canonical({'id':7})
         api=publication.GitHubAPI('synthetic/project','env:FAKE',transport=Transport(),credentials=lambda h:'synthetic-token')
-        api.create('v2.2.0','a'*40,'Synthetic title','Synthetic notes')
+        api.create('v2.3.0','a'*40,'Synthetic title','Synthetic notes')
         api.upload(7,'test.zip',b'zip-fixture')
         api.finalize(7)
         self.assertEqual([c[0] for c in calls],['POST','POST','PATCH'])
@@ -303,7 +305,7 @@ class HTTPTests(unittest.TestCase):
             def __init__(self):self.calls=[]
             def request(self,*args):self.calls.append(args);return 302,{'Location':'https://untrusted.invalid'},b''
         transport=Transport();api=publication.GitHubAPI('synthetic/project','env:FAKE',transport=transport,credentials=lambda h:'synthetic-token')
-        with self.assertRaises(ReleaseError):api.observe('v2.2.0')
+        with self.assertRaises(ReleaseError):api.observe('v2.3.0')
         self.assertEqual(len(transport.calls),1)
         self.assertTrue(transport.calls[0][1].startswith('https://api.github.com/repos/synthetic/project/'))
     def test_paginated_assets_and_exact_digest(self):
@@ -316,7 +318,7 @@ class HTTPTests(unittest.TestCase):
                 else:value=[{'id':100}]
                 return 200,{},canonical(value)
         api=publication.GitHubAPI('synthetic/project','env:FAKE',transport=Transport(),credentials=lambda h:'synthetic-token')
-        self.assertEqual(len(api.observe('v2.2.0')['assets']),101);self.assertEqual(len(calls),3)
+        self.assertEqual(len(api.observe('v2.3.0')['assets']),101);self.assertEqual(len(calls),3)
 
 
 if __name__=='__main__':unittest.main()

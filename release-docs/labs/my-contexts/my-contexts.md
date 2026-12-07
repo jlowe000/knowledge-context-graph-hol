@@ -13,10 +13,11 @@ Estimated Lab Time: 30–45 minutes plus model response and source-reading time;
 - Inspect evidence and retain observations without changing public source knowledge.
 - Search, reopen and archive your own work.
 - Review one saved conversation in Journal and reopen its recorded evidence without another answer request.
+- Optionally record your own interpretation beside one answer, then revisit its saved versions.
 
 ### Prerequisites
 
-A working application and **your own app account**; the Journal task requires v2.2. My Contexts belongs to the signed-in account in this application. Sharing a login shares its library. Use synthetic information while learning. Chat questions send context to the configured chat service; local library search uses a separate in-database model. If an app was supplied, you do not need to install another one; ask the facilitator about its available features.
+A working application and **your own app account**; Journal requires v2.2 or later; the reflection task requires v2.3. My Contexts belongs to the signed-in account in this application. Sharing a login shares its library. Use synthetic information while learning. Chat questions send context to the configured chat service; local library search uses a separate in-database model. If an app was supplied, you do not need to install another one; ask the facilitator about its available features.
 
 ## Task 1: Save a starting point
 
@@ -77,17 +78,42 @@ Use **Earlier turns** or **Earlier notes** for the corresponding older page, and
 | Saved evidence unavailable for this answer | The historical process details were not captured or are unavailable. Current evidence is not a replacement for that answer's trace; keep the limitation visible and do not regenerate an answer to repair it. |
 | Exploration incomplete | The required evidence step did not complete successfully. Read the saved explanation and limitations; text alone is not a supported answer. |
 | Saved conversation or evidence is unavailable | Return to **My Contexts** and select an available conversation under your account. Do not try another person's link or alter an identifier. Ask the facilitator if your own work remains unavailable. |
-| Journal is absent from an owned conversation | Confirm you opened a saved personal conversation. If it is a v2.2 installation, ask the installer to check the matching package and app export; do not recreate conversations or repeat questions. |
+| Journal is absent from an owned conversation | Confirm you opened a saved personal conversation. If it is a v2.2 or later installation, ask the installer to check the matching package and app export; do not recreate conversations or repeat questions. |
 
-Returned or cited material is not proof that you accessed or reviewed it; historical access and learner-confirmed review are not recorded here. Each answer retains its recorded context revision. Switching conversations shows the newly selected conversation, not a combined history. Journal is a read-only view of saved work, not a new outcome record or export.
+Returned or cited material is not proof that you accessed or reviewed it; historical access and learner-confirmed review are not recorded here. Each answer retains its recorded context revision. Switching conversations shows the newly selected conversation, not a combined history. Journal retains saved turns and notes; v2.3 also offers optional personal reflections beside saved answers. Opening history does not author an outcome or create an export.
 
 **Expected outcome:** you can explain what this conversation retained, reopen available answer evidence, and recognize gaps without creating another answer. Package-route checks and human learning are recorded separately in [validation status](../../docs/scenario-validation.md).
 
-## Task 7: Manage the library
+## Task 7: Record an optional reflection on one answer
+
+1. In Conversation or Journal, locate one saved assistant answer in your owned conversation and choose **Reflection and history**. Check the selected answer and recorded context. Your reflection is your personal interpretation, not a correction to the answer or a verified outcome. You can close the dialog and continue without writing anything.
+2. To write, choose **Write a reflection**. Use your own words, up to 4,000 characters. Do not add confidential information while learning. Read the version-retention explanation, then choose **Save reflection** once and wait for **Saved as version...**.
+3. Close and reopen **Reflection and history** beside that same answer. Confirm the saved wording. **View saved answer evidence** opens the answer's recorded evidence without asking another question; unavailable historical evidence remains a visible limitation.
+4. If your interpretation changes, choose **Edit current reflection**, make your change and choose **Save new version**. The earlier wording remains in **Saved version history**. Use **Earlier versions** and **Latest versions** to navigate. Earlier versions are read-only; editing does not overwrite them.
+
+The answer, its evidence and the conversation's adopted context remain unchanged. **Observations**, labelled **Notes about this context**, is a separate place for context-level notes and proposed next steps. Neither kind of record certifies that learning or an outcome occurred.
+
+| What you see | Meaning and next step |
+| --- | --- |
+| No saved reflection | Writing is optional. Close or continue without creating a record. |
+| Unsaved draft when closing | Choose **Keep editing** or **Discard draft** deliberately. Discarding a draft does not remove saved versions. |
+| A newer saved version | Read it before choosing **Continue editing my draft**. The app does not silently merge or overwrite the newer wording. |
+| Save outcome uncertain | Use **Refresh saved history** or **Retry this save** for that pending save. Do not create a different submission merely to check it. Closing cannot undo a save that already committed. |
+| Archived context | Read existing versions and evidence; restore the context from its overview before editing. |
+| History or answer unavailable | Return to your own available conversation. Do not alter another person's identifiers. Ask the facilitator if your own history remains unavailable. |
+| Reflection and history is missing | Confirm it is an owned saved assistant answer in a v2.3 installation. Have the installer check the matching package/export; do not regenerate the answer. |
+
+Keyboard users can Tab to controls and activate them with Enter or Space. Close or Escape returns to the invoking answer control when available; a draft requires an explicit keep/discard choice. When history paging disables a control, focus moves to the history heading.
+
+Edits retain all saved versions during the context's lifetime. There is no control to delete just one reflection version. **Delete Context** removes its saved reflection versions along with the other context work, through the separate permanent-deletion review below. Archive does not delete them. Removing records cannot undo what a person has learned and does not promise erasure from platform audit records or backups.
+
+**Expected outcome:** you can revisit your own changing interpretation of the exact answer and distinguish it from its original evidence. No reflection, score or extra model call is required to continue the learning journey.
+
+## Task 8: Manage the library
 
 Archive a disposable context. Find it with **Status → Archived**, open it and select **Unarchive**. Its previous Draft/Active state and history return. **Duplicate** creates another draft without copying conversations or observations.
 
-**Delete Context** is a separate permanent action: review the title/counts, then cancel if unsure. Only confirm for disposable data you intend to remove. **Deletion unfinished** offers an explicit retry. Deletion cannot be reversed by Unarchive and does not promise erasure of platform audit records or backups. Public knowledge and independent copies remain separate. Check [validation status](../../docs/scenario-validation.md) for tested scope.
+**Delete Context** removes the context's saved reflection versions and other context work. It is a separate permanent action: review the title/counts, then cancel if unsure. Only confirm for disposable data you intend to remove. **Deletion unfinished** offers an explicit retry. Deletion cannot be reversed by Unarchive and does not promise erasure of platform audit records or backups. Public knowledge and independent copies remain separate. Check [validation status](../../docs/scenario-validation.md) for tested scope.
 
 ## Learn More
 
@@ -97,5 +123,5 @@ Archive a disposable context. Find it with **Status → Archived**, open it and 
 
 ## Acknowledgements
 
-- **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — December 2026
+- **Author**: Jason Lowe, standalone adaptation
+- **Last Updated**: December 2026

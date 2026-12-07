@@ -1,6 +1,6 @@
 # Upgrade the application or public collection
 
-For an existing installation, use the [version-aware installation selector](installation-paths.md). The v2.2 candidate supports direct upgrade from published v2.1.0 only; its route acceptance is pending. Older versions first complete their pinned published bridges with matching files. The historical package-by-package sequence is not a direct upgrade to v2.2. Keep schema/app upgrade separate from an optional public-collection update.
+For an existing installation, use the [version-aware installation selector](installation-paths.md). The v2.3 package supports direct upgrade from published v2.2.0 only. Check matching external acceptance evidence before selecting the route. Older versions first complete their pinned published bridges with matching files. The historical package-by-package sequence is not a direct upgrade to v2.3. Keep schema/app upgrade separate from an optional public-collection update.
 
 ## Keep application and collection updates separate
 

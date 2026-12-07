@@ -22,7 +22,8 @@ class VersionContractTests(unittest.TestCase):
         for version, apex, origin, acceptance in (
                 ('2.0.0', False, None, 'release-v2-paths-validation.json'),
                 ('2.1.0', True, '2.0.0', 'release-v2.1-paths-validation.json'),
-                ('2.2.0', True, '2.1.0', 'release-v2.2-paths-validation.json')):
+                ('2.2.0', True, '2.1.0', 'release-v2.2-paths-validation.json'),
+                ('2.3.0', True, '2.2.0', 'release-v2.3-paths-validation.json')):
             with self.subTest(version=version):
                 profile = release_profile(version)
                 self.assertEqual(profile.apex_led, apex)
@@ -39,14 +40,14 @@ class VersionContractTests(unittest.TestCase):
             release.reviewed_apexlang_package(ROOT, '2.0.0', None, None, None)
 
     def test_unknown_missing_and_malformed_versions_fail_before_snapshot_or_staging(self):
-        for version in (None, '', '1.0.0', '2.1.1', '2.2', '02.2.0', '2.2.0-dev', '2.3.0', '3.0.0'):
+        for version in (None, '', '1.0.0', '2.1.1', '2.2', '02.2.0', '2.2.0-dev', '2.3.1', '3.0.0'):
             with self.subTest(version=version), tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
                 if version is not None:
                     (root/'VERSION').write_text(version, encoding='utf-8')
                 output = root/'candidate'
                 with patch.object(release, 'ROOT', root), patch.object(release, 'source_snapshot') as snapshot:
-                    with self.assertRaisesRegex(ValueError, 'Supported exact versions: 2.0.0, 2.1.0, 2.2.0'):
+                    with self.assertRaisesRegex(ValueError, 'Supported exact versions: 2.0.0, 2.1.0, 2.2.0, 2.3.0'):
                         release.build(output)
                     snapshot.assert_not_called()
                 self.assertFalse(output.exists())
@@ -55,23 +56,24 @@ class VersionContractTests(unittest.TestCase):
 
     def test_current_target_chain_and_reviewed_evidence_are_consistent(self):
         manifest = migrations.validate_manifest(ROOT)
-        self.assertEqual((ROOT/'VERSION').read_text().strip(), '2.2.0')
-        self.assertEqual(manifest['target_product_version'], '2.2.0')
-        self.assertEqual(len(manifest['migrations']), 124)
+        self.assertEqual((ROOT/'VERSION').read_text().strip(), '2.3.0')
+        self.assertEqual(manifest['target_product_version'], '2.3.0')
+        self.assertEqual(len(manifest['migrations']), 132)
         self.assertEqual([item['id'] for item in manifest['migrations'][-3:]], [
-            '2.2.0-release-001-backend-ready',
-            '2.2.0-release-002-kcv_deploy_contract-package-body', '2.2.0-release-ready'])
-        self.assertEqual(manifest['migrations'][-1]['version'], '2.2.0')
+            '2.3.0-reflection-006-backend-ready',
+            '2.3.0-reflection-007-kcv_deploy_contract-package-body', '2.3.0-reflection-ready'])
+        self.assertEqual(manifest['migrations'][-1]['version'], '2.3.0')
         body = (ROOT/'sql/generated/kcv_deploy_contract.body.sql').read_text()
-        self.assertIn("FUNCTION target_version RETURN VARCHAR2 IS BEGIN RETURN '2.2.0'", body)
-        self.assertIn("FUNCTION target_checkpoint RETURN VARCHAR2 IS BEGIN RETURN '2.2.0-release-ready'", body)
-        record = json.loads((ROOT/release.validation_path('2.2.0')).read_text())
-        self.assertEqual(record['product_version'], '2.2.0')
+        self.assertIn("FUNCTION target_version RETURN VARCHAR2 IS BEGIN RETURN '2.3.0'", body)
+        self.assertIn("FUNCTION target_checkpoint RETURN VARCHAR2 IS BEGIN RETURN '2.3.0-reflection-ready'", body)
+        record = json.loads((ROOT/release.validation_path('2.3.0')).read_text())
+        self.assertEqual(record['product_version'], '2.3.0')
         self.assertIn(record['status'], ('pending', 'passed'))
         self.assertFalse(record['publication_approved'])
         self.assertNotIn('publication_authorization', record)
-        release.require_distribution_documentation(ROOT, release_profile('2.2.0'))
-        for name in release_profile('2.2.0').required_routes:
+        with self.assertRaisesRegex(ValueError, 'learner documentation'):
+            release.require_distribution_documentation(ROOT, release_profile('2.3.0'))
+        for name in release_profile('2.3.0').required_routes:
             route = record['routes'][name]
             self.assertIn(route['status'], ('pending', 'passed'))
             if route['status'] == 'passed':
@@ -80,7 +82,7 @@ class VersionContractTests(unittest.TestCase):
             else:
                 self.assertTrue(route['pending_checks'])
             if name.endswith('upgrade'):
-                self.assertEqual(route['from_product_version'], '2.1.0')
+                self.assertEqual(route['from_product_version'], '2.2.0')
         if record['status'] == 'passed':
             self.assertEqual(record['pending_checks'], [])
             self.assertTrue(record['accepted_runtime_files'])
@@ -88,12 +90,11 @@ class VersionContractTests(unittest.TestCase):
         else:
             self.assertTrue(record['pending_checks'])
         with self.assertRaisesRegex(ValueError, 'four-route acceptance'):
-            release.distribution_metadata(ROOT, {'dirty': False, 'branch': 'dev', 'commit': 'a'*40}, '2.2.0', True)
+            release.distribution_metadata(ROOT, {'dirty': False, 'branch': 'dev', 'commit': 'a'*40}, '2.3.0', True)
 
-    def test_current_native_export_matches_authored_source_and_version(self):
-        receipt = worksheet.verify_upgrade_export(ROOT)
-        self.assertEqual(receipt['product_version'], '2.2.0')
-        self.assertFalse(receipt['engine']['supporting_objects_exported'])
+    def test_historical_tracked_export_cannot_satisfy_current_explicit_inputs(self):
+        with self.assertRaisesRegex(ValueError, 'does not match the current source/export/version'):
+            worksheet.verify_upgrade_export(ROOT)
 
     def test_stale_native_receipt_is_rejected_in_an_explicit_synthetic_fixture(self):
         with tempfile.TemporaryDirectory() as folder:

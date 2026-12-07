@@ -11,6 +11,7 @@ import unittest
 import xml.etree.ElementTree as ET
 
 from scripts import build_database_installers as migration
+from tests.test_apex_supporting import decoded_driver_steps
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -23,6 +24,15 @@ def decode_assignments(text):
         tokens = re.findall(r"'(?:''|[^'])*'|CHR\(38\)", expr)
         chunks.append(''.join('&' if token == 'CHR(38)' else token[1:-1].replace("''", "'") for token in tokens))
     return ''.join(chunks)
+
+
+def decode_bundle(text):
+    if 'l_step:=decode_sql(' in text:
+        decoded = decoded_driver_steps(text)
+        if decoded[0] != b'BEGIN NULL; END;':
+            raise AssertionError('Missing pre-mutation transport readiness check')
+        return [step.decode('utf-8') for step in decoded[1:]]
+    return [decode_assignments(part) for part in text.split(' EXECUTE IMMEDIATE l_step;')[:-1]]
 
 
 class MigrationArtifactsTests(unittest.TestCase):
@@ -55,7 +65,7 @@ class MigrationArtifactsTests(unittest.TestCase):
             text = migration.read(ROOT / 'sql/install' / name)
             self.assertEqual([line for line in text.splitlines() if line.strip() == '/'], ['/'])
             self.assertNotIn('&', text)
-            steps = [decode_assignments(part) for part in text.split(' EXECUTE IMMEDIATE l_step;')[:-1]]
+            steps = decode_bundle(text)
             self.assertEqual(steps[0], migration.BOOTSTRAP)
             expected = [migration.worksheet_step(ROOT, m, manifest['migrations']).strip() for m in manifest['migrations'] if not group or m['group'] == group]
             offset = (2 if group else 1) + bool(migration.retirement_records(ROOT))
@@ -132,7 +142,7 @@ class MigrationArtifactsTests(unittest.TestCase):
         items = migration.validate_manifest(ROOT)['migrations']
         baseline = [item for item in items if item['group'] == 'baseline']
         text = migration.read(ROOT / 'sql/install/01_upgrade_schema.sql')
-        steps = [decode_assignments(part) for part in text.split(' EXECUTE IMMEDIATE l_step;')[:-1]]
+        steps = decode_bundle(text)
         offset = 1 + bool(migration.retirement_records(ROOT))
         self.assertEqual(steps[offset], migration.installed_contract_gate(ROOT, baseline, items).strip())
 

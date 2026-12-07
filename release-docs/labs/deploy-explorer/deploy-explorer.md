@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This is the **SQL-first clean** app-installation lab for the v2.2.0 candidate; its route acceptance is pending. App Builder users follow [APEX-led installation](../../docs/apex-led-installation.md). Existing published v2.1 apps use [same-ID upgrade](../../docs/migrate-to-v2.2.md); older versions first use their [supported bridges](../../docs/installation-paths.md#choose-the-experience-and-starting-state). Do not combine schema transports.
+This is the **SQL-first clean** app-installation lab for the v2.3.0 package. Check its matching external acceptance record and actual execution limits. App Builder users follow [APEX-led installation](../../docs/apex-led-installation.md). Existing published v2.2 apps use [same-ID upgrade](../../docs/migrate-to-v2.3.md); older versions first use their [supported bridges](../../docs/installation-paths.md#choose-the-experience-and-starting-state). Do not combine schema transports.
 
 Estimated Lab Time: 15–25 minutes plus import/model waiting time; planning estimate.
 
@@ -11,10 +11,11 @@ Estimated Lab Time: 15–25 minutes plus import/model waiting time; planning est
 - Create/verify a mapped workspace and individual app-only accounts.
 - Import a new app, establish the owner binding and complete readiness.
 - Verify a real question, recorded evidence and saved-history reopening.
+- Save an optional exact-answer reflection and reopen its retained versions.
 
 ### Prerequisites
 
-Current static-schema verification and approved OCI identity/model access. The RDF network, stored credential/profile, collection and conversation registrations are configured after app import and binding through Deployment setup. Use the matching curated package and actual password-enabled owner Worksheet. This route's [package acceptance](../../db/verification/release-v2.2-paths-validation.json) is pending; historical Worksheet/SQLcl passes do not establish this candidate's execution.
+Current static-schema verification and approved OCI identity/model access. The RDF network, stored credential/profile, collection and conversation registrations are configured after app import and binding through Deployment setup. Use the matching curated package and actual password-enabled owner Worksheet. The [installation requirements](../../db/verification/release-v2.3-paths-validation.json) identify this route; its matching external acceptance record must identify actual execution. Historical Worksheet/SQLcl passes do not establish different package bytes.
 
 ## Task 1: Create and enable the workspace
 
@@ -50,7 +51,7 @@ Expected: all required checks READY and learning explicitly enabled. Optional lo
 
 ## Task 5: Verify the learner experience
 
-Sign in as an app-only learner. Open Sample Contexts and My Contexts and check menu navigation. Copy a sample or save a synthetic personal draft, review/apply it, ask one learning question and inspect Sources and Answer lineage. Open **Journal**, then sign out/in and reopen the same saved answer's evidence through the [Journal task](../my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal), without asking again. If Journal is missing, resolve the package/export mismatch before accepting the installation.
+Sign in as an app-only learner. Open Sample Contexts and My Contexts and check menu navigation. Copy a sample or save a synthetic personal draft, review/apply it, ask one learning question and inspect Sources and Answer lineage. Open **Journal**, then sign out/in and reopen the same saved answer's evidence through the [Journal task](../my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal), without asking again. Then follow the [optional reflection task](../my-contexts/my-contexts.md#task-7-record-an-optional-reflection-on-one-answer) beside the same saved answer: save, reopen, edit and inspect earlier versions without changing the answer. Missing Journal or Reflection and history controls require a package/export check before acceptance.
 
 For read-only collection inspection and optional native checks, follow [Load knowledge and inspect registrations](../load-knowledge/load-knowledge.md) after setup. As the owner, run the [native scenario check](../../integration-test/verify_scenario_native.sql) only after readiness is enabled: complete block, Run Statement, actual KCV_SCHEMA. Its no-inference graph/refinement checks are separate from the real answer. Verify another app-only account cannot see private work or open setup; report unperformed checks.
 
@@ -64,5 +65,5 @@ Record the exact package/result in [validation](../../docs/scenario-validation.m
 
 ## Acknowledgements
 
-- **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — December 2026
+- **Author**: Jason Lowe, standalone adaptation
+- **Last Updated**: December 2026

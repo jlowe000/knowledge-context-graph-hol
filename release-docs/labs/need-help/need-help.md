@@ -50,14 +50,16 @@ You have the name of the lab/task you were attempting and its exact displayed er
 | Symptom | Check before retrying |
 | --- | --- |
 | Schema part fails or receipt differs | Keep the failed step/error; stop dependent setup. Do not clear receipts or rerun raw DDL. Use the selected clean/migration route. |
-| App import rejects readiness or target | Verify the matching v2.2 contract and actual schema/workspace/alias. SQL-first also requires generated 03 binding; an upgrade retains the original app ID. |
+| App import rejects readiness or target | Verify the matching v2.3 contract and actual schema/workspace/alias. SQL-first also requires generated 03 binding; an upgrade retains the original app ID. |
 | Workspace is unavailable after creation | Verify mapping and explicit enablement; an ADD_WORKSPACE call alone is insufficient. |
 | Search shows Keyword only or Partial | Inspect local model setup/coverage, separately from chat profile/IAM. |
 | A saved context is missing | Check the app account, application and status filter. Sharing an account is not separate-user isolation. |
 | An answer is Incomplete | Read its explanation/status. Do not treat text alone as successful evidence-backed completion. |
 | Deletion unfinished | Open the dedicated review and explicitly retry after diagnosis; ordinary access is fenced. |
-| Journal is missing | Open an owned saved conversation; the fictional sample view has no Journal. For v2.2, have the installer check the matching package/export before accepting installation. Do not recreate conversations. |
+| Journal is missing | Open an owned saved conversation; the fictional sample view has no Journal. For v2.2 or later, have the installer check the matching package/export before accepting installation. Do not recreate conversations. |
 | Journal is empty or saved evidence is unavailable | Follow the [Journal state guidance](../my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal). Empty records do not prove no activity; a missing trace is not repaired by a new question. |
+| Reflection and history is missing | In v2.3, open an owned saved assistant answer. The fictional sample and user turns do not offer it. Ask the installer to check the package/export; do not repeat the question. |
+| Reflection save conflicts or is uncertain | Follow the [reflection recovery guidance](../my-contexts/my-contexts.md#task-7-record-an-optional-reflection-on-one-answer). Read newer history before editing; refresh or retry the same pending save, rather than starting duplicate submissions. |
 | Saved conversation or evidence is unavailable | Return to My Contexts and choose your own available conversation. Keep access restrictions intact; ask the facilitator if your own work remains unavailable. |
 
 ## Task 2: Gather safe diagnostics
@@ -93,5 +95,5 @@ You have the name of the lab/task you were attempting and its exact displayed er
 
 ## Acknowledgements
 
-- **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — December 2026
+- **Author**: Jason Lowe, standalone adaptation
+- **Last Updated**: December 2026

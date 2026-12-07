@@ -27,17 +27,25 @@ def installation_steps(root, manifest, route, effective_owner=False):
     return steps
 
 
-def group_steps(steps, target_bytes=PART_TARGET_BYTES):
+def group_steps(steps, target_bytes=PART_TARGET_BYTES, *, compressed=False):
     """Keep every PL/SQL step whole; never split inside a literal or transaction."""
     groups, pending = [], []
+    overhead = len(migrations.worksheet_bundle([], '', compressed=True).encode('utf-8')) if compressed else 0
+    pending_size = overhead
     for step in steps:
         trial = pending + [step]
-        size = len(migrations.worksheet_bundle([s for _, s in trial], '').encode('utf-8'))
+        if compressed:
+            step_size = len(migrations.worksheet_bundle([step[1]], '', compressed=True).encode('utf-8')) - overhead
+            size = pending_size + step_size
+        else:
+            size = len(migrations.worksheet_bundle([s for _, s in trial], '').encode('utf-8'))
         if pending and size > target_bytes:
             groups.append(pending)
             pending = [step]
+            pending_size = overhead + step_size if compressed else 0
         else:
             pending = trial
+            pending_size = size
     if pending:
         groups.append(pending)
     return groups
@@ -53,8 +61,9 @@ def build(root, output, target_bytes=PART_TARGET_BYTES):
               'grouping_target_bytes': target_bytes,
               'size_limit_is_strict': False,
               'execution_acceptance': 'not established by generation', 'routes': {}}
+    compressed = manifest['target_product_version'] == '2.3.0'
     for route in ('fresh', 'upgrade'):
-        groups = group_steps(installation_steps(root, manifest, route), target_bytes)
+        groups = group_steps(installation_steps(root, manifest, route), target_bytes, compressed=compressed)
         rows = []
         for index, group in enumerate(groups, 1):
             path = output / route / f'{index:03d}.sql'
@@ -64,7 +73,8 @@ def build(root, output, target_bytes=PART_TARGET_BYTES):
             header = (f'-- {route.upper()} part {index:03d} of {len(groups):03d}. Run Script as the project owner.\n'
                       '-- Run in manifest order. Stop after any error; do not skip ahead.\n'
                       '-- An oversized atomic step is retained intact to preserve its checks.\n')
-            text = migrations.worksheet_bundle([sql for _, sql in group] + [finish], header)
+            text = migrations.worksheet_bundle([sql for _, sql in group] + [finish], header,
+                                               compressed=compressed)
             path.write_text(text, encoding='utf-8', newline='\n')
             data = text.encode('utf-8')
             rows.append({'ordinal': index, 'path': path.relative_to(output).as_posix(),
@@ -74,6 +84,9 @@ def build(root, output, target_bytes=PART_TARGET_BYTES):
         result['routes'][route] = rows
     (output/'manifest.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8', newline='\n')
     upgrade_start = (
+        'the verified published v2.2.0 baseline with valid migration receipts. Older installations must first '
+        'follow the published upgrade guides to reach v2.2.0; direct earlier-to-v2.3 acceptance is not claimed. '
+        if manifest['target_product_version'] == '2.3.0' else
         'the verified published v2.1.0 baseline with valid migration receipts. Older installations must first '
         'follow the published upgrade guides to reach v2.1.0; direct v1/v2.0-to-v2.2 acceptance is not claimed. '
         if manifest['target_product_version'] == '2.2.0' else

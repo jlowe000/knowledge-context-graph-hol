@@ -10,9 +10,12 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 NS = 'http://www.liquibase.org/xml/ns/dbchangelog'
 
 
@@ -485,10 +488,24 @@ def write_checked(path: Path, content: str, check: bool):
         path.write_text(content, encoding='utf-8', newline='\n')
 
 
-def worksheet_bundle(steps: list[str], header: str) -> str:
+def worksheet_bundle(steps: list[str], header: str, *, compressed: bool = False) -> str:
     # One outer block stops immediately on the first error even if Run Script
     # would otherwise continue with later slash-delimited blocks. Oracle DDL
     # still commits; step receipts/recovery remain necessary.
+    if compressed:
+        from scripts import sql_transport as transport
+        body = [header.rstrip(), 'DECLARE l_step CLOB;l_encoded CLOB;',
+                transport.TRANSPORT_DECODER, 'BEGIN',
+                transport.transport_assignment(transport.TRANSPORT_READINESS_SQL, clob_assignment),
+                ' free_transport_clob(l_step);']
+        for step in steps:
+            body.extend([transport.transport_assignment(step.strip(), clob_assignment),
+                         ' EXECUTE IMMEDIATE l_step;', ' free_transport_clob(l_step);'])
+        body.extend(['EXCEPTION WHEN OTHERS THEN',
+                     ' BEGIN free_transport_clob(l_step);EXCEPTION WHEN OTHERS THEN NULL;END;',
+                     ' BEGIN free_transport_clob(l_encoded);EXCEPTION WHEN OTHERS THEN NULL;END;',
+                     ' RAISE;', 'END;', '/', ''])
+        return '\n'.join(body)
     body = [header.rstrip(), 'DECLARE l_step CLOB;', 'BEGIN']
     for step in steps:
         body.extend([clob_assignment('l_step', step.strip()), ' EXECUTE IMMEDIATE l_step;'])
@@ -766,7 +783,8 @@ def build(root: Path = ROOT, check: bool = False):
             steps.append(installed_contract_gate(root, groups['baseline'], all_items))
         steps.extend(worksheet_step(root, item, all_items) for item in items)
         steps.append(verification_block(root, all_items))
-        output = worksheet_bundle(steps, header)
+        output = worksheet_bundle(steps, header,
+                                  compressed=manifest['target_product_version'] == '2.3.0')
         write_checked(root / 'sql/install' / name, output, check)
     print(f'{len(all_items)} migration payloads verified; generated wrappers/changelogs/Worksheet bundles ' + ('checked' if check else 'written'))
 

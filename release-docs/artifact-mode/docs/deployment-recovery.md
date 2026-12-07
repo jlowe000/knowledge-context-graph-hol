@@ -24,8 +24,10 @@ SELECT KCV_DEPLOY.STATUS_JSON FROM dual;
 | Public download/hash failure | Keep the active collection and failed receipt; correct the intended pin/access before an explicit retry |
 | Six checks READY, learning paused | Choose Enable learning deliberately |
 | Missing context after a bare context-overview sign-in | Open My Contexts and select the context; automatic redirect is not implemented |
-| Journal absent from a saved owned conversation | Check the v2.2 package and matching app export. Do not recreate saved work or repeat its questions. |
+| Journal or Reflection and history absent from a saved owned conversation | Check the v2.3 package and matching app export. Do not recreate saved work or repeat its questions. |
 | Journal or saved evidence unavailable | Return to your available saved conversations; use [Journal state guidance](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal). Preserve access restrictions and historical gaps. |
+
+For a reflection conflict, read the newer saved version before choosing **Continue editing my draft**. If a save outcome is uncertain, use **Refresh saved history** or **Retry this save** for that pending save rather than starting another submission. Closing the dialog does not undo a committed save. See the [optional reflection task](../labs/my-contexts/my-contexts.md#task-7-record-an-optional-reflection-on-one-answer) for saved-version and archived-context behavior.
 
 A new action click or SQL request token means a new operation, including a potentially billable model test. Refreshing status and replaying an already completed token are different operations. Do not turn refresh into automatic inference retry.
 
@@ -43,7 +45,7 @@ WHERE owner=USER;
 
 Check the expected app version and physical postconditions as well; an app row alone does not prove the whole step succeeded. Preserve the existing app ID. Never blindly repeat a fresh application's allocator or use it to overwrite an existing app. For an upgrade, retain the original target and confirm the first attempt has finished before deciding whether any matching retry is needed. Keep the original error and execution evidence.
 
-If inspection establishes that an application submission needs retrying, the optional [clean F5 wrapper](../sql/install/20_install_apex_script.sql) or [upgrade F5 wrapper](../sql/install/20_upgrade_apex_script.sql) changes only the execution form. Edit its labelled non-secret target placeholders explicitly: `l_schema`, `l_workspace` and `l_alias`, plus the existing numeric `l_existing_app_id` for upgrade. Run the complete file with **F5**, including its final slash. The owner, alias and full-schema guards remain; SQLcl is not required. Follow the corresponding [clean](fresh-serverless-deployment.md#choose-the-application-execution-form) or [upgrade](migrate-to-v2.2.md#3-replace-the-same-app-and-establish-binding) instructions, and retain the separate owner-binding step.
+If inspection establishes that an application submission needs retrying, the optional [clean F5 wrapper](../sql/install/20_install_apex_script.sql) or [upgrade F5 wrapper](../sql/install/20_upgrade_apex_script.sql) changes only the execution form. Edit its labelled non-secret target placeholders explicitly: `l_schema`, `l_workspace` and `l_alias`, plus the existing numeric `l_existing_app_id` for upgrade. Run the complete file with **F5**, including its final slash. The owner, alias and full-schema guards remain; SQLcl is not required. Follow the corresponding [clean](fresh-serverless-deployment.md#choose-the-application-execution-form) or [upgrade](migrate-to-v2.3.md#3-replace-the-same-app-and-establish-binding) instructions, and retain the separate owner-binding step.
 
 Changing the application submission form is not a reason to repeat completed schema installation/upgrade, reload the dataset, recreate runtime registrations or replace credentials. Do not change a receipt or delete an existing app to make a different form run.
 

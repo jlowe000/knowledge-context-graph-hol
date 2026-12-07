@@ -19,6 +19,7 @@ from scripts import build_database_installers as migrations
 from scripts import build_release as release_builder
 from scripts.release_profiles import release_profile
 from tests.test_release_apex_led import package_fixture
+from tests.test_apex_supporting import decoded_driver_steps
 
 
 def decoded_clob(text, variable):
@@ -39,7 +40,7 @@ def is_link_or_reparse(path):
         getattr(metadata, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
-def distribution_fixture(source, target):
+def distribution_fixture(source, target, *, basis=None):
     """Copy explicit public inputs; never scan untracked experiments or work.
 
     Existing public editorial basis files are controlled test dependencies.
@@ -60,7 +61,13 @@ def distribution_fixture(source, target):
             paths.add(item['source_path'])
     paths.add(profile.acceptance_path)
     paths.add('scripts/release_profiles.py')
+    paths.add('scripts/sql_transport.py')
+    paths.update('release-docs/'+name for name in profile.migration_documents
+                 if (source/'release-docs'/name).is_file())
     controlled_basis = {'work/catalog-passages.json', 'work/passages.json'}
+    basis = {} if basis is None else basis
+    if not isinstance(basis, dict) or set(basis) - controlled_basis:
+        raise ValueError('Only the two named editorial test dependencies can be supplied explicitly')
     paths.update(controlled_basis)
     for name in sorted(paths):
         relative = Path(name)
@@ -68,10 +75,11 @@ def distribution_fixture(source, target):
                 or relative.parts[0] in {'experiments', 'agent-work', '.git'}
                 or (relative.parts[0] == 'work' and name not in controlled_basis)):
             raise ValueError('Unexpected distribution fixture input: '+name)
-        original, destination = source/relative, target/relative
-        if (not original.resolve().is_relative_to(source) or not destination.resolve().is_relative_to(target)
+        original = Path(basis[name]).absolute() if name in basis else source/relative
+        destination = target/relative
+        if ((name not in basis and not original.resolve().is_relative_to(source)) or not destination.resolve().is_relative_to(target)
                 or any(is_link_or_reparse(p)
-                       for p in (original, *original.parents) if p.is_relative_to(source))):
+                       for p in (original, *original.parents) if name in basis or p.is_relative_to(source))):
             raise ValueError('Distribution fixture input is not a local ordinary file: '+name)
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(original, destination)
@@ -106,6 +114,7 @@ class ReleaseTests(unittest.TestCase):
         cls.temporary = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.temporary.cleanup)
         source = distribution_fixture(release_builder.ROOT, Path(cls.temporary.name)/'source')
+        cls.source = source
         # Fixture for dataset/distribution regression only. Real engine-export
         # gating is exercised separately; this mock is never an acceptance receipt.
         with patch('scripts.build_release.verify_upgrade_export', return_value={'fixture_only': True}), \
@@ -174,8 +183,8 @@ class ReleaseTests(unittest.TestCase):
         manifest=json.loads((self.folder/'db/manifest.json').read_text())
         parts=json.loads((self.folder/'sql/install/schema-parts/manifest.json').read_text())
         parts_readme=(self.folder/'sql/install/schema-parts/README.md').read_text(encoding='utf-8')
-        self.assertEqual(parts['product_version'],'2.2.0')
-        self.assertIn('the verified published v2.1.0 baseline with valid migration receipts',parts_readme)
+        self.assertEqual(parts['product_version'],'2.3.0')
+        self.assertIn('the verified published v2.2.0 baseline with valid migration receipts',parts_readme)
         self.assertNotIn('00_adopt_schema_baseline.sql',parts_readme)
         self.assertNotIn('optional-baseline completion',parts_readme)
         self.assertEqual(parts['ready_checkpoint'],manifest['migrations'][-1]['id'])
@@ -191,7 +200,8 @@ class ReleaseTests(unittest.TestCase):
             for row in records:
                 sql=(self.folder/'sql/install/schema-parts'/row['path']).read_text()
                 self.assertEqual(hashlib.sha256(sql.encode()).hexdigest(),row['sha256'])
-                self.assertIn(row['success_marker'],sql)
+                decoded = '\n'.join(step.decode('utf-8') for step in decoded_driver_steps(sql))
+                self.assertIn(row['success_marker'], decoded)
                 self.assertNotIn('&',sql)
                 self.assertTrue(sql.rstrip().endswith('END;\n/'))
         recovery=json.loads((self.folder/'sql/recovery/manifest.json').read_text())
@@ -235,7 +245,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_summaries_have_own_hashes_labels_and_public_page_attribution(self):
         passages = p.read(self.folder / 'data/release-summaries.json')['passages']
-        originals = p.read(p.ROOT / 'work/passages.json')
+        originals = p.read(self.source / 'work/passages.json')
         expected = 17 + len(p.read(p.ROOT / 'data/public-content-summaries.json')['summaries'])
         self.assertEqual(len(passages), expected)
         self.assertFalse({x['id'] for x in passages} & {x['id'] for x in originals})
@@ -292,9 +302,10 @@ class ReleaseTests(unittest.TestCase):
                          {item['id']: item['text'] for item in summaries})
         raw_passages = []
         for filename in ('passages.json', 'catalog-passages.json'):
-            path = p.ROOT / 'work' / filename
+            path = self.source / 'work' / filename
             if path.exists():
                 raw_passages.extend(p.read(path))
+        self.assertTrue(raw_passages)
         self.assertFalse({item['id'] for item in rows['passages']} & {item['id'] for item in raw_passages})
         self.assertFalse({item['text'] for item in rows['passages']} & {item['text'] for item in raw_passages})
         self.assertTrue(all(item['content_kind'] == 'attributed_editorial_summary' for item in rows['passages']))
@@ -319,7 +330,7 @@ class ReleaseTests(unittest.TestCase):
             if step.get('source_path')!='sql/schema/06_dataset_import.sql':continue
             row=next(row for row in parts if step['id'] in row['steps'])
             sql=(self.folder/'sql/install/schema-parts'/row['path']).read_text()
-            decoded=[decoded_clob(block,'l_step') for block in sql.split(' EXECUTE IMMEDIATE l_step;')[:-1]]
+            decoded=[step.decode('utf-8') for step in decoded_driver_steps(sql)[1:]]
             wrapper=decoded[row['steps'].index(step['id'])]
             actual=decoded_clob(wrapper,'l_sql')
             identity=migrations.program_identity(actual)

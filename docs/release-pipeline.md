@@ -18,12 +18,16 @@ Create a local `kce.release-inputs/v1` record containing `product_version`, the 
 
 | Input | Required identity and purpose |
 | --- | --- |
-| `native_sql` and `native_sql_receipt` | Definition-only native app export and its source/version validation; SHA256 of each file |
+| `native_sql` and `native_sql_receipt` | Definition-only app SQL and its source/version validation; v2.3 requires the portable derivative described below; SHA256 of each file |
 | `apexlang_zip` and `apexlang_receipt` | Exact native App Builder ZIP and its matching validation; SHA256 of each file |
 | `canonical` | Reviewed Supporting Objects directory and its manifest SHA256 |
 | `editorial_basis` | Controlled summary-basis input and SHA256; its raw contents are not public distribution content |
 | `documentation_review` | Independent review of every selected document destination and exact source/output hashes |
 | `release_record` | Immutable `kce.release-requirements/v1` capabilities, route names and upgrade origins matching the selected profile |
+
+For v2.3, retain the reviewed raw SQL export privately and create its portable derivative with `python scripts/curate_apex_sql.py --raw <raw.sql> --output <portable.sql> --receipt <derivation.json>`. Use an LF native export and new output files. CRLF or mixed line endings are refused, rather than silently normalized during packaging. Supply the portable SQL as `native_sql` and include the generated derivation record as `artifact_derivation` in its independently reviewed native SQL receipt. This record binds the original and derived SHA256 values and fixed transformation categories without copying original environment names. The source/version receipt still describes the actual native import/export and must distinguish the metadata derivative from unchanged engine output.
+
+The curator removes exporter attribution and replaces only the known workspace, schema and alias defaults with supported installation-context getters. Application/component IDs and asset bytes remain unchanged. Its preflight requires an explicit application ID, workspace ID, project schema and alias before any application mutation. The packaged SQL-first wrappers set those attributes. Raw SQL, missing derivation evidence, unknown native metadata shapes or changed derivative bytes fail the v2.3 packaging gate. Historical profiles retain their recorded contract. Curation does not establish native installation or browser acceptance.
 
 Use this shape for the inputs file, as enforced by [input validation](../kcv/release_pipeline.py); replace every angle-bracket token with the selected identity, local path or lowercase hexadecimal hash:
 

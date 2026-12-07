@@ -41,6 +41,9 @@ def verify_upgrade_export(root=ROOT, *, native_sql=None, native_receipt=None):
     version=tuple(int(part) for part in (root/'VERSION').read_text().strip().split('.'))
     if version>=(2,1,0) and receipt.get('engine',{}).get('supporting_objects_exported') is not False:
         raise ValueError('SQL-first v2.1 exports must explicitly exclude Supporting Objects; install the canonical schema separately')
+    if version >= (2,3,0):
+        from scripts.curate_apex_sql import verify
+        verify(sql_path.read_bytes(), receipt.get('artifact_derivation'))
     return receipt
 def export_blocks(path):
     pending=[]

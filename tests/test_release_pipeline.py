@@ -10,7 +10,7 @@ from unittest.mock import patch
 from kcv.release_inputs import ReleaseError,canonical,digest,inventory
 from kcv import release_pipeline as pipeline
 from kcv import release_publication as publication
-from scripts import build_release,build_apexlang_zip,build_apex_worksheet
+from scripts import build_release,build_apexlang_zip,build_apex_worksheet,curate_apex_sql
 from scripts.release_profiles import release_profile
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -24,7 +24,7 @@ def fixture_source(base):
     """Track explicit public source, with all legacy native/active acceptance absent."""
     source=base/'source';source.mkdir()
     rows=set(pipeline.git(ROOT,'ls-files','-z').decode().split('\0'))
-    rows.add('scripts/sql_transport.py')
+    rows.update(('scripts/sql_transport.py','scripts/curate_apex_sql.py'))
     rows.update('release-docs/'+name for name in build_release.selected_documents(release_profile('2.3.0')))
     excluded={'apex/kcv-explorer.sql','apex/export-validation.json',release_profile('2.3.0').acceptance_path}
     for name in rows:
@@ -53,11 +53,14 @@ def fixture_source(base):
 
 def explicit_inputs(source,identity,base):
     external=base/'explicit';external.mkdir();profile=release_profile('2.3.0')
-    sql=external/'native.sql';sql.write_text("begin\n wwv_flow_imp.create_flow(p_flow_version=>'2.3.0');\nend;\n/\n",encoding='utf-8',newline='\n')
+    # Synthetic engine-shaped input; only the metadata curator is exercised.
+    from tests.test_apex_sql_portability import RAW
+    derived, derivation = curate_apex_sql.curate(RAW)
+    sql=external/'native.sql';sql.write_bytes(derived)
     native=write_json(external/'native-receipt.json',{'fixture_only':True,'product_version':'2.3.0',
         'application_source_sha256':build_apex_worksheet.application_source_hash(source),
         'export_sql_sha256':digest(sql.read_bytes()),'engine_import_export_verified':True,
-        'engine':{'supporting_objects_exported':False}})
+        'engine':{'supporting_objects_exported':False},'artifact_derivation':derivation})
     schema=json.loads((source/'db/manifest.json').read_text());canonical_dir=external/'canonical';canonical_dir.mkdir()
     manifest={'product_version':'2.3.0','canonical_manifest_sha256':digest((source/'db/manifest.json').read_bytes()),
               'ready_checkpoint':schema['migrations'][-1]['id'],'project_migrations':len(schema['migrations']),

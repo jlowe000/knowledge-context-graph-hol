@@ -106,7 +106,7 @@ The packager checks the canonical install/upgrade drivers, static assets, flat a
 
 Run native validation of the produced ZIP and inspect the results. Record the actual source, version, canonical-manifest and export hashes in the [SQL export receipt](../apex/export-validation.json) and [APEXlang receipt](../apex/apexlang-export-validation.json) only after their stated checks pass. The packager's manifest starts with native/browser validation pending; it is not a passing acceptance receipt. A new export can have different native identifiers or bytes even when the authored source is unchanged. Do not reuse an old positive receipt for different bytes.
 
-Keep the reviewed definition-only SQL export at [apex/kcv-explorer.sql](../apex/kcv-explorer.sql), as required by the release builder. Review it with the receipt rather than modifying generated SQL manually.
+Keep the raw definition-only SQL export immutable in the approved local build area. For v2.3 explicit-input packaging, create the reviewed portable derivative using the [SQL curation procedure](release-pipeline.md#prepare-explicit-inputs). Its receipt must bind both hashes and identify the limited metadata changes; do not describe the derivative as unchanged native output. The tracked [SQL export](../apex/kcv-explorer.sql) and receipt remain historical inputs for their recorded legacy profile. Test the exact derived bytes through the selected SQL-first installation and upgrade routes.
 
 ## 7. Build and test the consumer package
 

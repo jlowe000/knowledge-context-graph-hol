@@ -192,7 +192,7 @@ def prepare(source, input_path, output, *, allow_network_reads=False):
     implementation=Path(__file__).resolve().parents[1]
     tools={name:digest((implementation/name).read_bytes()) for name in
            ('kcv/release_pipeline.py','kcv/release_inputs.py','scripts/build_release.py',
-            'scripts/build_apex_worksheet.py','kcv/editorial.py')}
+            'scripts/build_apex_worksheet.py','scripts/curate_apex_sql.py','kcv/editorial.py')}
     provenance={'schema':'kce.release-provenance/v1','product_version':version,'source':snapshot,
         'tooling_sha256':tools,'inputs':{name:{k:v for k,v in item.items() if k!='path'} for name,item in record['inputs'].items()},
         'payload_sha256':digest(canonical(payload)),

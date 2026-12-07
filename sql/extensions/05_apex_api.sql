@@ -10,6 +10,13 @@ CREATE OR REPLACE PACKAGE BODY kcv_apex AS
    arr JSON_ARRAY_T:=JSON_ARRAY_T();row_json JSON_OBJECT_T;body CLOB;off_set PLS_INTEGER:=1;
    plan JSON_OBJECT_T;operation VARCHAR2(32);vocabulary JSON_ARRAY_T:=JSON_ARRAY_T();source_rows JSON_ARRAY_T:=JSON_ARRAY_T();
    personal_id VARCHAR2(32);personal_doc JSON_OBJECT_T;personal_links JSON_OBJECT_T;err NUMBER;message VARCHAR2(4000);
+ FUNCTION integer_input(p_text VARCHAR2,p_zero BOOLEAN DEFAULT FALSE,p_optional BOOLEAN DEFAULT FALSE) RETURN NUMBER IS n NUMBER;BEGIN
+   IF p_text IS NULL AND p_optional THEN RETURN NULL;END IF;
+   IF p_text IS NULL OR LENGTH(p_text)>16 OR NOT REGEXP_LIKE(p_text,'^[0-9]+$','c') THEN RAISE_APPLICATION_ERROR(-20244,'VALIDATION_ERROR: Supply a valid numeric identity or version');END IF;
+   n:=TO_NUMBER(p_text);
+   IF n>9007199254740991 OR (NOT p_zero AND n=0) THEN RAISE_APPLICATION_ERROR(-20244,'VALIDATION_ERROR: Numeric identity or version is out of range');END IF;
+   RETURN n;
+ END;
  PROCEDURE emit(p_body CLOB) IS payload CLOB;pos PLS_INTEGER:=1;BEGIN
    SELECT JSON_SERIALIZE(p_body RETURNING CLOB PRETTY ASCII) INTO payload FROM dual;
    WHILE pos<=DBMS_LOB.GETLENGTH(payload) LOOP htp.prn(DBMS_LOB.SUBSTR(payload,1000,pos));pos:=pos+1000;END LOOP;
@@ -22,6 +29,12 @@ CREATE OR REPLACE PACKAGE BODY kcv_apex AS
    END IF;
    status_json:=kcv_scenario.state(sid); -- validates owner and authenticated attachment before every action
    personal_id:=JSON_VALUE(status_json,'$.personal_context_id');
+   IF action IN ('reflections','save_reflection') THEN
+     IF personal_id IS NULL THEN RAISE_APPLICATION_ERROR(-20241,'CONTEXT_UNAVAILABLE: Saved conversation or answer is unavailable');END IF;
+     IF action='reflections' THEN result.put('reflection',JSON_OBJECT_T.parse(kcv_reflections.history(sid,integer_input(apex_application.g_x03),integer_input(apex_application.g_x04,FALSE,TRUE))));
+     ELSE result.put('saved_reflection',JSON_OBJECT_T.parse(kcv_reflections.save_reflection(sid,integer_input(apex_application.g_x03),integer_input(apex_application.g_x04,TRUE),TO_CLOB(apex_application.g_x05),apex_application.g_x06)));END IF;
+     result.put('ok',TRUE);emit(result.to_clob());RETURN;
+   END IF;
    IF action='trace' THEN
      result.put('trace',JSON_OBJECT_T.parse(kcv_trace.response_trace(sid,TO_NUMBER(apex_application.g_x03))));
      result.put('ok',TRUE);emit(result.to_clob());RETURN;

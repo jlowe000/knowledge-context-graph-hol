@@ -1,4 +1,4 @@
--- GENERATED candidate; verified prefix SHA-256 107f2a38d308ec22b7516a876ea36f676d1f01dab12e2425035ad4ffc592d2ea.
+-- GENERATED candidate; verified prefix SHA-256 58e679930dd352dc0a818b341a9b2e7e61d93db61ab90a9546e4c4ff3ae6ac9f.
 -- The final-ready migration/full verifier checks this body separately.
 CREATE OR REPLACE PACKAGE BODY kcv_deploy_contract AS
  PROCEDURE verify_schema IS
@@ -428,6 +428,22 @@ BEGIN
  require(l_n=1,'Missing or incompatible completion receipt: 2.1.0-apl-r4-ready');
  SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.2.0-release-001-backend-ready' AND payload_sha256='4547ce832086a3a7a03169451150e24dfa8e5e851229fc31552bac5c5d4c741a' AND phase='COMPLETE';
  require(l_n=1,'Missing or incompatible completion receipt: 2.2.0-release-001-backend-ready');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.2.0-release-002-kcv_deploy_contract-package-body' AND payload_sha256='8b8f8b78f78995faff3f9e96ead97ea73997be8f019de4c060bbf4b84cfdaec0' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.2.0-release-002-kcv_deploy_contract-package-body');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.2.0-release-ready' AND payload_sha256='20b657158b807e2560213494b86ab62f22910160d910123d45ddd9f81485732a' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.2.0-release-ready');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.3.0-reflection-001-kcv_reflection_versions' AND payload_sha256='3577ebf56aca2d5def42df046397ffa883ee6d99e394cddffe875cf064404cbe' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.3.0-reflection-001-kcv_reflection_versions');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.3.0-reflection-002-kcv_reflections-package' AND payload_sha256='c087fd18905861511a9439e8324fc7f548c666c56386b0184763472647cb9f2d' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.3.0-reflection-002-kcv_reflections-package');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.3.0-reflection-003-kcv_reflections-package-body' AND payload_sha256='13fbdd21ed69e88517ef6d55e3823d4d4548c85f34d03f678c3673eeeb18b6f7' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.3.0-reflection-003-kcv_reflections-package-body');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.3.0-reflection-004-kcv_context_delete-package-body' AND payload_sha256='44de4218499bea44adc330e1487c850f854230474c02769d22a8f5138cb924d5' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.3.0-reflection-004-kcv_context_delete-package-body');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.3.0-reflection-005-kcv_apex-package-body' AND payload_sha256='a5148618329baeed9da83ae13f569d3a3035dbb4a5c738f3b1168cb12b15ca79' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.3.0-reflection-005-kcv_apex-package-body');
+ SELECT COUNT(*) INTO l_n FROM kcv_schema_migrations WHERE migration_id='2.3.0-reflection-006-backend-ready' AND payload_sha256='8be7fae38266688676828a53f60f9ddf5d497dac48f6cd4ec568c377da220722' AND phase='COMPLETE';
+ require(l_n=1,'Missing or incompatible completion receipt: 2.3.0-reflection-006-backend-ready');
 l_expected:=TO_CLOB('');
  l_expected:=l_expected||TO_CLOB('{"name":"KCV_SETTINGS","temporary":"N","columns":[{"name":"SETTING_KEY","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":64,"char_used":"B"},{"name":"SETTING_VALUE","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":4000,"char_used":"B"}],"constraints":[{"type":"P","columns":"SETTING_KEY"}]}');
  check_table(l_expected);
@@ -1597,10 +1613,18 @@ l_expected:=TO_CLOB('');
    arr JSON_ARRAY_T:=JSON_ARRAY_T();row_json JSON_OBJECT_T;body CLOB;off_set PLS_INTEGER:=1;
    plan JSON_OBJECT_T;operation VARCHAR2(32);vocabulary JSON_ARRAY_T:=JSON_ARRAY_T();source_rows JSON_ARRAY_T:=JSON_ARRAY_T();
    personal_id VARCHAR2(32);personal_doc JSON_OBJECT_T;personal_links JSON_OBJECT_T;err NUMBER;message VARCHAR2(4000);
+ FUNCTION integer_input(p_text VARCHAR2,p_zero BOOLEAN DEFAULT FALSE,p_optional BOOLEAN DEFAULT FALSE) RETURN NUMBER IS n NUMB');
+ l_expected:=l_expected||TO_CLOB('ER;BEGIN
+   IF p_text IS NULL AND p_optional THEN RETURN NULL;END IF;
+   IF p_text IS NULL OR LENGTH(p_text)>16 OR NOT REGEXP_LIKE(p_text,''^[0-9]+$'',''c'') THEN RAISE_APPLICATION_ERROR(-20244,''VALIDATION_ERROR: Supply a valid numeric identity or version'');END IF;
+   n:=TO_NUMBER(p_text);
+   IF n>9007199254740991 OR (NOT p_zero AND n=0) THEN RAISE_APPLICATION_ERROR(-20244,''VALIDATION_ERROR: Numeric identity or version is out of range'');END IF;
+   RETURN n;
+ END;
  PROCEDURE emit(p_body CLOB) IS payload CLOB;pos PLS_INTEGER:=1;BEGIN
-   SELECT JSON_SERIALIZE(p_body RETURNING CLOB PRETTY AS');
- l_expected:=l_expected||TO_CLOB('CII) INTO payload FROM dual;
-   WHILE pos<=DBMS_LOB.GETLENGTH(payload) LOOP htp.prn(DBMS_LOB.SUBSTR(payload,1000,pos));pos:=pos+1000;END LOOP;
+   SELECT JSON_SERIALIZE(p_body RETURNING CLOB PRETTY ASCII) INTO payload FROM dual;
+   WHILE pos<=DBMS_LOB.GETLENGTH(payload) LOOP htp.prn(DBMS_LOB.SUBSTR(payload,10');
+ l_expected:=l_expected||TO_CLOB('00,pos));pos:=pos+1000;END LOOP;
  END;
  BEGIN
    IF SYS_CONTEXT(''APEX$SESSION'',''APP_USER'') IS NULL OR UPPER(SYS_CONTEXT(''APEX$SESSION'',''APP_USER'')) IN (''NOBODY'',''APEX_PUBLIC_USER'') THEN
@@ -1609,69 +1633,76 @@ l_expected:=TO_CLOB('');
    ELSIF action=''open_personal'' THEN kcv_personal_journey.open_conversation(sid);
    END IF;
    status_json:=kcv_scenario.state(sid); -- validates owner and authenticated attachment before every action
-   personal_id:=JSON_VALUE(status_j');
- l_expected:=l_expected||TO_CLOB('son,''$.personal_context_id'');
+   personal_id:=JSON_VALUE(status_json,''$.personal_context_id'');
+   IF action IN (''reflections'',''save_reflection'') THEN
+     IF personal_id IS NU');
+ l_expected:=l_expected||TO_CLOB('LL THEN RAISE_APPLICATION_ERROR(-20241,''CONTEXT_UNAVAILABLE: Saved conversation or answer is unavailable'');END IF;
+     IF action=''reflections'' THEN result.put(''reflection'',JSON_OBJECT_T.parse(kcv_reflections.history(sid,integer_input(apex_application.g_x03),integer_input(apex_application.g_x04,FALSE,TRUE))));
+     ELSE result.put(''saved_reflection'',JSON_OBJECT_T.parse(kcv_reflections.save_reflection(sid,integer_input(apex_application.g_x03),integer_input(apex_application.g_x04,TRUE),TO_CLOB(apex_application.g_x05),apex_application.g_x06)));END IF;
+     result.put(''ok'',TRUE);emit(result.to_clob());RETURN;
+   END IF;
    IF action=''trace'' THEN
-     result.put(''trace'',JSON_OBJECT_T.parse(kcv_trace.response_trace(sid,TO_NUMBER(apex_application.g_x03))));
+     result.put(''trace'',JSON_OBJECT_T.parse(kcv_tr');
+ l_expected:=l_expected||TO_CLOB('ace.response_trace(sid,TO_NUMBER(apex_application.g_x03))));
      result.put(''ok'',TRUE);emit(result.to_clob());RETURN;
    END IF;
    IF action IN (''history'',''observations'') THEN
      IF personal_id IS NULL THEN RAISE_APPLICATION_ERROR(-20131,''Open a saved personal conversation first'');END IF;
      IF action=''history'' THEN result.put(''turns'',JSON_ARRAY_T.parse(kcv_personal_journey.history(sid,TO_NUMBER(apex_application.g_x03))));
      ELSE result.put(''observations'',JSON_ARRAY_T.parse(kcv_personal_journey.observations(sid,TO_NUMBER(apex_application.g_x03))));END IF;
-     result.put(''ok'',TR');
- l_expected:=l_expected||TO_CLOB('UE);emit(result.to_clob());RETURN;
+     result.put(''ok'',TRUE);emit(result.to_clob());RETURN;
    END IF;
    CASE action
      WHEN ''start'' THEN NULL;
-     WHEN ''state'' THEN NULL;
+     WHEN ''state');
+ l_expected:=l_expected||TO_CLOB(''' THEN NULL;
      WHEN ''open_personal'' THEN NULL;
      WHEN ''adopt_head'' THEN kcv_personal_journey.adopt_head(sid,apex_application.g_x03,apex_application.g_x06,apex_application.g_x04);
      WHEN ''recover_response'' THEN kcv_personal_journey.recover_response(sid,apex_application.g_x03);
      WHEN ''ask'' THEN result.put(''reply'',kcv_scenario.ask(sid,apex_application.g_x03,apex_application.g_x04,apex_application.g_x06));
      WHEN ''stage'' THEN
        plan:=JSON_OBJECT_T();operation:=apex_application.g_x04;plan.put(''operation'',operation);
-       IF operation=''SET_OBJECTIVE'' THEN plan.put(''objec');
- l_expected:=l_expected||TO_CLOB('tive'',apex_application.g_x03);
+       IF operation=''SET_OBJECTIVE'' THEN plan.put(''objective'',apex_application.g_x03);
        ELSE plan.put(''topic'',apex_application.g_x03);END IF;
-       result.put(''change'',JSON_OBJECT_T.parse(kcv_scenario.stage_change(sid,plan.to_clob())));
+       result.');
+ l_expected:=l_expected||TO_CLOB('put(''change'',JSON_OBJECT_T.parse(kcv_scenario.stage_change(sid,plan.to_clob())));
      WHEN ''apply'' THEN result.put(''change'',JSON_OBJECT_T.parse(kcv_scenario.apply_change(sid,apex_application.g_x03)));
      WHEN ''observe'' THEN kcv_scenario.observe(sid,apex_application.g_x04,apex_application.g_x03,apex_application.g_x05,apex_application.g_x06);
      WHEN ''evidence'' THEN NULL;
      ELSE RAISE_APPLICATION_ERROR(-20131,''Unknown explorer action'');
    END CASE;
    status_json:=kcv_scenario.state(sid);result.put(''state'',JSON_OBJECT_T.parse(status_json));
-   request.put(''scenario_session'',sid);r');
- l_expected:=l_expected||TO_CLOB('esult.put(''packet'',JSON_OBJECT_T.parse(kcv_scenario.evidence_packet(request.to_clob())));
-   vocabulary:=JSON_ARRAY_T.parse(kcv_access.topic_options(JSON_VALUE(status_json,''$.base_graph'')));
+   request.put(''scenario_session'',sid);result.put(''packet'',JSON_OBJECT_T.parse(kcv_scenario.evidence_packet(request.to_clob())));
+   vocabulary:=J');
+ l_expected:=l_expected||TO_CLOB('SON_ARRAY_T.parse(kcv_access.topic_options(JSON_VALUE(status_json,''$.base_graph'')));
    result.put(''topics'',vocabulary);
     FOR src IN (SELECT gs.metadata_json FROM kcv_graph_sources gs WHERE gs.graph_name=JSON_VALUE(status_json,''$.base_graph'')
       AND (JSON_VALUE(gs.metadata_json,''$.retrieval_eligible_passage_count'' RETURNING NUMBER)>0
         OR (JSON_VALUE(gs.metadata_json,''$.retrieval_eligible_passage_count'' RETURNING NUMBER) IS NULL
           AND REGEXP_LIKE(gs.version_id,''^S[0-9]+-v'')
-          AND EXISTS (SELECT 1 FROM kcv_passages ep WHERE ep.version_id=gs.version_id))) ORDER ');
- l_expected:=l_expected||TO_CLOB('BY gs.version_id) LOOP
+          AND EXISTS (SELECT 1 FROM kcv_passages ep WHERE ep.version_id=gs.version_id))) ORDER BY gs.version_id) LOOP
      source_rows.append(JSON_OBJECT_T.parse(src.metadata_json));
    END LOOP;
-   result.put(''sources'',source_rows);
+   re');
+ l_expected:=l_expected||TO_CLOB('sult.put(''sources'',source_rows);
    IF personal_id IS NOT NULL THEN
      arr:=JSON_ARRAY_T.parse(kcv_personal_journey.history(sid));
      personal_doc:=JSON_OBJECT_T.parse(kcv_personal_context_api.get_context(personal_id));
      personal_links:=JSON_OBJECT_T();personal_links.put(''title'',personal_doc.get_string(''title''));
      personal_links.put(''overview_url'',apex_page.get_url(p_page=>13,p_clear_cache=>''13'',p_items=>''P13_CONTEXT_ID'',p_values=>personal_id));
-     personal_links.put(''edit_url'',apex_page.get_url(p_page=>11,p_clear_cache=>''11'',p_items=>''P11_CONTEXT_ID'',p_values=>personal_id)');
- l_expected:=l_expected||TO_CLOB(');
+     personal_links.put(''edit_url'',apex_page.get_url(p_page=>11,p_clear_cache=>''11'',p_items=>''P11_CONTEXT_ID'',p_values=>personal_id));
      result.put(''personal'',personal_links);
-     result.put(''observations'',JSON_ARRAY_T.parse(kcv_personal_journey.observations(sid)));
+     result.put(''observations'',JSON_ARRAY_T.parse(kcv_perso');
+ l_expected:=l_expected||TO_CLOB('nal_journey.observations(sid)));
    ELSE
      FOR r IN (SELECT * FROM (SELECT t.role,t.body,t.turn_id,t.revision_id,x.status response_status
        FROM kcv_chat_turns t LEFT JOIN kcv_response_runs x ON x.assistant_turn_id=t.turn_id AND x.session_id=t.session_id
        WHERE t.session_id=sid ORDER BY t.turn_id DESC FETCH FIRST 20 ROWS ONLY) ORDER BY turn_id) LOOP
-       row_json:=JSON_OBJECT_T();row_json.put(''role'',r.role);row_json.put(''body'',r.body);row_json.put(''turn_id'',r.turn_id);row_json.put(''revision_id'',r.revision_id);row_json.put(''response_status'',r.response_status);arr.append(ro');
- l_expected:=l_expected||TO_CLOB('w_json);
+       row_json:=JSON_OBJECT_T();row_json.put(''role'',r.role);row_json.put(''body'',r.body);row_json.put(''turn_id'',r.turn_id);row_json.put(''revision_id'',r.revision_id);row_json.put(''response_status'',r.response_status);arr.append(row_json);
      END LOOP;
    END IF;
-   result.put(''turns'',arr);result.put(''ok'',TRUE);body:=result.to_clob();
+   result.put(''turns'',arr);result.put(''ok'',TRUE);body:=result.to_clob()');
+ l_expected:=l_expected||TO_CLOB(';
    emit(body);
  EXCEPTION WHEN OTHERS THEN
    err:=SQLCODE;message:=SQLERRM;ROLLBACK;result:=JSON_OBJECT_T();result.put(''ok'',FALSE);
@@ -2205,9 +2236,9 @@ BEGIN
  check_digest('KCV_ACCESS','PACKAGE','bd2797991d92f38884688f33c519d3b0cabf7a8fd63eb504a38f66a88850929b');
  check_digest('KCV_ACCESS','PACKAGE BODY','83dd0ac6545cc7fdfbacc94f96cb475dc35fb9aebbf4f973660b1c56a010bcd5');
  check_digest('KCV_APEX','PACKAGE','557f9dd16b6c09f2a9673941eae7e2d8332176d76606c1d6aacc48be623d2d92');
- check_digest('KCV_APEX','PACKAGE BODY','d059aa917536991afa8447668f78263147ed89ce8bc3ae69598013c42a35d061');
+ check_digest('KCV_APEX','PACKAGE BODY','bca3e2bc6b8dac0dbaee0c82a080601dcd78ac4886a7bf86ba87773cb9ea94e4');
  check_digest('KCV_CONTEXT_DELETE','PACKAGE','022b5370f4035bd20d64f74c2ba764db4c140d9bf02dd900b1e91012d1ec5a70');
- check_digest('KCV_CONTEXT_DELETE','PACKAGE BODY','a8f98f56e75f4b2674b77ac4a94bd5120f661fc89e90e596e80414b8ecf0c951');
+ check_digest('KCV_CONTEXT_DELETE','PACKAGE BODY','0c82346083d0d8e0c9ff3943d8df06dcdec2dd317ef576bf23bdea34f9ba0fc6');
  check_digest('KCV_CONTEXT_PACKET','FUNCTION','f5c42312edd8835dcc165c60706a0996acf74de2a6ee6fac0bf744db802eb404');
  check_digest('KCV_CONTEXT_SEARCH','PACKAGE','80e65016c21e01dd7e8704303e0eb29bb22547c5b1d3185c0e07c81d486e94ba');
  check_digest('KCV_CONTEXT_SEARCH','PACKAGE BODY','e00d5e9ba152bf69d2cab4bc81f236b11d13919b8aef21945710bcf2db175480');
@@ -2222,6 +2253,8 @@ BEGIN
  check_digest('KCV_PERSONAL_CONTEXT_API','PACKAGE BODY','bfba9d2c46b82c4ddb1b35bd518aeb82cd345a2449ce5b0b3bd1e6529fd79d00');
  check_digest('KCV_PERSONAL_JOURNEY','PACKAGE','3dd6f8ea8ec9d527551e5e56547a91077535b0cb33a17bb8c2ff3c1cf94ec623');
  check_digest('KCV_PERSONAL_JOURNEY','PACKAGE BODY','dc62706c70bc5ced67702606fe87de8b294e965ace389c46c0259c72a51ce77c');
+ check_digest('KCV_REFLECTIONS','PACKAGE','31eaea9f999b30fd832ddcdad77a3752fbe3f62186ab145f3d55b7be338bbaea');
+ check_digest('KCV_REFLECTIONS','PACKAGE BODY','3f4ed71ea01303c518d1fb3da0de46e73d6ddf2ff1f5a1373d1a6bec3c8644f7');
  check_digest('KCV_SCENARIO','PACKAGE','6317be07ea6c4611366da257b5c92c131e7b151cab030c418548754104729e0a');
  check_digest('KCV_SCENARIO','PACKAGE BODY','f113bbfbd4fa0b8ba608b28c25b3441bb7f5b6d7756c418485830ac7296d676a');
  check_digest('KCV_SCENARIO_EVIDENCE','FUNCTION','74403bf11cc031745e5f1b750bed07a43972cb41300b6fadd2acb25e55dba371');
@@ -2229,6 +2262,11 @@ BEGIN
  check_digest('KCV_SOURCE_PACKET','FUNCTION','c0f7dd8265e2d432990727170ae5f996d774fc5ae0da61df0ff76af9d6433416');
  check_digest('KCV_TRACE','PACKAGE','86383b4ce586e09473ae04b4449e9b90bf6eb2edd46ddcde7ebef276919a5662');
  check_digest('KCV_TRACE','PACKAGE BODY','47e4332c2b8373bf249f94b39a4705de31c96904f4806f70153e6074acc31702');
+ l_expected:=TO_CLOB('');
+ l_expected:=l_expected||TO_CLOB('{"name":"KCV_REFLECTION_VERSIONS","temporary":"N","columns":[{"name":"VERSION_ID","type":"NUMBER","nullable":"N","identity":"YES","default":null,"precision":null,"scale":null},{"name":"SESSION_ID","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":40,"char_used":"B"},{"name":"ANSWER_TURN_ID","type":"NUMBER","nullable":"N","identity":"NO","default":null,"precision":null,"scale":null},{"name":"ANSWER_REVISION_ID","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":40,"char_used":"B"},{"name":"EXECUTION_ID","type":"VARCHAR2","nullable":"Y","identity":"NO","default":null,"length":40,"char_used":"B"},{"name":"VERSION_NO","type":"NUMBER","nullable":"N","i');
+ l_expected:=l_expected||TO_CLOB('dentity":"NO","default":null,"precision":null,"scale":null},{"name":"EXPECTED_VERSION","type":"NUMBER","nullable":"N","identity":"NO","default":null,"precision":null,"scale":null},{"name":"BODY","type":"CLOB","nullable":"N","identity":"NO","default":null},{"name":"REQUEST_TOKEN","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":40,"char_used":"B"},{"name":"RECORDED_AT","type":"TIMESTAMP(6) WITH TIME ZONE","nullable":"N","identity":"NO","default":"SYSTIMESTAMP"}],"constraints":[{"type":"P","columns":"VERSION_ID"},{"type":"U","columns":"SESSION_ID,ANSWER_TURN_ID,VERSION_NO"},{"type":"U","columns":"SESSION_ID,REQUEST_TOKEN"},{"type":"C","expression":"version_no=expected_v');
+ l_expected:=l_expected||TO_CLOB('ersion+1 AND expected_version>=0 AND expected_version=TRUNC(expected_version)"},{"type":"R","columns":"SESSION_ID","reference_table":"KCV_CHAT_SESSIONS","reference_columns":"SESSION_ID"},{"type":"R","columns":"ANSWER_TURN_ID","reference_table":"KCV_CHAT_TURNS","reference_columns":"TURN_ID"},{"type":"R","columns":"ANSWER_REVISION_ID","reference_table":"KCV_SCENARIO_REVISIONS","reference_columns":"REVISION_ID"},{"type":"R","columns":"EXECUTION_ID","reference_table":"KCV_RESPONSE_RUNS","reference_columns":"EXECUTION_ID"}]}');
+ check_table(l_expected);
 END;
  l_expected:=TO_CLOB('');
  l_expected:=l_expected||TO_CLOB('{"name":"KCV_DEPLOY_STATE","temporary":"N","columns":[{"name":"SINGLETON_ID","type":"NUMBER","nullable":"N","identity":"NO","default":null,"precision":null,"scale":null},{"name":"SCHEMA_OWNER","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":128,"char_used":"B"},{"name":"WORKSPACE_ID","type":"NUMBER","nullable":"N","identity":"NO","default":null,"precision":null,"scale":null},{"name":"APPLICATION_ID","type":"NUMBER","nullable":"N","identity":"NO","default":null,"precision":null,"scale":null},{"name":"NETWORK_TABLESPACE","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":128,"char_used":"B"},{"name":"MAINTENANCE","type":"VARCHAR2","nullable":"N","');
@@ -2788,68 +2826,72 @@ l_expected:=TO_CLOB('');
    UNION ALL SELECT ''A:''||TO_CHAR(obser');
  l_expected:=l_expected||TO_CLOB('vation_id,''TM9''),revision_id||'':''||method||'':''||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(observation,4)))||'':''||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(NVL(next_step,TO_CLOB(''-'')),4)))
     FROM kcv_scenario_observations WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
+   UNION ALL SELECT ''F:''||TO_CHAR(version_id,''TM9''),session_id||'':''||TO_CHAR(answer_turn_id,''TM9'')||'':''||answer_revision_id||'':''||NVL(execution_id,''-'')||'':''||TO_CHAR(version_no,''TM9'')||'':''||TO_CHAR(expected_version,''TM9'')||'':''||request_token||'':''||TO_CHAR(recorded_at,''YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM'')||'':''||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(body,4)))
+    FROM kcv_reflection_versions WHERE sessi');
+ l_expected:=l_expected||TO_CLOB('on_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
    UNION ALL SELECT ''E:''||execution_id,status||'':''||revision_id||'':''||conversation_id||'':''||NVL(TO_CHAR(assistant_turn_id,''TM9''),''-'')
     FROM kcv_response_runs WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
    UNION ALL SELECT ''C:''||TO_CHAR(call_id,''TM9''),status||'':''||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(NVL(output_json,TO_CLOB(''-'')),4)))
-    FROM ');
- l_expected:=l_expected||TO_CLOB('kcv_response_tool_calls WHERE execution_id IN (SELECT execution_id FROM kcv_response_runs WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context))
-   UNION ALL SELECT ''B:''||TO_CHAR(boundary_id,''TM9''),NVL(old_conversation,''-'')||'':''||new_conversation||'':''||reason
+    FROM kcv_response_tool_calls WHERE execution_id IN (SELECT execution_id FROM kcv_response_runs WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context))
+   UNION ALL SELECT ''B:''');
+ l_expected:=l_expected||TO_CLOB('||TO_CHAR(boundary_id,''TM9''),NVL(old_conversation,''-'')||'':''||new_conversation||'':''||reason
     FROM kcv_model_boundaries WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
    UNION ALL SELECT ''P:''||change_token,state||'':''||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(plan_json,4)))
     FROM kcv_scenario_changes WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
-   UNION ALL SELECT ''U:''||TO_CHAR(audit');
- l_expected:=l_expected||TO_CLOB('_id,''TM9''),operation||'':''||NVL(new_revision,''-'')||'':''||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(NVL(details,TO_CLOB(''-'')),4)))
-    FROM kcv_scenario_audit WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
+   UNION ALL SELECT ''U:''||TO_CHAR(audit_id,''TM9''),operation||'':''||NVL(new_revision,''-'')||'':''||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(NVL(details,TO_CLOB(''-'')),4)))
+    FROM kcv_scenario_audit WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE ');
+ l_expected:=l_expected||TO_CLOB('personal_context_id=p_context)
    UNION ALL SELECT ''X:''||session_id||'':''||apex_session_id,owner_scope||'':''||owner_subject
     FROM kcv_context_attachments WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
    UNION ALL SELECT ''Q:''||request_token,action||'':''||payload_sha256||'':''||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(result_json,4)))
-    FROM kcv_context_requests WHERE owner_scope=r.owner_scope AND owner_subject=r.owner_subject AND JSON_VALU');
- l_expected:=l_expected||TO_CLOB('E(result_json,''$.context_id'')=p_context
+    FROM kcv_context_requests WHERE owner_scope=r.owner_scope AND owner_subject=r.owner_subject AND JSON_VALUE(result_json,''$.context_id'')=p_context
    ORDER BY k,v
   ) LOOP append_value(x.k);append_value(x.v);END LOOP;
   RETURN digest(b);
  END;
- FUNCTION counts(p_context VARCHAR2) RETURN CLOB IS j JSON_OBJECT_T:=JSON_OBJECT_T();n NUMBER;BEGIN
+ FUNCTION counts(p_context VARCHAR2) RETURN CLOB IS j JSON_OBJECT_T:=JSON_OBJ');
+ l_expected:=l_expected||TO_CLOB('ECT_T();n NUMBER;BEGIN
   SELECT COUNT(*) INTO n FROM kcv_scenario_revisions WHERE context_id=p_context;j.put(''revisions'',n);
   SELECT COUNT(*) INTO n FROM kcv_chat_sessions WHERE personal_context_id=p_context;j.put(''conversations'',n);
   SELECT COUNT(*) INTO n FROM kcv_chat_turns WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);j.put(''turns'',n);
-  SELECT COUNT(*) INTO n FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM');
- l_expected:=l_expected||TO_CLOB(' kcv_chat_sessions WHERE personal_context_id=p_context);j.put(''responses'',n);
-  SELECT COUNT(*) INTO n FROM kcv_response_tool_calls WHERE execution_id IN(SELECT execution_id FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context));j.put(''evidence'',n);
+  SELECT COUNT(*) INTO n FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);j.put(''responses'',n);
+  SELECT COUNT(*) INTO n FROM kcv_response_tool_calls WHERE execution_id IN(SELECT execution_id FROM kcv_response_runs WHERE session_id ');
+ l_expected:=l_expected||TO_CLOB('IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context));j.put(''evidence'',n);
+  SELECT COUNT(*) INTO n FROM kcv_reflection_versions WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);j.put(''reflection_versions'',n);
   SELECT COUNT(*) INTO n FROM kcv_scenario_observations WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);j.put(''observations'',n);
   SELECT COUNT(*) INTO n FROM (SELECT overlay_graph FROM kcv_scenario_revisions WHERE context_id=p_context
-   UNION SELECT overlay_graph FROM kcv_personal_operations WHERE context_id=p_context AND overlay');
- l_expected:=l_expected||TO_CLOB('_graph IS NOT NULL);j.put(''overlays'',n);
+   UNION SELECT overlay_graph FROM kcv_personal_operations WHERE context_id=p_context AND overlay_graph IS NOT NULL);j.put(''ove');
+ l_expected:=l_expected||TO_CLOB('rlays'',n);
   SELECT COUNT(*) INTO n FROM (
    SELECT conversation_id FROM kcv_chat_sessions WHERE personal_context_id=p_context
    UNION SELECT model_conversation_id FROM kcv_personal_operations WHERE context_id=p_context AND model_conversation_id IS NOT NULL
    UNION SELECT old_conversation FROM kcv_model_boundaries WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context) AND old_conversation IS NOT NULL
    UNION SELECT new_conversation FROM kcv_model_boundaries WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
-   UNION SELECT conversation_id FROM kcv_response_runs WHERE se');
- l_expected:=l_expected||TO_CLOB('ssion_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context));j.put(''model_conversations'',n);
+   UNION SELECT conversation_id FROM kcv_response_runs WHERE session_id IN(SELECT session_id ');
+ l_expected:=l_expected||TO_CLOB('FROM kcv_chat_sessions WHERE personal_context_id=p_context));j.put(''model_conversations'',n);
   RETURN j.to_clob();
  END;
  FUNCTION preview(p_context VARCHAR2) RETURN CLOB IS r kcv_personal_contexts%ROWTYPE;j JSON_OBJECT_T:=JSON_OBJECT_T();v VARCHAR2(16);BEGIN
   v:=status(p_context);IF v<>''NONE'' THEN RETURN receipt(p_context);END IF;
   r:=owned(p_context);quiet(p_context);
   j.put(''context_id'',p_context);j.put(''title'',r.title);j.put(''status'',''READY'');j.put(''expected_version'',r.draft_version);j.put(''expected_head'',r.latest_revision);
-  j.put(''preview_digest'',inventory_digest(p_context));j.put(''counts'',JSON_OBJECT_T.parse(counts(p_context)));j.put_null(''request_tok');
- l_expected:=l_expected||TO_CLOB('en'');RETURN j.to_clob();
- END;
+  j.put(''preview_digest'',inventory_digest(p_context));j.put(''counts'',JSON_OBJECT_T.parse(counts(p_context)));j.put_null(''request_token'');RETURN j.to_clob();
+ END;');
+ l_expected:=l_expected||TO_CLOB('
  PROCEDURE capture_resources(p_context VARCHAR2) IS BEGIN
   INSERT INTO kcv_context_delete_resources(context_id,resource_kind,resource_id)
    SELECT p_context,''OVERLAY'',overlay_graph FROM kcv_scenario_revisions WHERE context_id=p_context
    UNION SELECT p_context,''OVERLAY'',overlay_graph FROM kcv_personal_operations WHERE context_id=p_context AND overlay_graph IS NOT NULL;
   INSERT INTO kcv_context_delete_resources(context_id,resource_kind,resource_id)
    SELECT p_context,''CONVERSATION'',conversation_id FROM kcv_chat_sessions WHERE personal_context_id=p_context
-   UNION SELECT p_context,''CONVERSATION'',model_conversation_id FROM kcv_personal_operations WHERE conte');
- l_expected:=l_expected||TO_CLOB('xt_id=p_context AND model_conversation_id IS NOT NULL
+   UNION SELECT p_context,''CONVERSATION'',model_conversation_id FROM kcv_personal_operations WHERE context_id=p_context AND model_conv');
+ l_expected:=l_expected||TO_CLOB('ersation_id IS NOT NULL
    UNION SELECT p_context,''CONVERSATION'',old_conversation FROM kcv_model_boundaries WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context) AND old_conversation IS NOT NULL
    UNION SELECT p_context,''CONVERSATION'',new_conversation FROM kcv_model_boundaries WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
    UNION SELECT p_context,''CONVERSATION'',conversation_id FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
  END;
- PROCEDURE validate_resource(p_context VARCHAR2,p_kind VARCHAR2,');
- l_expected:=l_expected||TO_CLOB('p_id VARCHAR2) IS n NUMBER;BEGIN
+ PROCEDURE validate_resource(p_context VARCHAR2,p_kind VARCHAR2,p_id VARCHAR2) IS n NUMBER;BEG');
+ l_expected:=l_expected||TO_CLOB('IN
   IF p_kind=''OVERLAY'' THEN
    require(REGEXP_LIKE(p_id,''^KCV_O_[A-F0-9]{16}$'',''c''),''DELETE_SCOPE_ERROR: Unexpected private overlay'',-20249);
    SELECT COUNT(*) INTO n FROM (
@@ -2858,8 +2900,8 @@ l_expected:=TO_CLOB('');
     UNION ALL SELECT overlay_graph FROM kcv_personal_operations WHERE context_id<>p_context AND overlay_graph=p_id
     UNION ALL SELECT target_graph FROM kcv_personal_operations WHERE target_graph=p_id
     UNION ALL SELECT base_graph FROM kcv_personal_contexts WHERE base_graph=p_id
-    UNION ALL SELECT gra');
- l_expected:=l_expected||TO_CLOB('ph_name FROM kcv_graph_runs WHERE graph_name=p_id
+    UNION ALL SELECT graph_name FROM kcv_graph_runs WH');
+ l_expected:=l_expected||TO_CLOB('ERE graph_name=p_id
     UNION ALL SELECT graph_name FROM kcv_graph_sources WHERE graph_name=p_id
     UNION ALL SELECT graph_name FROM kcv_graph_contexts WHERE graph_name=p_id
     UNION ALL SELECT graph_name FROM kcv_domain_runs WHERE graph_name=p_id
@@ -2868,14 +2910,14 @@ l_expected:=TO_CLOB('');
   ELSE
    SELECT COUNT(*) INTO n FROM (
     SELECT conversation_id FROM kcv_chat_sessions WHERE NVL(personal_context_id,''-'')<>p_context AND conversation_id=p_id
-    UNION ALL SELECT model_conversa');
- l_expected:=l_expected||TO_CLOB('tion_id FROM kcv_personal_operations WHERE context_id<>p_context AND model_conversation_id=p_id
+    UNION ALL SELECT model_conversation_id FROM kcv_personal_oper');
+ l_expected:=l_expected||TO_CLOB('ations WHERE context_id<>p_context AND model_conversation_id=p_id
     UNION ALL SELECT r.conversation_id FROM kcv_response_runs r JOIN kcv_chat_sessions s ON s.session_id=r.session_id WHERE NVL(s.personal_context_id,''-'')<>p_context AND r.conversation_id=p_id
     UNION ALL SELECT b.new_conversation FROM kcv_model_boundaries b JOIN kcv_chat_sessions s ON s.session_id=b.session_id WHERE NVL(s.personal_context_id,''-'')<>p_context AND (b.new_conversation=p_id OR b.old_conversation=p_id)
     UNION ALL SELECT resource_id FROM kcv_context_delete_resources WHERE context_id<>p_context AND resource_kind=''CONVERSATION'' AND resource_id=p_id);
   END IF;
-  require(n=0,''DELETE_S');
- l_expected:=l_expected||TO_CLOB('COPE_ERROR: A resource is referenced outside this context'',-20249);
+  require(n=0,''DELETE_SCOPE_ERROR: A resource is refe');
+ l_expected:=l_expected||TO_CLOB('renced outside this context'',-20249);
  END;
  FUNCTION graph_exists(p_id VARCHAR2) RETURN BOOLEAN IS n NUMBER;BEGIN
   EXECUTE IMMEDIATE ''SELECT COUNT(*) FROM ''||DBMS_ASSERT.ENQUOTE_NAME($$PLSQL_UNIT_OWNER,FALSE)||''.KCV_NET#SEM_MODEL$ WHERE model_name=:g''
@@ -2885,61 +2927,62 @@ l_expected:=TO_CLOB('');
    INTO n USING p_id,$$PLSQL_UNIT_OWNER;
   require(n=1,''DELETE_SCOPE_ERROR: Unexpected native graph owner or type'',-20249);RETURN TRUE;
  END;
- PROCEDURE remove_rows(p_context VARCHAR2,p_');
- l_expected:=l_expected||TO_CLOB('scope VARCHAR2,p_subject VARCHAR2) IS tomb JSON_OBJECT_T:=JSON_OBJECT_T();tomb_json CLOB;BEGIN
+ PROCEDURE remove_rows(p_context VARCHAR2,p_scope VARCHAR2,p_subject VARCH');
+ l_expected:=l_expected||TO_CLOB('AR2) IS tomb JSON_OBJECT_T:=JSON_OBJECT_T();tomb_json CLOB;BEGIN
   tomb.put(''context_id'',p_context);tomb.put(''status'',''DELETED'');
   tomb_json:=tomb.to_clob();
   UPDATE kcv_context_requests SET result_json=tomb_json WHERE owner_scope=p_scope AND owner_subject=p_subject AND JSON_VALUE(result_json,''$.context_id'')=p_context;
   DELETE FROM kcv_context_attachments WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
   DELETE FROM kcv_model_boundaries WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
-  DELETE FROM kcv_response_tool_calls WHERE execution_id IN(SELECT execution');
- l_expected:=l_expected||TO_CLOB('_id FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context));
+  DELETE FROM kcv_reflection_versions WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE p');
+ l_expected:=l_expected||TO_CLOB('ersonal_context_id=p_context);
+  DELETE FROM kcv_response_tool_calls WHERE execution_id IN(SELECT execution_id FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context));
   DELETE FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
   DELETE FROM kcv_scenario_observations WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
   DELETE FROM kcv_chat_turns WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
-  DELETE FROM kcv_scenario_changes WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
-  DELETE FROM kcv_scenario_audit WHERE se');
- l_expected:=l_expected||TO_CLOB('ssion_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
+  DELETE FROM kcv_scenario_changes WHERE session_id IN(SELECT sessio');
+ l_expected:=l_expected||TO_CLOB('n_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
+  DELETE FROM kcv_scenario_audit WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
   DELETE FROM kcv_chat_sessions WHERE personal_context_id=p_context;
   DELETE FROM kcv_personal_operations WHERE context_id=p_context;
   UPDATE kcv_personal_contexts SET latest_revision=NULL,lifecycle=''DRAFT'',prior_lifecycle=NULL WHERE context_id=p_context;
   DELETE FROM kcv_scenario_revisions WHERE context_id=p_context;
   DELETE FROM kcv_personal_contexts WHERE context_id=p_context AND owner_scope=p_scope AND owner_subject=p_subject;
-  require(SQL%ROWCOUNT=1,''DELETE_SCOPE_ERROR: Context owner changed'',-20249);
+  require(SQL%ROWCOUNT=1,''DELETE_SCOPE_ERROR: Context owner cha');
+ l_expected:=l_expected||TO_CLOB('nged'',-20249);
  END;
- FUNCTION delete_context(p_context VARCHAR2,p_expected_version NUMBER,p_expected_head ');
- l_expected:=l_expected||TO_CLOB('VARCHAR2,p_preview_digest VARCHAR2,p_request_token VARCHAR2) RETURN CLOB IS
+ FUNCTION delete_context(p_context VARCHAR2,p_expected_version NUMBER,p_expected_head VARCHAR2,p_preview_digest VARCHAR2,p_request_token VARCHAR2) RETURN CLOB IS
   s VARCHAR2(128):=kcv_access.owner_scope;u VARCHAR2(128):=kcv_access.owner_subject;
   r kcv_personal_contexts%ROWTYPE;d kcv_context_deletions%ROWTYPE;locks locks_t;v VARCHAR2(16);n NUMBER;err NUMBER;started BOOLEAN:=FALSE;outcome CLOB;count_json CLOB;
  BEGIN
   kcv_access.assert_writable;
   require(REGEXP_LIKE(p_request_token,''^[A-Za-z0-9_-]{16,80}$'',''c''),''VALIDATION_ERROR: Supply a deletion request token'');
   v:=status(p_context);acquire(''KCV_PERSONAL:''||p_context,locks);v:=status(p_context);
-  IF v<>''NONE'' THEN
-   SELECT * INTO d FROM kcv_context_deletions WHERE context_id=p_context AND owner_scope=s AND owner_subj');
- l_expected:=l_expected||TO_CLOB('ect=u;
+  IF v<>''NONE'' THE');
+ l_expected:=l_expected||TO_CLOB('N
+   SELECT * INTO d FROM kcv_context_deletions WHERE context_id=p_context AND owner_scope=s AND owner_subject=u;
    require(d.request_token=p_request_token AND d.expected_version=p_expected_version AND NVL(d.expected_head,''-'')=NVL(p_expected_head,''-'') AND d.preview_digest=p_preview_digest,
     ''STALE_VERSION: Reload the deletion confirmation before continuing'',-20242);
    IF v=''DELETED'' THEN outcome:=receipt(p_context);release_all(locks);RETURN outcome;END IF;
    started:=TRUE;
   ELSE r:=owned(p_context);END IF;
   FOR x IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context ORDER BY session_id) LOOP acquire(''KCV_CONVERSATION:''||x.session_id,locks);END LOOP;
-  IF NOT started THEN
+  IF NOT');
+ l_expected:=l_expected||TO_CLOB(' started THEN
    r:=owned(p_context);quiet(p_context);
-   require(r.draft_version=p_expected_version AND NV');
- l_expected:=l_expected||TO_CLOB('L(r.latest_revision,''-'')=NVL(p_expected_head,''-'') AND inventory_digest(p_context)=p_preview_digest,
+   require(r.draft_version=p_expected_version AND NVL(r.latest_revision,''-'')=NVL(p_expected_head,''-'') AND inventory_digest(p_context)=p_preview_digest,
     ''STALE_VERSION: Context or conversation history changed; review deletion again'',-20242);
    SELECT COUNT(*) INTO n FROM (
     SELECT revision_id FROM kcv_chat_sessions WHERE NVL(personal_context_id,''-'')<>p_context AND revision_id IN(SELECT revision_id FROM kcv_scenario_revisions WHERE context_id=p_context)
-    UNION ALL SELECT latest_revision FROM kcv_personal_contexts WHERE context_id<>p_context AND latest_revision IN(SELECT revision_id FROM kcv_scenario_revisions WHERE context_id=p_context)
-    UNION ALL SELECT parent_revision FROM kcv_scenario_revisions WHERE context_id<>p_context AND p');
- l_expected:=l_expected||TO_CLOB('arent_revision IN(SELECT revision_id FROM kcv_scenario_revisions WHERE context_id=p_context)
+    UNION ALL SELECT latest_revision FROM kcv_personal_contexts WHERE context_id<>p_context AND latest_revision IN(SELECT revision_id FROM kcv_scenario_revisions WHERE context_id=p_');
+ l_expected:=l_expected||TO_CLOB('context)
+    UNION ALL SELECT parent_revision FROM kcv_scenario_revisions WHERE context_id<>p_context AND parent_revision IN(SELECT revision_id FROM kcv_scenario_revisions WHERE context_id=p_context)
     UNION ALL SELECT r.revision_id FROM kcv_response_runs r JOIN kcv_chat_sessions ss ON ss.session_id=r.session_id WHERE NVL(ss.personal_context_id,''-'')<>p_context AND r.revision_id IN(SELECT revision_id FROM kcv_scenario_revisions WHERE context_id=p_context));
    require(n=0,''DELETE_SCOPE_ERROR: A revision is referenced outside this context'',-20249);
    count_json:=counts(p_context);
-   INSERT INTO kcv_context_deletions(context_id,owner_scope,owner_subject,request_token,expected_version,expected_head,preview_digest,title,counts_json)
-    VALUES(p_context,s,u,p_request_token,p_expected_version,p_exp');
- l_expected:=l_expected||TO_CLOB('ected_head,p_preview_digest,r.title,count_json);
+   INSERT INTO kcv_context_deletions(context_id,owner_scope,owner_subject,request_token,expected_version,expect');
+ l_expected:=l_expected||TO_CLOB('ed_head,preview_digest,title,counts_json)
+    VALUES(p_context,s,u,p_request_token,p_expected_version,p_expected_head,p_preview_digest,r.title,count_json);
    capture_resources(p_context);
    FOR x IN(SELECT resource_kind,resource_id FROM kcv_context_delete_resources WHERE context_id=p_context) LOOP validate_resource(p_context,x.resource_kind,x.resource_id);END LOOP;
    COMMIT;started:=TRUE;
@@ -2947,9 +2990,9 @@ l_expected:=TO_CLOB('');
   FOR x IN(SELECT resource_kind,resource_id FROM kcv_context_delete_resources WHERE context_id=p_context ORDER BY resource_kind,resource_id) LOOP
    validate_resource(p_context,x.resource_kind,x.resource_id);
    IF x.resource_kind=''OVERLAY'' THEN
-    IF graph_exists(x.resource_id) THEN SEM_APIS.DROP_RDF_GRAPH(x.resource_id,network_owner=>$$PLSQL_UNIT_OWNER,network_name=>''KCV_NET'');END IF;
-    require');
- l_expected:=l_expected||TO_CLOB('(NOT graph_exists(x.resource_id),''DELETE_PENDING: Private overlay still exists'',-20248);
+    IF graph_exists(x.resource_id) THEN SEM_APIS.');
+ l_expected:=l_expected||TO_CLOB('DROP_RDF_GRAPH(x.resource_id,network_owner=>$$PLSQL_UNIT_OWNER,network_name=>''KCV_NET'');END IF;
+    require(NOT graph_exists(x.resource_id),''DELETE_PENDING: Private overlay still exists'',-20248);
    ELSE
     DBMS_CLOUD_AI.DROP_CONVERSATION(x.resource_id,force=>TRUE);
     SELECT COUNT(*) INTO n FROM user_cloud_ai_conversations WHERE conversation_id=x.resource_id;
@@ -2958,9 +3001,9 @@ l_expected:=TO_CLOB('');
    UPDATE kcv_context_delete_resources SET status=''REMOVED'',finished_at=SYSTIMESTAMP WHERE context_id=p_context AND resource_kind=x.resource_kind AND resource_id=x.resource_id;COMMIT;
   END LOOP;
   remove_rows(p_context,s,u);
-  DELETE FROM kcv_context_delete_resources WHERE context_id=p_context;
-  UPDATE kcv_context_deletions SET status=''DELETED'',title=N');
- l_expected:=l_expected||TO_CLOB('ULL,error_code=NULL,finished_at=SYSTIMESTAMP WHERE context_id=p_context AND owner_scope=s AND owner_subject=u;
+  DELETE FROM kcv_conte');
+ l_expected:=l_expected||TO_CLOB('xt_delete_resources WHERE context_id=p_context;
+  UPDATE kcv_context_deletions SET status=''DELETED'',title=NULL,error_code=NULL,finished_at=SYSTIMESTAMP WHERE context_id=p_context AND owner_scope=s AND owner_subject=u;
   COMMIT;outcome:=receipt(p_context);release_all(locks);RETURN outcome;
  EXCEPTION WHEN OTHERS THEN
   err:=SQLCODE;ROLLBACK;
@@ -2973,7 +3016,8 @@ l_expected:=TO_CLOB('');
   END IF;
   release_all(locks);RAISE;
  END;
-END;
+');
+ l_expected:=l_expected||TO_CLOB('END;
 ');
  check_program('KCV_CONTEXT_DELETE','PACKAGE BODY',l_expected);
 DECLARE
@@ -3389,11 +3433,125 @@ DECLARE
 BEGIN
  check_digest('KCV_DEPLOY','PACKAGE BODY','1710117af168258bf3d5fd716946c5985f12de4b15360e93a3adb4422904c429');
 END;
+l_expected:=TO_CLOB('');
+ l_expected:=l_expected||TO_CLOB('{"name":"KCV_REFLECTION_VERSIONS","temporary":"N","columns":[{"name":"VERSION_ID","type":"NUMBER","nullable":"N","identity":"YES","default":null,"precision":null,"scale":null},{"name":"SESSION_ID","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":40,"char_used":"B"},{"name":"ANSWER_TURN_ID","type":"NUMBER","nullable":"N","identity":"NO","default":null,"precision":null,"scale":null},{"name":"ANSWER_REVISION_ID","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":40,"char_used":"B"},{"name":"EXECUTION_ID","type":"VARCHAR2","nullable":"Y","identity":"NO","default":null,"length":40,"char_used":"B"},{"name":"VERSION_NO","type":"NUMBER","nullable":"N","i');
+ l_expected:=l_expected||TO_CLOB('dentity":"NO","default":null,"precision":null,"scale":null},{"name":"EXPECTED_VERSION","type":"NUMBER","nullable":"N","identity":"NO","default":null,"precision":null,"scale":null},{"name":"BODY","type":"CLOB","nullable":"N","identity":"NO","default":null},{"name":"REQUEST_TOKEN","type":"VARCHAR2","nullable":"N","identity":"NO","default":null,"length":40,"char_used":"B"},{"name":"RECORDED_AT","type":"TIMESTAMP(6) WITH TIME ZONE","nullable":"N","identity":"NO","default":"SYSTIMESTAMP"}],"constraints":[{"type":"P","columns":"VERSION_ID"},{"type":"U","columns":"SESSION_ID,ANSWER_TURN_ID,VERSION_NO"},{"type":"U","columns":"SESSION_ID,REQUEST_TOKEN"},{"type":"C","expression":"version_no=expected_v');
+ l_expected:=l_expected||TO_CLOB('ersion+1 AND expected_version>=0 AND expected_version=TRUNC(expected_version)"},{"type":"R","columns":"SESSION_ID","reference_table":"KCV_CHAT_SESSIONS","reference_columns":"SESSION_ID"},{"type":"R","columns":"ANSWER_TURN_ID","reference_table":"KCV_CHAT_TURNS","reference_columns":"TURN_ID"},{"type":"R","columns":"ANSWER_REVISION_ID","reference_table":"KCV_SCENARIO_REVISIONS","reference_columns":"REVISION_ID"},{"type":"R","columns":"EXECUTION_ID","reference_table":"KCV_RESPONSE_RUNS","reference_columns":"EXECUTION_ID"}]}');
+ check_table(l_expected);
+l_expected:=TO_CLOB('');
+ l_expected:=l_expected||TO_CLOB('PACKAGE kcv_reflections AUTHID DEFINER AS
+ FUNCTION history(p_session VARCHAR2,p_answer_turn NUMBER,p_before_version NUMBER DEFAULT NULL) RETURN CLOB;
+ FUNCTION save_reflection(p_session VARCHAR2,p_answer_turn NUMBER,p_expected_version NUMBER,p_body CLOB,p_request_token VARCHAR2) RETURN CLOB;
+END;
+');
+ check_program('KCV_REFLECTIONS','PACKAGE',l_expected);
+l_expected:=TO_CLOB('');
+ l_expected:=l_expected||TO_CLOB('PACKAGE BODY kcv_reflections AS
+ PROCEDURE require(p_ok BOOLEAN,p_message VARCHAR2,p_code NUMBER DEFAULT -20244) IS BEGIN
+  IF p_ok IS NULL OR NOT p_ok THEN RAISE_APPLICATION_ERROR(p_code,p_message);END IF;
+ END;
+ PROCEDURE unavailable IS BEGIN RAISE_APPLICATION_ERROR(-20241,''CONTEXT_UNAVAILABLE: Saved conversation or answer is unavailable'');END;
+ PROCEDURE anchor(p_session VARCHAR2,p_answer_turn NUMBER,p_write BOOLEAN,
+   p_context OUT VARCHAR2,p_revision OUT VARCHAR2,p_execution OUT VARCHAR2,p_read_only OUT BOOLEAN) IS
+  life VARCHAR2(16);run_rev VARCHAR2(40);first_row kcv_reflection_versions%ROWTYPE;
+ BEGIN
+  kcv_access.assert_session(p_session,p_write);
+  require(p_answer_turn>0 AND p_an');
+ l_expected:=l_expected||TO_CLOB('swer_turn=TRUNC(p_answer_turn),''VALIDATION_ERROR: Supply a saved answer identity'');
+  SELECT s.personal_context_id,t.revision_id,c.lifecycle INTO p_context,p_revision,life
+   FROM kcv_chat_sessions s JOIN kcv_chat_turns t ON t.session_id=s.session_id
+   JOIN kcv_personal_contexts c ON c.context_id=s.personal_context_id
+   JOIN kcv_scenario_revisions r ON r.revision_id=t.revision_id AND r.context_id=c.context_id
+   WHERE s.session_id=p_session AND t.turn_id=p_answer_turn AND t.role=''assistant'';
+  kcv_access.assert_context(p_context);p_read_only:=life=''ARCHIVED'';
+  IF p_write THEN require(NOT p_read_only,''CONTEXT_ARCHIVED: Restore this context before editing'',-20243);END IF;
+  BEGIN SELECT exe');
+ l_expected:=l_expected||TO_CLOB('cution_id,revision_id INTO p_execution,run_rev FROM kcv_response_runs
+   WHERE session_id=p_session AND assistant_turn_id=p_answer_turn;
+   IF run_rev<>p_revision THEN unavailable;END IF;
+  EXCEPTION WHEN NO_DATA_FOUND THEN p_execution:=NULL;END;
+  BEGIN SELECT * INTO first_row FROM kcv_reflection_versions
+   WHERE session_id=p_session AND answer_turn_id=p_answer_turn AND version_no=1;
+   IF first_row.answer_revision_id<>p_revision OR NVL(first_row.execution_id,''-'')<>NVL(p_execution,''-'') THEN unavailable;END IF;
+  EXCEPTION WHEN NO_DATA_FOUND THEN NULL;END;
+ EXCEPTION WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN unavailable;
+ END;
+ FUNCTION saved(p_row kcv_reflection_versions%ROWTYPE,p_current N');
+ l_expected:=l_expected||TO_CLOB('UMBER,p_replayed BOOLEAN) RETURN CLOB IS j JSON_OBJECT_T:=JSON_OBJECT_T();BEGIN
+  j.put(''session_id'',p_row.session_id);j.put(''answer_turn_id'',p_row.answer_turn_id);j.put(''version_id'',p_row.version_id);
+  j.put(''version'',p_row.version_no);j.put(''recorded_at'',TO_CHAR(p_row.recorded_at,''YYYY-MM-DD"T"HH24:MI:SS.FF3TZH:TZM''));
+  j.put(''replayed'',p_replayed);j.put(''current_version'',p_current);RETURN j.to_clob();
+ END;
+ FUNCTION history(p_session VARCHAR2,p_answer_turn NUMBER,p_before_version NUMBER DEFAULT NULL) RETURN CLOB IS
+  lk PLS_INTEGER;ctx VARCHAR2(40);rev VARCHAR2(40);eid VARCHAR2(40);ro BOOLEAN;n NUMBER;head NUMBER;oldest NUMBER;
+  j JSON_OBJECT_T:=JSON_OBJECT_T();v JSON_OBJECT_T;rows_js');
+ l_expected:=l_expected||TO_CLOB('on JSON_ARRAY_T:=JSON_ARRAY_T();result CLOB;
+ BEGIN
+  lk:=kcv_personal_journey.lock_conversation(p_session,FALSE);
+  anchor(p_session,p_answer_turn,FALSE,ctx,rev,eid,ro);
+  IF p_before_version IS NOT NULL THEN
+   require(p_before_version>0 AND p_before_version=TRUNC(p_before_version),''VALIDATION_ERROR: Supply a valid history cursor'');
+   SELECT COUNT(*) INTO n FROM kcv_reflection_versions WHERE session_id=p_session AND answer_turn_id=p_answer_turn AND version_no=p_before_version;
+   IF n<>1 THEN unavailable;END IF;
+  END IF;
+  SELECT NVL(MAX(version_no),0) INTO head FROM kcv_reflection_versions WHERE session_id=p_session AND answer_turn_id=p_answer_turn;
+  j.put(''session_id'',p_session);j.put');
+ l_expected:=l_expected||TO_CLOB('(''answer_turn_id'',p_answer_turn);j.put(''answer_revision_id'',rev);
+  IF eid IS NULL THEN j.put_null(''execution_id'');j.put(''evidence_availability'',''LEGACY'');
+  ELSE j.put(''execution_id'',eid);j.put(''evidence_availability'',''RECORDED'');END IF;
+  j.put(''read_only'',ro);j.put(''current_version'',head);j.put_null(''next_before_version'');n:=0;
+  FOR r IN(SELECT * FROM kcv_reflection_versions WHERE session_id=p_session AND answer_turn_id=p_answer_turn
+    AND (p_before_version IS NULL OR version_no<p_before_version) ORDER BY version_no DESC FETCH FIRST 21 ROWS ONLY) LOOP
+   n:=n+1;IF n>20 THEN j.put(''next_before_version'',oldest);EXIT;END IF;
+   v:=JSON_OBJECT_T();v.put(''version_id'',r.version_id);v.put(''ve');
+ l_expected:=l_expected||TO_CLOB('rsion'',r.version_no);v.put(''body'',r.body);
+   v.put(''recorded_at'',TO_CHAR(r.recorded_at,''YYYY-MM-DD"T"HH24:MI:SS.FF3TZH:TZM''));v.put(''request_token'',r.request_token);
+   rows_json.append(v);oldest:=r.version_no;
+  END LOOP;
+  j.put(''versions'',rows_json);result:=j.to_clob();kcv_personal_journey.unlock_context(lk);RETURN result;
+ EXCEPTION WHEN OTHERS THEN kcv_personal_journey.unlock_context(lk);RAISE;
+ END;
+ FUNCTION save_reflection(p_session VARCHAR2,p_answer_turn NUMBER,p_expected_version NUMBER,p_body CLOB,p_request_token VARCHAR2) RETURN CLOB IS
+  lk PLS_INTEGER;cl PLS_INTEGER;ctx VARCHAR2(40);rev VARCHAR2(40);eid VARCHAR2(40);ro BOOLEAN;head NUMBER;new_id NUMBER;
+  r kcv_reflection_versi');
+ l_expected:=l_expected||TO_CLOB('ons%ROWTYPE;found BOOLEAN:=FALSE;result CLOB;
+ BEGIN
+  lk:=kcv_personal_journey.lock_conversation(p_session,TRUE);
+  anchor(p_session,p_answer_turn,TRUE,ctx,rev,eid,ro);
+  cl:=kcv_personal_journey.lock_context(ctx);
+  anchor(p_session,p_answer_turn,TRUE,ctx,rev,eid,ro);
+  require(p_expected_version>=0 AND p_expected_version=TRUNC(p_expected_version),''VALIDATION_ERROR: Supply a non-negative version'');
+  require(REGEXP_LIKE(p_request_token,''^[A-Za-z0-9_-]{16,40}$'',''c''),''VALIDATION_ERROR: Supply a valid request token'');
+  require(p_body IS NOT NULL AND DBMS_LOB.GETLENGTH(p_body)<=4000 AND REGEXP_LIKE(p_body,''[^[:space:]]''),
+   ''VALIDATION_ERROR: Write a reflection of 1 to 4000 characters, inclu');
+ l_expected:=l_expected||TO_CLOB('ding a non-whitespace character'');
+  BEGIN SELECT * INTO r FROM kcv_reflection_versions WHERE session_id=p_session AND request_token=p_request_token;found:=TRUE;
+  EXCEPTION WHEN NO_DATA_FOUND THEN NULL;END;
+  IF found THEN require(r.answer_turn_id=p_answer_turn AND r.expected_version=p_expected_version AND DBMS_LOB.COMPARE(r.body,p_body)=0,
+   ''REQUEST_TOKEN_REUSED: This request token belongs to a different save'',-20245);END IF;
+  SELECT NVL(MAX(version_no),0) INTO head FROM kcv_reflection_versions WHERE session_id=p_session AND answer_turn_id=p_answer_turn;
+  IF found THEN result:=saved(r,head,TRUE);
+  ELSE
+   require(head=p_expected_version,''STALE_VERSION: A newer reflection is saved; loa');
+ l_expected:=l_expected||TO_CLOB('d it before editing'',-20242);
+   INSERT INTO kcv_reflection_versions(session_id,answer_turn_id,answer_revision_id,execution_id,version_no,expected_version,body,request_token)
+    VALUES(p_session,p_answer_turn,rev,eid,head+1,p_expected_version,p_body,p_request_token) RETURNING version_id INTO new_id;
+   SELECT * INTO r FROM kcv_reflection_versions WHERE version_id=new_id;
+   result:=saved(r,head+1,FALSE);
+  END IF;
+  COMMIT; -- Also release the transaction-scoped maintenance admission on replay.
+  kcv_personal_journey.unlock_context(cl);kcv_personal_journey.unlock_context(lk);RETURN result;
+ EXCEPTION WHEN OTHERS THEN ROLLBACK;kcv_personal_journey.unlock_context(cl);kcv_personal_journey.unlo');
+ l_expected:=l_expected||TO_CLOB('ck_context(lk);RAISE;
+ END;
+END;
+');
+ check_program('KCV_REFLECTIONS','PACKAGE BODY',l_expected);
  DBMS_OUTPUT.PUT_LINE('KCV replacement-prefix schema verification passed');
 END;
 
- FUNCTION target_version RETURN VARCHAR2 IS BEGIN RETURN '2.2.0'; END;
- FUNCTION target_checkpoint RETURN VARCHAR2 IS BEGIN RETURN '2.2.0-release-ready'; END;
+ FUNCTION target_version RETURN VARCHAR2 IS BEGIN RETURN '2.3.0'; END;
+ FUNCTION target_checkpoint RETURN VARCHAR2 IS BEGIN RETURN '2.3.0-reflection-ready'; END;
  FUNCTION dataset_ref RETURN VARCHAR2 IS BEGIN RETURN '84d93fdad0b42d8e21affa9aa2b96312f15a0dfc'; END;
  FUNCTION dataset_manifest_sha256 RETURN VARCHAR2 IS BEGIN RETURN 'dae8efdcd9e99874c8dfc3d9a3ccaf4a861f76b3b5442f71f075a6d9b64ef8ad'; END;
 END kcv_deploy_contract;

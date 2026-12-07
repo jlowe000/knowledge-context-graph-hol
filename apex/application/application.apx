@@ -1,6 +1,6 @@
 app KCV-EXPLORER (
     name: Knowledge Context Explorer
-    version: 2.2.0
+    version: 2.3.0-dev
     logo {
         type: text
         text: &APP_TITLE.

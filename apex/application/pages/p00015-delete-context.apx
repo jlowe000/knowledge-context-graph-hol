@@ -30,7 +30,7 @@ page 15 (
       htmlCode:
       ```html
       <p>Delete <strong>&P15_TITLE!HTML.</strong>?</p>
-      <p>This permanently removes this context, its draft and ready revisions, saved conversations, answers, evidence explanations and observations. It also removes the context's private graph data. This cannot be undone.</p>
+      <p>This permanently removes this context, its draft and ready revisions, saved conversations, answers, evidence explanations, observations and all reflection versions. It also removes the context's private graph data. This cannot be undone.</p>
       <p>Your other contexts, the fictional samples and the shared public knowledge collection remain available. Choose Archive on the context overview if you want to keep this work for later.</p>
       <p role="status">&P15_NOTICE!HTML.</p>
       ```
@@ -306,6 +306,7 @@ page 15 (
        UNION ALL SELECT 4, 'Saved answers', JSON_VALUE(doc,'$.responses' RETURNING NUMBER) FROM counts
        UNION ALL SELECT 5, 'Evidence retrieval records', JSON_VALUE(doc,'$.evidence' RETURNING NUMBER) FROM counts
        UNION ALL SELECT 6, 'Observations', JSON_VALUE(doc,'$.observations' RETURNING NUMBER) FROM counts
+       UNION ALL SELECT 7, 'Reflection versions', JSON_VALUE(doc,'$.reflection_versions' RETURNING NUMBER) FROM counts
       ) SELECT kind, quantity FROM rows_to_show ORDER BY ord
       ```
     }

@@ -1,24 +1,28 @@
-# Development environment — dev branch
+# Development environment: dev branch
 
 Use dev when building your own adaptation of the collection or contributing implementation changes. Start with [Build your own version](build-your-own.md) for the learning journey, then use this page for its environment and build commands. Release has separate experiences for end users and developers learning the supplied collection; neither requires this authoring setup. This page is not shipped on release.
 
-## Current packaging and historical v2 development
+## Current source and historical releases
 
-The current v2.1.0 native exports and curated package preparation are described in [the packaging plan](apex-led-release-packaging-plan.md). All four prepared-environment runtime routes passed within their recorded scopes. SQL-first clean installation retains its mixed Worksheet/genuine-owner SQLcl scope, with learner persistence and bounded reviewer checks passed. The SQL-first upgrade preserved the existing application and work, and reopened the original answer and evidence without another question. The protected-build comparison and 78 local tests passed. See the [four-route record](../db/verification/release-v2.1-paths-validation.json) for exact evidence and limits. Local dev and release commits were authorised on 28 November 2026. Generate the distribution from committed dev with --prepare-publication; its provenance must confirm the accepted runtime inventory is unchanged. Remote push and tag creation require separate authorisation.
+The **2.3.0 development source candidate** adds [optional saved-answer reflections](my-contexts-manual-test.md#add-a-reflection-to-a-saved-answer), immutable edit history and context-lifecycle coverage. Use the [API contract](my-contexts-api.md#optional-answer-reflections-and-version-history), [132-step migration contract](database-migrations.md) and local checks below. Isolated SQLcl/Liquibase clean installation, upgrade preservation and repeat update passed, alongside scoped native reflection and selected authenticated APEX checks. The [verification summary](my-contexts-api.md#validation) distinguishes retained checks of unchanged paths from later corrected-client checks. App Builder ZIP installation, Database Actions UI transport, performance and human comprehension remain unverified. Local checks alone do not establish native or authenticated outcomes.
 
-Historical v2.0.0 R7 added local hybrid search over owned saved contexts and objective previews. Its [native upgrade/repeat, search regressions and scoped browser checks passed](../db/verification/context-search-validation.json) for the then-current nine-page application. Current v2.1.0 source requires the full [migration contract](database-migrations.md) and [owner-binding/readiness step](deployment-owner-binding.md); R7 alone is insufficient. Local search retains its separate [model setup](context-search.md). The [R5 deletion record](../db/verification/context-delete-validation.json) retains successful native tests and browser review/Cancel, with permanent-delete browser confirmation still pending.
+The published learner release remains **2.2.0**, including Journal. Follow the [release entry point](../README.md#development-branch) for its tested artifacts and [release pipeline](release-pipeline.md) for version-specific packaging. The current pipeline has no 2.3.0 distribution profile; changing `VERSION` does not create one. Matching native artifacts and separate route acceptance are required before a future learner package.
 
-The `v1.0.0` tag retains the original baseline. Current numbered-build [fresh deployment and retirement](dev-build-lifecycle.md#validation-scope) passed with native model/browser checks and protected-data comparisons. The separate [SQL-first clean and migration rehearsals](../db/verification/release-v2-paths-validation.json) also passed within their recorded scope. Earlier [fresh](../db/verification/fresh-dev-validation.json) and [R4](../db/verification/c3-r4-validation.json) records remain historical evidence. The learning loop and Explorer evaluation remain separate future epics.
+**Historical 2.1.0:** the [four-route record](../db/verification/release-v2.1-paths-validation.json) retains APEX-led and SQL-first clean/upgrade results, including the mixed Worksheet/genuine-owner SQLcl clean scope and preserved saved-answer/evidence checks. Those results and the retained exports do not certify the reflection source or authorize a new publication.
+
+Historical v2.0.0 R7 added local hybrid search over owned saved contexts and objective previews. Its [native upgrade/repeat, search regressions and scoped browser checks passed](../db/verification/context-search-validation.json) for the then-current nine-page application. Current 2.3.0 source requires the full [migration contract](database-migrations.md) and [owner-binding/readiness step](deployment-owner-binding.md); R7 alone is insufficient. Local search retains its separate [model setup](context-search.md). The [R5 deletion record](../db/verification/context-delete-validation.json) retains successful native tests and browser review/Cancel, with permanent-delete browser confirmation still pending.
+
+The `v1.0.0` tag retains the original baseline. Historical numbered-build [fresh deployment and retirement](dev-build-lifecycle.md#validation-scope) passed with native model/browser checks and protected-data comparisons. The separate [SQL-first clean and migration rehearsals](../db/verification/release-v2-paths-validation.json) also passed within their recorded scope. Earlier [fresh](../db/verification/fresh-dev-validation.json) and [R4](../db/verification/c3-r4-validation.json) records remain historical evidence. Further learning-loop work and Explorer evaluation remain outside the reflection increment.
 
 Use the [implementation plan](my-contexts-implementation-plan.md), [context API contract](my-contexts-api.md), [migration workflow](database-migrations.md) and [APEXlang authoring guide](apexlang-development.md) for the new development route. The [private SQLcl connection guide](dev-connection-setup.md) prepares isolated native tests without sharing credentials. SQLcl/Liquibase manages new database development; native pages are maintained directly in `.apx` files. Existing Python utilities continue to prepare content and generate/check artifacts.
 
 For a separate fresh deployment, use [Fresh v2 dev deployment](fresh-dev-deployment.md). Select the owner/workspace, connection and app identity using the [named deployment parameters](deployment-parameters.md). Derive the major from `VERSION` and allocate a separate unused build number. The [build lifecycle](dev-build-lifecycle.md) covers in-place upgrades, independent replacement builds, private recovery material, exact-target retirement and local cleanup. `KCV_USER` is scoped to its APEX workspace; reusing the username does not transfer personal contexts to another build.
 
-The release builder and app installer require a matching native engine import/export receipt and reject missing or stale source/export hashes. The current [receipt](../apex/export-validation.json) identifies the reviewed native export and its source/version; offline compiler and local unit-test results alone cannot supply it. Deployment acceptance and release promotion are separate decisions. Updating dev deployment documentation leaves release unchanged.
+The release builder and app installer require a matching native engine import/export receipt and reject missing or stale source/export hashes. The retained [receipt](../apex/export-validation.json) identifies only its recorded native export and source/version; it is not a matching 2.3.0 export, and offline compiler and local unit-test results alone cannot supply it. Deployment acceptance and release promotion are separate decisions. Updating dev deployment documentation leaves release unchanged.
 
 After installing the development app through the [v2 deployment sequence](../apex/README.md#deploy-the-v2-dev-candidate), use the [personal journey walkthrough](my-contexts-draft-walkthrough.md) and [manual candidate review](my-contexts-manual-test.md) to exercise drafts, activation, saved conversations, refinement and evidence. Use migrations for the schema; the older raw-schema beginner and upgrade guides apply to a published v1 checkout.
 
-The [C3 validation record](../references/my-contexts-c3-validation.json) separates current native, model and browser evidence from outstanding checks. The earlier [C2 validation record](../references/my-contexts-c2-validation.json) remains the historical record for the draft library, including account recreation and draft reopening; it does not certify the later personal journey.
+The [C3 validation record](../references/my-contexts-c3-validation.json) separates that earlier candidate's native, model and browser evidence from outstanding checks. The earlier [C2 validation record](../references/my-contexts-c2-validation.json) remains the historical record for the draft library, including account recreation and draft reopening; it does not certify the later personal journey.
 
 After schema migrations and app import, use the [owner-binding and app setup flow](deployment-owner-binding.md) for normal credential/profile configuration. SQLcl remains the DEV-led schema tool; model access is entered through Deployment setup using a separate native workspace-administrator installer account. Manual owner SQL is retained for explicitly chosen headless/diagnostic work.
 
@@ -43,6 +47,31 @@ All shell launchers use Bash: invoke them as `bash scripts/<name>.sh` from the r
 
 Python `.py` files remain build/data utilities called from this Bash environment. Database objects and operations remain SQL/PLSQL. App learners use the deployed application and need neither SQL Worksheet nor deployment tools. The separate SQL-first deployment route uses the owner's Worksheet and requires none of these shell launchers.
 
+## Check reflection source locally
+
+Run these checks from the source checkout using its Python environment and Node.js. They use local/synthetic inputs and make no database or model call:
+
+```bash
+node tests/test_explorer_reflections.js
+node tests/test_explorer_trace.js
+node tests/test_explorer_journal.js
+python -m unittest discover -s tests -p test_reflections.py -v
+python -m unittest discover -s tests -p test_migrations.py -v
+python -m unittest discover -s tests -p test_evidence_ui.py -v
+python -m unittest discover -s tests -p test_apex_authoring.py -v
+python scripts/build_database_installers.py --check
+python scripts/build_apex.py --check
+python scripts/sync_doc_snippets.py --check
+```
+
+The reflection checks exercise or inspect the save/history contract, scoped client state, immutable versions, exact retry/conflict handling and deletion coverage. The existing checks cover Journal/trace behavior, migration history and maintained/generated consistency. Record the exact inputs, results and limits; a command listed here is not a passing receipt.
+
+Maintain the dialog in `apex/application/pages/p00001-home.apx`, client behavior in `apex/explorer.js` and styling in `apex/explorer.css`. `scripts/build_apex.py` synchronizes generated shared static files; edit maintained source first. Reflection SQL lives in `sql/extensions/26_reflection_objects.sql` and `27_reflection_api.sql`, with dependent dispatch and deletion bodies. Add immutable migration payloads through [the migration workflow](database-migrations.md), preserving all 124 earlier steps.
+
+`integration-test/verify_reflections.sql` is a native harness, not a local check or a passing receipt by itself. Its corrected synthetic fixture passed isolated native verification. It requires explicit disposable-fixture opt-in and an authorized isolated database owner after installing 2.3.0, with the existing RDF network and learning admission ready. Inspect its owner guard, generated synthetic fixture scope and cleanup before running it; saves commit. It selects no connection and creates no model request or graph. Prefer SQLcl for native developer verification. Authenticated APEX checks and the separately executed two-session contention probe are distinct from this harness. The [verification summary](my-contexts-api.md#validation) records their finite coverage and limits; [the migration guide](database-migrations.md) identifies the tested SQLcl/Liquibase routes and failed single-block attempt. Human comprehension remains a separate, unverified assessment.
+
+Keep transient receipts, synthetic fixture captures, native export staging and installer ZIPs in an owned work area outside the source checkout. Maintained source, tests, public docs and required generated source remain here. Never paste reflection text, private connections or credentials into public issues or logs. A later learner release remains a curated artifact distribution with its own APEX-led and Database Actions instructions and acceptance.
+
 ## Set up and check the original-source pipeline
 
 1. Check out `dev`: `git switch dev`.
@@ -54,6 +83,8 @@ Python `.py` files remain build/data utilities called from this Bash environment
 The `kcv/` package implements preparation and optional direct-database automation. `scripts/` contains developer/build utilities. `tests/` and `integration-test/` contain checks; mocks may be installed only in the isolated test schema. Learner database operations remain SQL/PLSQL.
 
 ## Build the curated release candidate
+
+**Version boundary:** the commands and 2.1.0 gates in this section are retained compatibility guidance for that historical version. They are not a 2.3.0 packaging route. For current explicit-input packaging, follow [the release pipeline](release-pipeline.md) and its supported profiles; the reflection candidate has no published learner package.
 
 Follow [Build the APEX application from source](apex-build-process.md) for the complete sequence: generate Supporting Objects, assemble the maintained application, perform native import/export in an isolated workspace, validate/package the ZIP, then build and test the consumer distribution. Native import/export is a build stage. Generated output can be outside `work/`; old staging folders are not source dependencies. The guide identifies the remaining manual orchestration and local editorial-provenance input.
 

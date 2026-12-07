@@ -1,10 +1,14 @@
 # Database migrations on dev
 
-Current schema: v2.1.0, with 121 project migrations ending at `2.1.0-apl-r4-ready`. The [four-route record](../db/verification/release-v2.1-paths-validation.json) covers the curated APEX-led and SQL-first clean/upgrade rehearsals on prepared environments. It does not establish a new direct DEV-led Liquibase rehearsal. The earlier [numbered-build validation](dev-build-lifecycle.md#validation-scope), [v2.0.0 SQL-first record](../db/verification/release-v2-paths-validation.json), [context-search record](../db/verification/context-search-validation.json) and [deletion record](../db/verification/context-delete-validation.json) retain their original scopes. The [native export receipt](../apex/export-validation.json) identifies the current app artifact. Historical checkpoints below do not replace the current full-contract verifier or deployment guide.
+**Development schema target: 2.3.0**, with 132 project migrations ending at `2.3.0-reflection-ready`. This source successor appends eight reflection steps after the 124-step `2.2.0-release-ready` baseline. All historical payloads, verifiers and receipts remain part of the immutable chain. Isolated SQLcl/Liquibase clean installation and the 2.2.0-to-2.3.0 upgrade passed the 132-migration full verifier. Independent upgrade checks preserved every field of the original 124 migration receipts and the seeded context, revision, question, answer, note and captured-evidence identities and wording. Repeating the update preserved every field of all 132 project and 133 Liquibase receipt rows.
+
+The single-block installation attempt failed with `ORA-04036` and is not a passed route. The successful native installation results use SQLcl/Liquibase. App Builder ZIP installation and Database Actions UI transport remain unverified for this source candidate. A generated installer is not an installation result; native APEXlang import does not prove App Builder ZIP installation.
+
+The [published 2.2.0 four-route record](../db/verification/release-v2.2-paths-validation.json) covers that release's APEX-led and SQL-first clean/upgrade routes within its recorded scope. It does not establish a 2.3.0 native export, release package or DEV-led Liquibase rehearsal. The [2.1.0 record](../db/verification/release-v2.1-paths-validation.json), [numbered-build validation](dev-build-lifecycle.md#validation-scope), [2.0.0 SQL-first record](../db/verification/release-v2-paths-validation.json), [context-search record](../db/verification/context-search-validation.json) and [deletion record](../db/verification/context-delete-validation.json) remain historical. Check a native export receipt's exact source/version before use; earlier exports do not install the reflection candidate.
 
 Use [build lifecycle](dev-build-lifecycle.md) to decide between an in-place migration and a new `KCV_V<KCV_MAJOR>_<KCV_BUILD>` replacement, using the [deployment parameters](deployment-parameters.md). An in-place migration retains the owner/workspace/app identity. A replacement gets new identities and an empty personal library; retirement is a separate administrator operation, not a Liquibase rollback.
 
-**Version boundary:** v2.1.0 is the current target. The published v2.0.0 checkpoint, `2.0.0-c3-r7-ready`, is an **upgrade prerequisite**, not the final check. Other v2.0.0 migration IDs below describe immutable historical steps that remain in the current chain; do not rename them or treat an earlier checkpoint as current completion.
+**Version boundary:** 2.3.0 is a development-source target, not a published learner release. The intended predecessor is the verified 2.2.0 schema checkpoint. Earlier checkpoints such as `2.1.0-apl-r4-ready` and `2.0.0-c3-r7-ready` remain historical upgrade steps, not current completion. Do not rename them, rewrite their hashes or infer a supported release route from a new `VERSION` value.
 
 **Historical v2.0.0 validation (C2–R4):** the following three paragraphs retain the results and limitations of those earlier candidates.
 
@@ -61,7 +65,7 @@ lb update -changelog-file db/changelog.xml
 @sql/install/02_verify_schema.sql
 ```
 
-Expected current contract: 121 COMPLETE project migration receipts, ending at `2.1.0-apl-r4-ready`, with valid package objects and complete postconditions. Check the generated changelog for Liquibase's additional bookkeeping rather than treating its row count as the project receipt count. A second `lb update` should report no pending changes; rerun the full verification SQL to check physical schema/program state. The marker denotes the installed schema contract, not browser/model or release acceptance. Record native results for this exact DEV-led execution path; the curated-package rehearsals do not substitute for it.
+Expected current contract: 132 COMPLETE project migration receipts, ending at `2.3.0-reflection-ready`, with valid package objects and complete postconditions. Check the generated changelog for Liquibase's additional bookkeeping rather than treating its row count as the project receipt count. A second `lb update` should report no pending changes; rerun the full verification SQL to check physical schema/program state. The marker denotes the installed schema contract, not browser/model or release acceptance. Record native results for this exact DEV-led execution path; the curated-package rehearsals do not substitute for it.
 
 No credentials or environment-specific source rows are part of the baseline. Its built-in `SCHEMA_VERSION = 1` setting is retained for compatibility; the full migration receipts identify later objects. Do not infer the complete schema version from that old setting alone.
 
@@ -70,9 +74,9 @@ No credentials or environment-specific source rows are part of the baseline. Its
 Preserve the existing schema, application ID, public collection and personal runtime rows. Connect as the project schema owner using the private SQLcl setup. `ALTER SESSION SET CURRENT_SCHEMA` does not establish an owner session and is rejected by the migration runner.
 
 1. Put the target application into a maintenance window and wait for active requests to finish. Setting a database flag alone cannot stop an already running application request. Preserve any other installations outside the migration scope.
-2. Record counts of existing contexts, conversations, turns and observations without exporting their contents. Record the current migration checkpoint and application identity.
+2. Record counts of existing contexts, conversations, turns and observations without exporting their contents. When upgrading an installation that already has reflection versions, include those counts too. Record the current migration checkpoint and application identity.
 3. Run the same `lb validate`, `lb status`, `lb update` and verification commands shown above. Do not recreate users, repeat raw table initialization, re-adopt an already recorded baseline or reset migration checksums.
-4. Confirm 121 active COMPLETE project receipts, the `2.1.0-apl-r4-ready` checkpoint, no invalid project objects and unchanged existing runtime row counts using the full verifier. The `integration-test/verify_migration_legacy_requests.sql` fixture uses and removes its own reserved probe table, but its historical owner allowlist rejects numbered builds. Review a private adapter with the exact isolated owner guard and cleanup scope before running it on a numbered build; retain the diff/results. Do not remove the guard or admit every `KCV_` schema.
+4. Confirm 132 active COMPLETE project receipts, the `2.3.0-reflection-ready` checkpoint, no invalid project objects and unchanged existing runtime row counts using the full verifier. The `integration-test/verify_migration_legacy_requests.sql` fixture uses and removes its own reserved probe table, but its historical owner allowlist rejects numbered builds. Review a private adapter with the exact isolated owner guard and cleanup scope before running it on a numbered build; retain the diff/results. Do not remove the guard or admit every `KCV_` schema.
 5. Preserve the existing credential, profile, public collection and conversation runtime. Do not repeat raw credential/profile/agent setup before importing the new app. The older `16_refresh_grounded_answers.sql` remains an optional historical/headless refresh, not an extra normal setup step.
 6. Import the compatible native APEXlang application using the same application ID, complete [owner binding and setup readiness](deployment-owner-binding.md) through the runtime app's installer account (retain ready resources; register missing conversation components only), then run the personal-journey and existing sample checks before reopening the application. Verify a follow-up question records evidence for that answer and any incomplete response is visibly labelled. Keep any unresolved native/model/browser checks explicit in the candidate record.
 
@@ -82,13 +86,30 @@ On the development installation that encountered the initial compile error, one 
 
 R5 adds an empty deletion journal and resource manifest, the `KCV_CONTEXT_DELETE` package, and replacement access/context/journey bodies. Normal access is fenced once deletion starts; cleanup can resume after an interruption. The schema migration itself deletes no context, conversation or graph.
 
-Historically, R6 added private derived search chunks, `KCV_CONTEXT_SEARCH`, and save/apply refresh hooks. Its native long-multibyte-query test exposed `ORA-12733`; R7 superseded the search body with fixed-pattern normalization and literal token matching, and added the then-current readiness checkpoint. Earlier applied payloads remain immutable. The current app requires the complete v2.1.0 chain and full schema/program verifier ending at `2.1.0-apl-r4-ready`; the older R7 checkpoint alone is insufficient. Model privileges, loading and backfill remain separate runtime steps in [context search setup](context-search.md).
+Historically, R6 added private derived search chunks, `KCV_CONTEXT_SEARCH`, and save/apply refresh hooks. Its native long-multibyte-query test exposed `ORA-12733`; R7 superseded the search body with fixed-pattern normalization and literal token matching, and added the then-current readiness checkpoint. Earlier applied payloads remain immutable. The reflection app requires the complete 2.3.0 chain and full schema/program verifier ending at `2.3.0-reflection-ready`; the older R7 checkpoint alone is insufficient. Model privileges, loading and backfill remain separate runtime steps in [context search setup](context-search.md).
 
 The C3 table changes add nullable fields to existing chat and response records. The response request-token index uses a conditional expression so legacy responses with NULL tokens remain valid; only non-NULL per-conversation request tokens are unique. New attachments, operation journals and model-boundary tables start empty. Package specifications precede dependent bodies, and the final step recompiles the fixed project function inventory before verifying the complete source contract. These migrations do not backfill personal identities, publish contexts or create model conversations.
 
+## Reflection schema successor
+
+The new table starts empty. Existing notes, answers and evidence are preserved without fabricated reflection backfill. [The reflection API](my-contexts-api.md#optional-answer-reflections-and-version-history) records one immutable version per accepted save and inherits context archive/deletion rules.
+
+| Position | New migration responsibility |
+| --- | --- |
+| 125 | `2.3.0-reflection-001-kcv_reflection_versions`: reflection storage and constraints |
+| 126–127 | `002-kcv_reflections-package` and `003-kcv_reflections-package-body` under the `2.3.0-reflection-` prefix: exact-answer history and versioned save |
+| 128–129 | `004-kcv_context_delete-package-body` and `005-kcv_apex-package-body`: deletion inventory/purge and authenticated dispatch |
+| 130 | `2.3.0-reflection-006-backend-ready`: nonrecursive backend checkpoint |
+| 131 | `2.3.0-reflection-007-kcv_deploy_contract-package-body`: replacement deployment contract |
+| 132 | `2.3.0-reflection-ready`: complete schema/program checkpoint |
+
+Manifest dependencies install the table and reflection package before dependent deletion/APEX bodies. Position 130 verifies the backend prefix without the replacement deployment-contract body; the final checkpoint verifies that body and complete current contract. These checkpoints preserve historical readiness receipts and both retirement guards. Numeric SQL filenames alone are not execution order. Do not run the maintained reflection scripts over a migration-managed schema in place of the generated installer.
+
+During native acceptance, verify existing row identities/content remain unchanged, initial reflection history is empty, deliberate saves append versions, exact replays do not add rows, and all versions participate in context deletion. Use only scoped synthetic fixtures. Schema checks and local tests do not establish these runtime outcomes.
+
 ## Adopt an existing v1 Worksheet installation
 
-**Historical v1 → v2.0.0 adoption procedure.** The commands in this section describe the earlier rehearsal and must be reproduced in its matching historical checkout. For the current curated distribution, first follow the [published v2.0.0 bridge](../release-docs/docs/migrate-to-v2.md), then the [supported v2.0.0 → v2.1.0 upgrade](../release-docs/docs/migrate-to-v2.1.md). The historical adoption result does not establish a direct v1 → v2.1.0 deployment.
+**Historical v1 → v2.0.0 adoption procedure.** The commands in this section describe the earlier rehearsal and must be reproduced in its matching historical checkout. For the published learner distribution, follow its version-specific bridges: [v1 → v2.0.0](../release-docs/docs/migrate-to-v2.md), [v2.0.0 → v2.1.0](../release-docs/docs/migrate-to-v2.1.md), then [v2.1.0 → v2.2.0](../release-docs/docs/migrate-to-v2.2.md). The historical adoption result does not establish a direct v1 → v2.3.0 deployment.
 
 Use an isolated copy/test installation for initial native acceptance. The baseline verifies expected columns, datatypes, nullability, defaults, identity columns, keys, foreign keys, check constraints, indexes and installed program text. Full-line comments and blank lines are ignored in program comparison; substantive source differences are rejected. The current baseline assumes BYTE semantics for unspecified VARCHAR2 lengths and preserves explicitly declared CHAR semantics in new fields.
 
@@ -103,28 +124,30 @@ Adoption first verifies the existing baseline, then creates the project receipt 
 
 If the actual v1 deployment differs, stop and inspect the specific object named by the verifier. A package's valid status alone does not prove it matches the baseline. Resolve a legitimate supported variant through a reviewed baseline contract or upgrade path, rather than weakening the check to object existence.
 
-## Independent Worksheet acceptance
+## Independent Worksheet and APEX-led acceptance
 
-The release learner route uses Database Actions SQL Worksheet. The [current v2.1.0 four-route record](../db/verification/release-v2.1-paths-validation.json) covers the curated clean and upgrade rehearsals within their recorded scopes. The [historical v2.0.0 SQL-first record](../db/verification/release-v2-paths-validation.json) records the earlier clean and v1 adoption/migration rehearsals. The build-named dev route uses local SQLcl/Liquibase and a schema-only proxy owner; do not assume that owner can sign in to Worksheet.
+The published learner route uses Database Actions SQL Worksheet for SQL-first installation. Its [2.2.0 four-route record](../db/verification/release-v2.2-paths-validation.json) and [version-specific instructions](../release-docs/docs/installation-paths.md) cover that curated distribution. APEX-led installation is the separate App Builder ZIP and guarded Supporting Objects route. A release is a distribution of tested artifacts, not a merge of development source.
 
-| Entry path | Ordered scripts |
+| Entry path | Version-specific route |
 | --- | --- |
-| Empty project schema, target v2.1.0 | Follow the [current SQL-first clean guide](../release-docs/docs/fresh-serverless-deployment.md): ordered fresh schema parts or `sql/install/00_install_schema.sql`, then `02_verify_schema.sql`. |
-| Published v2.0.0 schema — upgrade prerequisite | Verify `2.0.0-c3-r7-ready` and the published physical/program contract, then follow the [v2.1.0 upgrade guide](../release-docs/docs/migrate-to-v2.1.md): ordered upgrade parts or `sql/install/01_upgrade_schema.sql`, then `02_verify_schema.sql`. |
-| Existing verified v1 schema — historical bridge required | Use the [pinned published v2.0.0 package and guide](../release-docs/docs/migrate-to-v2.md) first; only then follow the v2.0.0 → v2.1.0 upgrade. |
-| Existing migration-managed dev schema | `sql/install/01_upgrade_schema.sql`, then `02_verify_schema.sql`; preserve existing receipts. |
+| Empty project schema, published target 2.2.0 | Use the matching distribution's [SQL-first clean guide](../release-docs/docs/fresh-serverless-deployment.md), ordered fresh schema parts and full verifier. |
+| Published 2.1.0 schema | Follow the [direct 2.2.0 upgrade guide](../release-docs/docs/migrate-to-v2.2.md), preserving existing data and receipts. |
+| Earlier published schema | Complete the documented intermediate bridges above before the direct 2.2.0 upgrade. Do not combine scripts from different packages. |
+| Development target 2.3.0 | Prefer the SQLcl/Liquibase steps above. Generated Worksheet scripts require their own native acceptance; no 2.3.0 learner transport or package result is claimed. |
 
-Use Run Script and check the result after each file. The current curated rehearsals used the ordered smaller schema parts; combined-file Worksheet transport remains unverified. Follow the linked route guide for the accepted transport and remaining setup steps. The install/upgrade bundle has one outer PL/SQL block that stops on the first error, even if Worksheet normally continues later script blocks. It executes the same immutable SQL payloads and postconditions as Liquibase. Superseded steps are handled by the verified-history rules below. This does not undo DDL already committed; failed steps remain recorded. Literal ampersands are encoded to prevent substitution prompts without changing the executed SQL text.
+Use Run Script and check the result after each file when following the supported Worksheet route. The published curated rehearsals used ordered smaller schema parts; combined-file Worksheet transport remains a separate check. The development install/upgrade bundle has one outer PL/SQL block that stops on the first error, even if Worksheet normally continues later blocks. It executes the same immutable SQL payloads and postconditions as Liquibase. Superseded steps use the verified-history rules below. This does not undo DDL already committed; failed steps remain recorded. Literal ampersands are encoded to prevent substitution prompts without changing the executed SQL.
 
-After the full verifier passes, run this short **v2.1.0 final checkpoint check**:
+### Development schema checkpoint
+
+After separately executing the full 2.3.0 verifier, inspect its final receipt:
 
 ```sql
 SELECT migration_id,product_version,phase
 FROM kcv_schema_migrations
-WHERE migration_id='2.1.0-apl-r4-ready';
+WHERE migration_id='2.3.0-reflection-ready';
 ```
 
-Expected: one row with `migration_id = 2.1.0-apl-r4-ready`, `product_version = 2.1.0` and `phase = COMPLETE`. The full verifier must also confirm all 121 project migrations and the current physical/program contract with no invalid project objects. This single receipt does not establish application, ownership, model or browser readiness; complete the [owner binding and setup checks](deployment-owner-binding.md) and the relevant learner tests. The [R7 search record](../db/verification/context-search-validation.json), [fresh R4 deployment](../db/verification/fresh-dev-validation.json), [R4](../db/verification/c3-r4-validation.json) and [R3](../db/verification/c3-r3-validation.json) records are **historical v2.0.0 evidence**, not the current completion criteria.
+Expected: one row with `migration_id = 2.3.0-reflection-ready`, `product_version = 2.3.0` and `phase = COMPLETE`. The full verifier must also confirm all 132 project migrations and the current physical/program contract with no invalid project objects. This single receipt does not establish application, ownership, model or browser readiness. Complete the [owner-binding/setup checks](deployment-owner-binding.md) and [reflection user-flow checks](my-contexts-manual-test.md#reflection-review-checks), recording each unexecuted route explicitly. Earlier native and release results do not certify this successor.
 
 ## Adding a migration
 
@@ -158,7 +181,7 @@ An invalid package, a missing prerequisite or a partially installed object canno
 
 ### Retired initial C3 candidate
 
-**Historical v2.0.0 failure and recovery:** the exact IDs below identify preserved audit records and successor steps. They are not alternative final checkpoints for v2.1.0.
+**Historical v2.0.0 failure and recovery:** the exact IDs below identify preserved audit records and successor steps. They are not alternative final checkpoints for the 2.3.0 source candidate.
 
 The first native C3 attempt failed at `2.0.0-c3-015-kcv_scenario-package-body` with ORA-24344 because `PRIOR` was used as a PL/SQL identifier. The [retirement record](../db/retired/2.0.0-c3-initial/retirement.json) preserves the original manifest and hashes of the applied prefix and unaccepted suffix. The replacement changesets have new IDs; the original failed receipt, error and timestamps are never modified. The unexecuted old suffix is excluded from both active Liquibase and Worksheet routes.
 

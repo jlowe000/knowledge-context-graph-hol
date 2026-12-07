@@ -12,3 +12,5 @@
 .kcv-personal-bar h2{margin:0 0 .4rem}.kcv-personal-bar a{display:inline-block;margin:.2rem 0}.kcv-personal-bar button{margin:.5rem 0}
 #kcv-older-turns,#kcv-older-observations{margin:.5rem 0 1rem}#kcv-observation-list:empty{display:none}
 .kcv-journal-family{border-top:1px solid var(--kcv-border);margin-top:1.5rem;padding-top:.5rem}.kcv-journal-controls{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0}.kcv-journal-family .kcv-turn.user{margin-left:0}.kcv-journal-family>p[role=status]{min-height:1.5em}.kcv-app .kcv-journal-controls button:disabled{cursor:default}
+
+.kcv-reflection-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.8rem 0}.kcv-reflection-text{white-space:pre-wrap;overflow-wrap:anywhere}.kcv-reflection-version{border-top:1px solid var(--kcv-border);padding:.8rem 0}#kcv-reflection-confirm{border:2px solid var(--kcv-border);padding:1rem}#kcv-reflection-body{box-sizing:border-box;width:100%}

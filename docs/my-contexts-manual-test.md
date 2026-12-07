@@ -1,8 +1,8 @@
 # My Contexts: manual candidate review
 
-The **Journal** section below describes the current source candidate. Its authenticated browser, keyboard, lifecycle and installation checks are **not run**. The learner release and native exports do not yet include this change. Use the [developer guide](apexlang-development.md) for local source checks; installation and hosted-app availability require a separately validated build. Earlier results in this guide retain their original scope.
+**Version scope:** Journal is part of the published 2.2.0 learner release. The [reflection steps](#add-a-reflection-to-a-saved-answer) describe the **2.3.0 development source candidate**; scoped native persistence, lifecycle and contention checks, SQLcl/Liquibase installation checks and selected authenticated browser flows passed within the [recorded verification scope](my-contexts-api.md#validation). Browser coverage combines retained checks of unchanged paths with later corrected-client checks, not one uninterrupted run. Broader accessibility, installer-package routes and human comprehension remain unverified. No 2.3.0 learner package or hosted availability is established here. Use the [developer guide](development.md#check-reflection-source-locally) for local checks. Earlier validation records retain their original scope.
 
-This walkthrough covers EPIC-03. The historical [journey record](../references/my-contexts-c3-validation.json) and [R4 execution record](../db/verification/c3-r4-validation.json) retain the earlier browser expiry/follow-up pass and separate strict native failure caused by malformed model JSON. The newer [fresh deployment record](../db/verification/fresh-dev-validation.json) records successful schema installation/repeat, dataset loading, native APEX checks and all three strict model requests, including provider-expiry continuation. That fresh app also passed the personal/sample browser journeys and scoped preservation checks; these results do not replace the historical failure. Generated Worksheet installer execution remains unverified. Other rows below remain review scenarios unless the relevant record marks them tested. Learning-loop assessment and Explorer evaluation remain separate future epics.
+This walkthrough covers EPIC-03. The historical [journey record](../references/my-contexts-c3-validation.json) and [R4 execution record](../db/verification/c3-r4-validation.json) retain the earlier browser expiry/follow-up pass and separate strict native failure caused by malformed model JSON. The newer [fresh deployment record](../db/verification/fresh-dev-validation.json) records successful schema installation/repeat, dataset loading, native APEX checks and all three strict model requests, including provider-expiry continuation. That fresh app also passed the personal/sample browser journeys and scoped preservation checks; these results do not replace the historical failure. Those earlier results do not establish installation acceptance for reflections. Other rows below remain review scenarios unless the relevant record marks them tested. Further learning-loop assessment and Explorer evaluation remain outside this reflection increment.
 
 Sign in with your own app account. Use a synthetic idea during review and avoid confidential organisational information. Keep passwords, private endpoints, account details and personal context text out of screenshots and public issues. A working GenAI profile is required for chat answers. Saving/searching contexts may use a separate local embedding model inside the database; it sends no context text to an external embedding or chat service. Viewing saved history and browsing with an empty search do not generate embeddings.
 
@@ -37,7 +37,7 @@ On the context overview (page 13), **Edit Draft**, **Archive** (or **Unarchive**
 
 ## Review a saved conversation in Journal
 
-These are pending manual checks for a build that includes the journal candidate. Use an owned synthetic conversation and existing saved records; journal navigation itself does not submit a question, create a note or call the model. A maintainer must prepare any boundary, unavailable or access-control fixtures in an explicitly assigned test environment. Do not change a live learner's data to create them.
+These checks describe Journal behavior for the version under review. The [published 2.2.0 route record](../db/verification/release-v2.2-paths-validation.json) retains its tested scope; it does not certify the reflection candidate or every case below. Use an owned synthetic conversation and existing saved records; journal navigation itself does not submit a question, create a note or call the model. A maintainer must prepare any boundary, unavailable or access-control fixtures in an explicitly assigned test environment. Do not change a live learner's data to create them.
 
 Open the conversation from **My Contexts**, then choose **Journal**. **Saved conversation turns** and **Saved notes and proposed next steps** are separate sections. Each displays at most 20 records, with its own **Earlier** and **Latest** controls. **Refresh journal** rereads both families. Dates and question/answer links are not available for all history; the view does not invent them or combine the two sections into a timeline.
 
@@ -55,6 +55,41 @@ Open the conversation from **My Contexts**, then choose **Journal**. **Saved con
 | Navigate by keyboard and at a narrow width | Journal, refresh, page controls and saved-answer evidence have readable labels and usable focus order. Loading/boundary messages are announced without rereading the entire history. Closing the dialog returns focus to an available control. No content requires a fixed-width timeline. |
 
 The view covers retained saved records and captured traces, not every historical action. It adds no export, journal-specific retention setting or automatic activity capture. Opening a saved conversation establishes its existing authenticated attachment, which can write to the database; subsequent journal reads do not generate a new answer. If Journal is absent in a hosted app or learner package, check the installed build with its operator rather than treating dev source as an installation package.
+
+## Add a reflection to a saved answer
+
+Use these steps with a development installation that includes reflections. If **Reflection and history** is absent, check the installed version with the app's organiser or operator. The published 2.2.0 app has Journal but does not include this reflection feature.
+
+A reflection is your own interpretation of one saved answer. You can skip it and continue exploring. It does not prove learning, change the answer or adopt a newer context revision. **Observations** holds notes about the context and proposed next steps; those notes do not become answer reflections or verified outcomes.
+
+1. Open your saved conversation from **My Contexts**. In **Conversation** or **Journal**, find the saved assistant answer you want to consider and select **Reflection and history**.
+2. Check the answer and recorded context revision shown in the dialog. **View saved answer evidence** opens that answer's saved evidence. Older answers may have missing evidence capture, and incomplete answers keep their warning.
+3. Select **Write a reflection**, or **Close** to continue without saving. Write in your own words, up to 4,000 characters. The app supplies no suggested conclusion.
+4. Read the retention notice before selecting **Save reflection**. Saving creates version 1. Edits retain earlier wording in history, including interpretations you later reconsider. Removing saved versions uses **Delete Context** in the context overview, which also removes other saved work in that context. There is no individual-reflection removal control.
+5. After an accepted save, inspect its saved version number and reopen the same answer to read it again. To change your interpretation, choose **Edit current reflection**, revise the wording, then **Save new version**. **Earlier versions** and **Latest versions** read history for this answer, with at most 20 versions on each page. Earlier versions are read-only.
+
+Version history records how your wording changed; it is not a learning score or evidence that an earlier or later interpretation is true. Deleting stored records cannot undo what a person has learned. Deletion applies only to application-controlled records and resources described in [Delete an owned context](#delete-an-owned-context).
+
+| Situation | Next action |
+| --- | --- |
+| You decide not to save | Use **Cancel** or **Close**. If wording has changed, choose **Keep editing** or **Discard draft**. Discarding unsaved wording leaves saved versions intact. |
+| Another version was saved while you edited | Read the latest version, then choose **Continue editing my draft** to revise your unsaved words deliberately. Saving may conflict again if another edit occurs; the app does not merge or overwrite automatically. |
+| The save result is uncertain | **Refresh saved history** reads saved records. **Retry this save** resends the unchanged attempt without creating a duplicate if it was already accepted. A timeout does not prove failure, and an empty history page does not resolve every uncertain result. |
+| An accepted save and current version differ | Read both labels. Your attempt may have saved version N while a later version M is now current. Reopen the latest history before editing again. |
+| You close while a save is pending or uncertain | Closing discards this page's draft and retry details; it cannot cancel or undo the server save. Reopen the same answer to inspect saved history. Drafts are not saved across page navigation. |
+| The context is archived | Read history, then return to the context overview and choose **Unarchive** before editing. |
+| History cannot load, or the conversation/answer is unavailable | Retry the read or return to your saved conversations. Unavailable access clears the old view; do not recreate an answer just to recover a reflection. |
+
+### Reflection review checks
+
+The table describes expected review scenarios, not a claim that every condition was exercised. The [verification summary](my-contexts-api.md#validation) distinguishes completed native and authenticated checks, including finite keyboard checks, from remaining accessibility and human-comprehension evidence. A maintainer must arrange disposable synthetic fixtures and an authorized test target for further checks. Local source and DOM fixtures alone do not prove actual account isolation, persisted history or human comprehension.
+
+| Review group | Expected result to record |
+| --- | --- |
+| Optional wording and exact answer | Skip/cancel creates nothing. Save and reopen preserve exact words, answer and recorded evidence anchor without another model request. Notes remain notes; legacy/incomplete evidence limits remain visible. |
+| Version and save recovery | Changed wording appends a version; 20/21-version pagination preserves order. Two editors conflict without lost wording. Duplicate/uncertain retries preserve one accepted version and distinguish it from a newer current head. Blank/oversized input and inert markup are handled safely. |
+| Access and lifetime | Foreign account and wrong-conversation answer/cursor attempts disclose no content. Switching or denial clears drafts and late responses. Archive allows reads but blocks saves; restore preserves history. A post-preview save invalidates deletion confirmation, and confirmed context deletion removes every version/reference/token without affecting another context. |
+| Keyboard and comprehension | Entry, editor, history, status, conflict and close controls have usable focus and reading order at narrow widths. The intended reader can explain what was saved, what uncertainty means, and the context-wide removal consequence. Record actual help or confusion separately from agent inspection. |
 
 ## Additional checks
 
@@ -75,13 +110,13 @@ The [R7 validation record](../db/verification/context-search-validation.json) re
 
 Deletion is an R5 dev addition; the earlier fresh-deployment and navigation records do not certify it. The [deletion validation record](../db/verification/context-delete-validation.json) records successful native deletion checks and browser review/Cancel; permanent-delete browser confirmation remains pending. The rows below remain review scenarios wherever that record does not mark them tested. Use disposable synthetic contexts.
 
-Open **Delete context** from an owned context's overview. The review identifies the context and counts its revisions, conversations, turns, responses, evidence and observations. **Cancel** returns to My Contexts without starting deletion. **Delete permanently** is irreversible; use **Archive** instead when you need to retain and restore the work.
+Open **Delete context** from an owned context's overview. The review identifies the context and counts its revisions, conversations, turns, responses, evidence and observations. The reflection candidate also counts every saved reflection version, including earlier wording. Scoped native checks passed preview invalidation, confirmed version/reference/token purge and preservation of another context. Selected browser lifecycle actions were followed by independent native purge verification and a fresh authenticated unavailable-handle check; the earlier historical record above retains its own limits. **Cancel** returns to My Contexts without starting deletion. **Delete permanently** is irreversible; use **Archive** instead when you need to retain and restore the work.
 
 | Situation | Expected behaviour |
 | --- | --- |
 | Review and cancel | The context and its saved work remain available. |
 | Confirm deletion of a disposable context | Its owned saved work, personal graph overlays and associated Select AI conversations captured for cleanup are removed. It disappears from My Contexts. Public sources, the shared knowledge collection and independent copied contexts remain. |
-| The context changes after the review | The stale confirmation is rejected. Review the current state before confirming again. |
+| The context changes after the review, including a saved reflection version | The stale confirmation is rejected. Review the current state before confirming again. |
 | Cleanup is interrupted | **Deletion unfinished** leads back to the deletion page. The context is unavailable for normal reads and changes; **Retry deletion** resumes cleanup. Returning to My Contexts does not undo a deletion already started. |
 | Reopen an old context/conversation link or replay an earlier save after deletion | Deleted content is not returned or recreated. A different account cannot inspect or delete the private context. |
 

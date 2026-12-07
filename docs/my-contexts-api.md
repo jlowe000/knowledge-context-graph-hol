@@ -1,12 +1,14 @@
-# My Contexts API and saved-conversation journal
+# My Contexts API, saved-conversation journal and reflections
 
-The current source candidate adds a read-only **Journal** for one selected owned conversation, using the existing history, observation and saved-trace APIs. It introduces no database migration or new retained record. Native compilation, authenticated behavior, query performance and installation of this change remain unverified; the earlier records below apply to their tested versions. The learner release and native exports have not been updated for this candidate.
+The **2.3.0 development source** adds optional versioned reflections on one exact saved assistant answer in an owned personal conversation. The existing Journal is included in the published 2.2.0 learner release; reflections are a new source candidate with additive [schema migrations](database-migrations.md). Native compilation, scoped reflection persistence and lifecycle checks, selected authenticated flows, and SQLcl/Liquibase clean installation, upgrade and repeat verification passed within the [validation scope](#validation). Query performance, App Builder ZIP installation, Database Actions UI transport and human comprehension remain unverified. Earlier records below apply only to their tested versions; no 2.3.0 release or matching native export is established here.
 
 The C3/R7 source adds [local hybrid context search](context-search.md) and objective previews to the personal journey; its [native search and scoped browser checks passed](../db/verification/context-search-validation.json). The [deletion record](../db/verification/context-delete-validation.json) retains R5's successful native upgrade/repeat and runtime tests with permanent-delete browser confirmation still pending. Earlier [fresh deployment](../db/verification/fresh-dev-validation.json) and [R4](../db/verification/c3-r4-validation.json) records retain their own scope. Capabilities describe permitted actions, not a promise that every input is valid or every generated answer is correct.
 
 ## Storage and identity
 
 `KCV_PERSONAL_CONTEXTS` stores the owned draft and ready-head reference separately from the public dataset. `KCV_CONTEXT_REQUESTS` stores transactional draft/lifecycle receipts. `KCV_PERSONAL_OPERATIONS` journals graph publication, model boundaries and other personal actions; `KCV_CONTEXT_ATTACHMENTS` authorizes a durable conversation in the current authenticated session. Personal revisions, turns, observations, receipts and attachments are runtime records, never public dataset/export supporting data.
+
+`KCV_REFLECTION_VERSIONS` stores one immutable row per accepted reflection version. One chain belongs to an application `session_id` and exact saved assistant `answer_turn_id`, with the answer's recorded revision and nullable captured execution reference. It stores the learner's wording once, version/expected-version numbers, a scoped request token and server save time. It does not copy the answer, evidence body or context. These versions are private runtime records, excluded from public datasets and installer supporting data.
 
 `KCV_CONTEXT_SEARCH_CHUNKS` stores private, derived text segments, content hashes, model keys and optional 384-dimensional vectors. Its foreign key cascades deletion from the owning context. Search filters by the authenticated owner before ranking; stale content/model keys cannot contribute semantic results. Saves, copies, duplicates and publication refresh this material within their existing transaction. A schema owner can explicitly rebuild it outside APEX; it is never included in the public dataset.
 
@@ -46,6 +48,8 @@ Call `delete_context(context, expected_version, expected_head, preview_digest, r
 
 The journal and resource manifest are `KCV_CONTEXT_DELETIONS` and `KCV_CONTEXT_DELETE_RESOURCES`. Pending contexts reject normal reads and writes and remain visible in the library only as deletion-status summaries. Completion removes the owned context's application rows and associated private resources, scrubs its title from the deletion receipt, and replaces earlier draft-operation response bodies with minimal `DELETED` markers. Public knowledge and independently copied contexts remain. Service/provider audit records and backups are outside this API's erasure claim. Archive remains the reversible alternative; see the [manual deletion checks](my-contexts-manual-test.md#delete-an-owned-context).
 
+For the 2.3.0 reflection candidate, preview counts include `reflection_versions`: every stored version, including earlier wording. All version identities, text digests and reference/token metadata participate in the inventory digest. An accepted save after preview invalidates that preview; an exact replay adds no row and does not change it. Confirmed cleanup removes all versions, their anchor references and request tokens before removing the conversation and answer rows. No reflection body is copied into a general operation receipt. There is no individual-reflection removal API; removing its context also removes other owned work in that context. Deleting stored data does not undo a person's learning, and these rules do not extend the external-erasure claim above.
+
 ## Publication and durable conversations
 
 `KCV_PERSONAL_JOURNEY` supplies these operations. Every personal ID is checked against the authenticated owner; opening a saved conversation also creates an attachment for this application session. Reopening is read-only with respect to the selected revision and does not run the model.
@@ -79,9 +83,51 @@ Entering or refreshing Journal and using any page control makes fresh authorized
 
 **Open saved answer evidence** requests the saved `trace` for the selected conversation and assistant turn every time. `KCV_TRACE.RESPONSE_TRACE` resolves the assistant turn and saved execution within that conversation. It preserves the recorded answer, revision, captured question/context and evidence; later context adoption does not replace them. Reopening never calls `ask`, current evidence retrieval or regeneration as a fallback. Opening the conversation itself still establishes the existing authenticated attachment and may commit that attachment; “no model request” does not mean zero database writes.
 
-An authorized legacy answer may have no captured trace. Its permitted saved text and revision remain available with a capture-gap notice. A denied, missing or unavailable target instead clears scoped content and shows generic recovery guidance without target details. Switching conversations, denial or closing a pending explanation invalidates late responses so they cannot repopulate the old view. Archived contexts remain readable under the existing lifecycle; pending/completed deletion blocks ordinary content reads. This candidate adds no per-source withdrawal policy or new retention behavior.
+An authorized legacy answer may have no captured trace. Its permitted saved text and revision remain available with a capture-gap notice. A denied, missing or unavailable target instead clears scoped content and shows generic recovery guidance without target details. Switching conversations, denial or closing a pending explanation invalidates late responses so they cannot repopulate the old view. Archived contexts remain readable under the existing lifecycle; pending/completed deletion blocks ordinary content reads. This read-only journal projection adds no per-source withdrawal policy or journal-specific retention setting. The separate reflection versions inherit the context lifetime described below.
 
 Returned/supplied evidence, matched citations and learner review are different facts. Partial or unavailable citation parsing cannot support a definitive “not cited” claim. Historical access requests and learner-confirmed review are not recorded here; opening a source link does not establish that it was read. Notes and proposed next steps are learner records, not verified outcomes or completed actions. The journal covers available saved records and captured traces, with gaps and an unknown collection start; it adds no activity telemetry, persistent journal copy, cross-conversation view or export.
+
+## Optional answer reflections and version history
+
+The [learner steps](my-contexts-manual-test.md#add-a-reflection-to-a-saved-answer) open **Reflection and history** from an exact saved assistant answer in Conversation or Journal. This separate dialog leaves saved-answer evidence read-only. Existing observations remain conversation notes and proposed next steps, without reflection-version semantics. Neither family verifies a learning outcome or completed action. A reflection does not change context adoption, rewrite an answer or invoke the model.
+
+The maintained package is [KCV_REFLECTIONS](../sql/extensions/27_reflection_api.sql), with storage defined in [26_reflection_objects.sql](../sql/extensions/26_reflection_objects.sql). Both functions return CLOB JSON. Invoke the mutating function from a PL/SQL process, not a SQL SELECT; it commits its accepted row and must not be combined with unrelated uncommitted work.
+
+| Function | Parameters | Result |
+| --- | --- | --- |
+| `history` | `p_session`, `p_answer_turn`, optional `p_before_version` | Exact-answer history, current version, read-only state, captured-evidence availability and next cursor |
+| `save_reflection` | `p_session`, `p_answer_turn`, `p_expected_version`, `p_body`, `p_request_token` | Accepted version identity and server time, replay flag and current head number |
+
+The existing authenticated `KCV_EXPLORER` callback routes these actions through [KCV_APEX](../sql/extensions/05_apex_api.sql):
+
+| Action in `x01` | Request fields | Successful response |
+| --- | --- | --- |
+| `reflections` | `x02`: saved application-conversation `session_id`; `x03`: saved assistant turn; optional `x04`: before-version cursor | `ok: true`, `reflection` |
+| `save_reflection` | `x02`: saved application-conversation `session_id`; `x03`: saved assistant turn; `x04`: expected version; `x05`: text; `x06`: request token | `ok: true`, `saved_reflection` |
+
+`reflection` includes `session_id`, `answer_turn_id`, `answer_revision_id`, nullable `execution_id`, `evidence_availability` (`RECORDED` or `LEGACY`), `read_only`, `current_version`, `versions` and `next_before_version`. Each version includes `version_id`, `version`, `body`, timezone-bearing `recorded_at` and `request_token`. `saved_reflection` includes the session/answer, accepted version identity/number/time, `replayed` and `current_version`; it need not echo text.
+
+History contains at most 20 versions, newest first. An eligible answer with no reflection returns current version 0 and an empty array. The next cursor is the oldest returned version when earlier rows exist, otherwise null. A supplied cursor must identify a version of this exact answer in this exact conversation. Version order remains authoritative if timestamps coincide. This is a separate record family, not a merged timeline with legacy turns or notes.
+
+Text must contain a non-whitespace character and be at most 4,000 database characters. Accepted wording is stored and compared exactly, without trimming. The browser's 4,000-character ceiling can be stricter for supplementary Unicode characters. Text remains inert in current, history and conflict views. The saved application-conversation `session_id` and assistant turn identify the anchor. This durable conversation ID is distinct from the authenticated APEX session and the mutable provider `conversation_id`. Neither of those IDs, an answer text match, the current adopted revision nor a client-supplied owner can substitute for the saved anchor. Legacy answers without captured provenance remain eligible with `LEGACY` evidence availability. Incomplete-answer warnings and trace gaps remain unchanged; current evidence is never substituted.
+
+### Save, retry and conflict
+
+An initial save supplies expected version 0; an edit supplies the freshly read current version N and appends N+1. Accepted older versions remain unchanged. Request tokens contain 16 to 40 ASCII letters, digits, underscores or hyphens and are scoped to the saved application-conversation `session_id`. Use a fresh token for each deliberate new operation. Tokens are retry metadata, not authorization.
+
+| Condition after access and anchor checks | Result and recovery |
+| --- | --- |
+| Same token, answer, expected version and exact text | Return the original accepted version with `replayed: true`; no new row |
+| Exact replay after a later version exists | Return the accepted older identity and newer `current_version`; reread history before presenting the current head |
+| Same token with changed answer, expected version or text | `REQUEST_TOKEN_REUSED`; no original payload or other-answer metadata |
+| New token with stale expected version | `STALE_VERSION`; no insert or consumed token. Read latest and let the learner deliberately continue editing |
+| Transport failure or incomplete response | Outcome remains uncertain. Keep the exact frozen attempt and explicitly retry it unchanged, or read saved history to reconcile it |
+
+A read can confirm an uncertain save only through its exact authorized request-token match, not a matching body. Absence from a bounded page does not prove failure. The client rereads history after an accepted save and distinguishes accepted version N from current version M. It never merges, overwrites or retries a write automatically.
+
+Every read, page, save and accepted-token replay rechecks authenticated ownership, attachment, exact-answer identity and current lifecycle. The package uses the existing conversation/context locks and releases acquired locks on success and error. Archived contexts allow history reads and deny saves, including replays, until restored. Pending deletion denies ordinary reads and writes. Unavailable or foreign targets return generic errors with no reflection or provenance payload.
+
+Drafts, pending attempts and retry details stay in active-page memory. Closing can discard them but cannot undo an in-flight server save. Conversation changes and denied/deleting scope clear text, history, cursor, draft and pending tokens; late responses cannot repopulate the old scope. No browser storage, export, model prompt or learning score is added. The [validation results](#validation) cover selected native locking, persistence and purge cases; they do not establish every race or external-copy removal.
 
 ## Evidence and model continuation
 
@@ -97,7 +143,7 @@ After installing the migrated v2 code and configuring the model profile, a fresh
 
 Model conversations use seven-day retention. `ensure_model` checks actual registered model state before a personal answer and creates a replacement when needed. The application transcript remains durable. The supplied continuation is bounded to the newest eight turns, at most 1,500 characters per turn and 8,000 characters in total; it records truncation and historical revision flags. This exact payload is captured with the response. It does not describe or recreate hidden provider history. `KCV_MODEL_BOUNDARIES` records replacements; reopening a page alone does not create a model call.
 
-The learning loop and evaluation of the Explorer remain separate future epics. Observations here are user-reported records; they do not automatically change context, validate source truth or publish into the knowledge graph.
+Further learning-loop work and evaluation of the Explorer remain outside this reflection increment. Observations here are user-reported records; they do not automatically change context, validate source truth or publish into the knowledge graph.
 
 ## Retry and error behavior
 
@@ -128,6 +174,14 @@ List cursors are reauthorized on every call. A changing library can move rows be
 Native page processes display safe validation errors. Do not expose owner IDs or private backtraces in user-facing messages. Personal-conversation routes reuse this authorization model while retaining the original sample-session rules.
 
 ## Validation
+
+For the 2.3.0 reflection candidate, isolated native verification passed exact and legacy answer anchors, immutable wording across 22 versions, scoped pagination, replay and stale-version rejection, archive/restore, ownership and deletion fences, preview invalidation, complete version/reference/token purge and preservation of another context. A separate two-session probe checked busy read/write rejection, one accepted version, a stale contender and exact replay. [SQLcl/Liquibase installation, upgrade preservation and repeat results](database-migrations.md) are separate from these functional checks.
+
+Authenticated browser coverage combines retained checks of unchanged successful paths with targeted checks of the corrected client; it was not one uninterrupted run. Optional skip, inert synthetic markup, save/edit/reopen, legacy evidence and 21-version paging passed on the unchanged paths. Later checks exercised the corrected rejected-response handling through conflict and deliberate rebase, deliberately lost-response exact retry, both accounts' own paths, bidirectional foreign/mismatched-answer denial, and keyboard Escape/focus return. Exact native postflight preserved seven primary versions and original answers without a new response or context-adoption change.
+
+The browser exercised archive, read-only history, restore and deletion preview before the observed successful deletion. Independent native checks confirmed removal of both lifecycle versions and their selected references/tokens. A fresh authenticated deleted-handle read returned a generic unavailable envelope without protected content. This does not reconstruct an unobserved immediate post-delete screen or claim erasure of external backups.
+
+Use the [local developer checks](development.md#check-reflection-source-locally) and [user-flow review scenarios](my-contexts-manual-test.md#reflection-review-checks) when changing the candidate. The earlier single-block installation failure and interrupted browser/helper attempts retain their original outcomes; later qualified results do not turn those attempts into passes. These finite checks do not establish every concurrency/network schedule, performance, accessibility certification, human comprehension, adoption or learning. App Builder ZIP installation and Database Actions UI transport remain unverified for this candidate. Historical results below retain their earlier scope.
 
 The R4 native schema upgrade, grounded-task registration, APEXlang validation/import and 29 component parse checks passed. The independent browser expiry/follow-up and fail-before-dispatch test passed; initial/adopted native answers passed while the strict native expiry answer failed JSON/citation parsing. See the [R4 record](../db/verification/c3-r4-validation.json) for the retained failure and remaining coverage. `integration-test/verify_personal_journey.sql` is the isolated native journey harness; the [manual candidate review](my-contexts-manual-test.md) covers the corresponding UI outcomes. Neither a test file nor an earlier candidate record establishes a current pass.
 

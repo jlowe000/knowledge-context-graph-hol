@@ -72,6 +72,8 @@ CREATE OR REPLACE PACKAGE BODY kcv_context_delete AS
     FROM kcv_chat_turns WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
    UNION ALL SELECT 'A:'||TO_CHAR(observation_id,'TM9'),revision_id||':'||method||':'||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(observation,4)))||':'||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(NVL(next_step,TO_CLOB('-')),4)))
     FROM kcv_scenario_observations WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
+   UNION ALL SELECT 'F:'||TO_CHAR(version_id,'TM9'),session_id||':'||TO_CHAR(answer_turn_id,'TM9')||':'||answer_revision_id||':'||NVL(execution_id,'-')||':'||TO_CHAR(version_no,'TM9')||':'||TO_CHAR(expected_version,'TM9')||':'||request_token||':'||TO_CHAR(recorded_at,'YYYY-MM-DD"T"HH24:MI:SS.FF9TZH:TZM')||':'||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(body,4)))
+    FROM kcv_reflection_versions WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
    UNION ALL SELECT 'E:'||execution_id,status||':'||revision_id||':'||conversation_id||':'||NVL(TO_CHAR(assistant_turn_id,'TM9'),'-')
     FROM kcv_response_runs WHERE session_id IN (SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context)
    UNION ALL SELECT 'C:'||TO_CHAR(call_id,'TM9'),status||':'||LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(NVL(output_json,TO_CLOB('-')),4)))
@@ -96,6 +98,7 @@ CREATE OR REPLACE PACKAGE BODY kcv_context_delete AS
   SELECT COUNT(*) INTO n FROM kcv_chat_turns WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);j.put('turns',n);
   SELECT COUNT(*) INTO n FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);j.put('responses',n);
   SELECT COUNT(*) INTO n FROM kcv_response_tool_calls WHERE execution_id IN(SELECT execution_id FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context));j.put('evidence',n);
+  SELECT COUNT(*) INTO n FROM kcv_reflection_versions WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);j.put('reflection_versions',n);
   SELECT COUNT(*) INTO n FROM kcv_scenario_observations WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);j.put('observations',n);
   SELECT COUNT(*) INTO n FROM (SELECT overlay_graph FROM kcv_scenario_revisions WHERE context_id=p_context
    UNION SELECT overlay_graph FROM kcv_personal_operations WHERE context_id=p_context AND overlay_graph IS NOT NULL);j.put('overlays',n);
@@ -164,6 +167,7 @@ CREATE OR REPLACE PACKAGE BODY kcv_context_delete AS
   UPDATE kcv_context_requests SET result_json=tomb_json WHERE owner_scope=p_scope AND owner_subject=p_subject AND JSON_VALUE(result_json,'$.context_id')=p_context;
   DELETE FROM kcv_context_attachments WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
   DELETE FROM kcv_model_boundaries WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
+  DELETE FROM kcv_reflection_versions WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
   DELETE FROM kcv_response_tool_calls WHERE execution_id IN(SELECT execution_id FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context));
   DELETE FROM kcv_response_runs WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);
   DELETE FROM kcv_scenario_observations WHERE session_id IN(SELECT session_id FROM kcv_chat_sessions WHERE personal_context_id=p_context);

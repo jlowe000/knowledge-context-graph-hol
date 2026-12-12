@@ -7,6 +7,7 @@ import unittest
 import zipfile
 
 from scripts import build_apexlang_zip as packaging
+from scripts import build_apex_supporting as supporting
 
 
 class ApexlangZipTests(unittest.TestCase):
@@ -188,6 +189,102 @@ class ApexlangZipTests(unittest.TestCase):
             packaging.build(self.root, self.output, expected_assets=expected)
         with self.assertRaisesRegex(ValueError, 'directory is unavailable'):
             packaging.build(self.root, self.output, expected_assets=expected / 'missing')
+
+    def static_candidate(self):
+        candidate = self.candidate()
+        manifest = json.loads((candidate / 'manifest.json').read_bytes())
+        raw = 'BEGIN NULL; -- café 東京 😀\nEND;\n/\n'.encode()
+        asset = supporting.static_driver_asset('upgrade', raw)
+        loader = supporting.static_driver_loader('upgrade', raw).encode()
+        (candidate / 'upgrade.sql').write_bytes(loader)
+        manifest['routes']['upgrade'][0]['sha256'] = packaging.digest(loader)
+        manifest['driver_assets'] = {'upgrade': asset}
+        manifest['static_loader_max_bytes'] = 32768
+        path = candidate / asset['path']
+        path.parent.mkdir(parents=True)
+        path.write_bytes(raw)
+        (candidate / 'manifest.json').write_text(json.dumps(manifest))
+        self.files['supporting-objects/upgrade-scripts/step.sql'] = loader
+        self.files[asset['path']] = raw
+        self.files['shared-components/static-files.apx'] += (
+            f'file "{asset["file_name"]}" (\n mimeType: application/octet-stream\n)\n').encode()
+        self.save()
+        expected = self.root.parent / 'maintained-assets'
+        expected.mkdir()
+        (expected / 'explorer.js').write_bytes(self.files['shared-components/static-files/explorer.js'])
+        return candidate, asset, expected
+
+    def test_upgrade_asset_and_loader_roundtrip_without_changing_clean_or_maintained_bytes(self):
+        original = dict(self.files)
+        candidate, asset, expected = self.static_candidate()
+        report = packaging.build(self.root, self.output, canonical_candidate=candidate,
+                                 expected_assets=expected)
+        self.assertTrue(report['canonical_static_driver_assets_checked'])
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertEqual(archive.read(asset['path']), (candidate / asset['path']).read_bytes())
+            for name, content in original.items():
+                if name not in ('supporting-objects/upgrade-scripts/step.sql',
+                                'shared-components/static-files.apx'):
+                    self.assertEqual(archive.read(name), content)
+
+    def test_static_asset_missing_tampered_wrong_route_and_metadata_refuse_packaging(self):
+        candidate, asset, expected = self.static_candidate()
+        path = self.root / asset['path']
+        original = path.read_bytes()
+        for changed in (None, original[:-1], original + b' ', original.replace(b'NULL', b'FAIL')):
+            if changed is None:
+                path.unlink()
+            else:
+                path.write_bytes(changed)
+            with self.assertRaises(ValueError):
+                packaging.build(self.root, self.output, canonical_candidate=candidate, expected_assets=expected)
+            self.assertFalse(self.output.exists())
+            path.write_bytes(original)
+        manifest_path = candidate / 'manifest.json'
+        original_manifest = json.loads(manifest_path.read_bytes())
+        for field, value in (('route', 'install'), ('bytes', True), ('bytes', 10485761),
+                             ('sha256', None), ('executable_sha256', '0'*64),
+                             ('sqlcl_delimiter_bytes', 3), ('path', '../driver.bin'),
+                             ('mime_type', 'text/plain')):
+            manifest = json.loads(json.dumps(original_manifest))
+            manifest['driver_assets']['upgrade'][field] = value
+            manifest_path.write_text(json.dumps(manifest))
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                packaging.build(self.root, self.output, canonical_candidate=candidate, expected_assets=expected)
+        manifest_path.write_text(json.dumps(original_manifest))
+        definition = self.root / 'shared-components/static-files.apx'
+        definition.write_bytes(definition.read_bytes() +
+                               f'file "{asset["file_name"]}" ( mimeType: application/octet-stream )\n'.encode())
+        with self.assertRaisesRegex(ValueError, 'Duplicate'):
+            packaging.build(self.root, self.output, canonical_candidate=candidate, expected_assets=expected)
+
+    def test_canonical_upgrade_loader_size_bound_does_not_apply_to_unchanged_clean_route(self):
+        candidate, _, expected = self.static_candidate()
+        manifest_path = candidate / 'manifest.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        for route, length in (('install', 32769), ('upgrade', 32769)):
+            data = b'BEGIN NULL; -- ' + b'x' * length + b'\nEND;\n/\n'
+            (candidate / f'{route}.sql').write_bytes(data)
+            (self.root / f'supporting-objects/{route}-scripts/step.sql').write_bytes(data)
+            manifest['routes'][route][0]['sha256'] = packaging.digest(data)
+            manifest_path.write_text(json.dumps(manifest))
+            if route == 'install':
+                files = packaging.collect_files(self.root)
+                packaging.verify_canonical(files, packaging.supporting_scripts(files), candidate)
+            else:
+                with self.assertRaisesRegex(ValueError, '32KiB'):
+                    packaging.build(self.root, self.output, canonical_candidate=candidate, expected_assets=expected)
+
+    def test_native_generated_asset_mime_must_match_the_loader_lookup(self):
+        candidate, _, expected = self.static_candidate()
+        definition = self.root / 'shared-components/static-files.apx'
+        original = definition.read_bytes()
+        for replacement in (b'text/plain', b'"text/plain"',
+                            b'application/octet-stream\n mimeType: text/plain'):
+            definition.write_bytes(original.replace(b'application/octet-stream', replacement))
+            with self.subTest(mime=replacement), self.assertRaisesRegex(ValueError, 'MIME'):
+                packaging.build(self.root, self.output, canonical_candidate=candidate, expected_assets=expected)
+            self.assertFalse(self.output.exists())
 
     def test_native_quoted_paths_and_unquoted_asset_identifiers_are_both_preserved(self):
         self.files['shared-components/static-files.apx'] = (

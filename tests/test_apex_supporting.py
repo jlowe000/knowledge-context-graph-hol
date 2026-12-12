@@ -174,7 +174,7 @@ class SupportingPackagingTests(unittest.TestCase):
                          [item['id'] for item in self.manifest['migrations']])
         for route in ('install', 'upgrade'):
             self.assertEqual(len(metadata['routes'][route]), 1)
-            driver = files[metadata['routes'][route][0]['path']].decode()
+            driver = files[f'drivers/{route}.sql'].decode()
             previous = -1
             for row in metadata['canonical_steps'][route]:
                 marker = f"KCV schema step {row['ordinal']}/{len(metadata['canonical_steps'][route])}: {row['step_id']}"
@@ -243,6 +243,56 @@ class SupportingPackagingTests(unittest.TestCase):
         self.assertEqual(gzip.decompress(data), sql.encode('utf-8'))
         with self.assertRaisesRegex(ValueError, 'bounded'):
             supporting.transport_payload('x' * (supporting.TRANSPORT_MAX_SQL_BYTES + 1))
+
+    def test_static_driver_assets_preserve_full_driver_and_bound_apex_input(self):
+        files = supporting.artifacts(self.root, transport='apex-builder')
+        manifest = json.loads(files['manifest.json'])
+        self.assertEqual(manifest['static_loader_max_bytes'], 32768)
+        self.assertEqual(set(manifest['driver_assets']), {'upgrade'})
+        self.assertNotIn('loaders/install.sql', files)
+        self.assertEqual(manifest['routes']['install'][0]['path'], 'drivers/install.sql')
+        self.assertEqual(files['supporting-objects/install-scripts/install-001-trusted-installation.sql'],
+                         files['drivers/install.sql'])
+        for route in ('upgrade',):
+            raw = files[f'drivers/{route}.sql']
+            asset = manifest['driver_assets'][route]
+            self.assertEqual(files[asset['path']], raw)
+            self.assertEqual(asset['sha256'], supporting.digest(raw))
+            self.assertEqual(asset['executable_sha256'], supporting.digest(raw[:-2]))
+            self.assertTrue(raw.endswith(b'\n/\n'))
+            self.assertTrue(raw[:-2].endswith(b'\n'))
+            loader = files[manifest['routes'][route][0]['path']].decode()
+            self.assertLessEqual(len(loader.encode()), supporting.STATIC_LOADER_MAX_BYTES)
+            self.assertEqual(loader.count('EXECUTE IMMEDIATE l_driver;'), 1)
+            self.assertIn(supporting.builder_guard(), loader)
+            self.assertLess(loader.index(supporting.builder_guard()), loader.index('SELECT file_content'))
+            self.assertLess(loader.index('l_driver:=verified_static_driver'), loader.index('EXECUTE IMMEDIATE l_driver;'))
+            self.assertIn('WHERE application_id=l_app AND file_name=', loader)
+            self.assertNotIn('WHERE workspace_id=', loader)
+            self.assertIn('WHEN NO_DATA_FOUND', loader)
+            self.assertIn('WHEN TOO_MANY_ROWS', loader)
+            self.assertIn('RAISE;\nEND;', loader)
+            self.assertNotIn('UTL_HTTP', loader)
+            self.assertNotIn('UTL_FILE', loader)
+            self.assertEqual(files[f'supporting-objects/{route}-scripts/{route}-001-trusted-installation.sql'], loader.encode())
+
+    def test_static_driver_rejects_ambiguous_or_non_utf8_source_and_preserves_unicode(self):
+        raw = "BEGIN NULL; -- café 東京 😀\nEND;\n/\n".encode()
+        asset = supporting.static_driver_asset('upgrade', raw)
+        self.assertEqual(asset['bytes'], len(raw))
+        self.assertEqual(asset['executable_sha256'], supporting.digest(raw[:-2]))
+        self.assertEqual(asset['executable_bytes'], len(raw) - 2)
+        for bad in (b'', raw[:-1], raw+b'\n', raw.replace(b'\n', b'\r\n'),
+                    b'BEGIN NULL; --\xff\nEND;\n/\n', raw+b'BEGIN NULL;END;\n/\n',
+                    b'x' * (supporting.STATIC_DRIVER_MAX_BYTES + 1)):
+            with self.subTest(size=len(bad)):
+                with self.assertRaises(ValueError):
+                    supporting.static_driver_asset('upgrade', bad)
+        with self.assertRaises(ValueError):
+            supporting.static_driver_asset('foreign', raw)
+        with patch.object(supporting, 'builder_guard', return_value='x' * 32769):
+            with self.assertRaisesRegex(ValueError, '32KiB'):
+                supporting.static_driver_loader('upgrade', raw)
 
     def test_builder_guard_shape_failure_restores_canonical_renderer(self):
         original = migrations.wrapper
@@ -449,6 +499,18 @@ class CurrentManifestSupportingTests(unittest.TestCase):
             rows = metadata['canonical_steps'][route]
             self.assertEqual([row['transport']['sql_sha256'] for row in rows],
                              [supporting.digest(data) for data in expected])
+            original = {'install': 'ad0cf7b893969da29d68c2b0ecf4b81a671f280c3d71ca311e62118857690dce',
+                        'upgrade': '70863ffde900f08c3d569ece6e62c5d0c4e4aec13be82b34d1009543fb86ec58'}
+            self.assertEqual(supporting.digest(driver), original[route])
+            if route == 'upgrade':
+                self.assertEqual(files[metadata['driver_assets'][route]['path']], driver)
+                self.assertLessEqual(metadata['routes'][route][0]['bytes'], 32768)
+            else:
+                self.assertEqual(files['supporting-objects/install-scripts/install-001-trusted-installation.sql'], driver)
+                self.assertEqual(metadata['routes'][route], [{'ordinal': 1, 'sequence': 10,
+                    'step_id': 'trusted-installation', 'path': 'drivers/install.sql',
+                    'sha256': original[route], 'bytes': len(driver), 'atomic': True,
+                    'canonical_step_count': len(rows)}])
 
     def test_real_manifest_completeness_and_large_atomic_steps(self):
         files = supporting.artifacts()

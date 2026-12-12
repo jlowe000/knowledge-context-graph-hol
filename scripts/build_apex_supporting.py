@@ -129,6 +129,105 @@ def transport_assignment(sql: str) -> str:
     return _transport_assignment(sql, migrations.clob_assignment)
 
 
+STATIC_DRIVER_MAX_BYTES = 10 * 1024 * 1024
+STATIC_LOADER_MAX_BYTES = 32 * 1024
+STATIC_DRIVER_VALIDATOR = r""" FUNCTION verified_static_driver(p_blob BLOB,p_bytes PLS_INTEGER,p_sha VARCHAR2,
+  p_body_bytes PLS_INTEGER,p_body_sha VARCHAR2) RETURN CLOB IS
+  l_text CLOB;l_roundtrip BLOB;l_dest INTEGER:=1;l_src INTEGER:=1;
+  l_context INTEGER:=DBMS_LOB.DEFAULT_LANG_CTX;l_warning INTEGER;l_chars INTEGER;
+  PROCEDURE require(p_ok BOOLEAN,p_message VARCHAR2) IS BEGIN
+   IF p_ok IS NULL OR NOT p_ok THEN RAISE_APPLICATION_ERROR(-20311,p_message);END IF;
+  END;
+  PROCEDURE cleanup IS BEGIN
+   IF DBMS_LOB.ISTEMPORARY(l_roundtrip)=1 THEN DBMS_LOB.FREETEMPORARY(l_roundtrip);END IF;
+   l_roundtrip:=NULL;
+  END;
+ BEGIN
+  require(p_bytes BETWEEN 3 AND 10485760 AND p_body_bytes=p_bytes-2
+   AND p_blob IS NOT NULL AND DBMS_LOB.GETLENGTH(p_blob)=p_bytes,
+   'KCV_STATIC_DRIVER_SIZE: Driver byte length differs');
+  require(LENGTH(p_sha)=64 AND REGEXP_LIKE(p_sha,'^[0-9a-f]{64}$')
+   AND LENGTH(p_body_sha)=64 AND REGEXP_LIKE(p_body_sha,'^[0-9a-f]{64}$'),
+   'KCV_STATIC_DRIVER_HASH: Driver hash metadata is invalid');
+  require(LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(p_blob,DBMS_CRYPTO.HASH_SH256)))=p_sha,
+   'KCV_STATIC_DRIVER_HASH: Driver SHA256 differs');
+  DBMS_LOB.CREATETEMPORARY(l_text,TRUE,DBMS_LOB.CALL);
+  DBMS_LOB.CONVERTTOCLOB(l_text,p_blob,DBMS_LOB.LOBMAXSIZE,l_dest,l_src,
+   NLS_CHARSET_ID('AL32UTF8'),l_context,l_warning);
+  require(l_warning=DBMS_LOB.NO_WARNING AND l_src=p_bytes+1,
+   'KCV_STATIC_DRIVER_UTF8: Driver UTF8 conversion was incomplete');
+  DBMS_LOB.CREATETEMPORARY(l_roundtrip,TRUE,DBMS_LOB.CALL);
+  l_dest:=1;l_src:=1;l_context:=DBMS_LOB.DEFAULT_LANG_CTX;
+  DBMS_LOB.CONVERTTOBLOB(l_roundtrip,l_text,DBMS_LOB.LOBMAXSIZE,l_dest,l_src,
+   NLS_CHARSET_ID('AL32UTF8'),l_context,l_warning);
+  l_chars:=DBMS_LOB.GETLENGTH(l_text);
+  require(l_warning=DBMS_LOB.NO_WARNING AND l_src=l_chars+1
+   AND DBMS_LOB.GETLENGTH(l_roundtrip)=p_bytes
+   AND LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(l_roundtrip,DBMS_CRYPTO.HASH_SH256)))=p_sha,
+   'KCV_STATIC_DRIVER_UTF8: Driver UTF8 roundtrip differs');
+  require(l_chars>=3 AND DBMS_LOB.SUBSTR(l_text,3,l_chars-2)=CHR(10)||'/'||CHR(10),
+   'KCV_STATIC_DRIVER_DELIMITER: Driver SQLcl delimiter differs');
+  -- Preserve the statement LF; remove only the verified final slash-line.
+  DBMS_LOB.TRIM(l_text,l_chars-2);DBMS_LOB.TRIM(l_roundtrip,p_body_bytes);
+  require(LOWER(RAWTOHEX(DBMS_CRYPTO.HASH(l_roundtrip,DBMS_CRYPTO.HASH_SH256)))=p_body_sha,
+   'KCV_STATIC_DRIVER_BODY: Executable driver SHA256 differs');
+  cleanup;RETURN l_text;
+ EXCEPTION WHEN OTHERS THEN
+  BEGIN cleanup;EXCEPTION WHEN OTHERS THEN NULL;END;
+  BEGIN IF DBMS_LOB.ISTEMPORARY(l_text)=1 THEN DBMS_LOB.FREETEMPORARY(l_text);END IF;
+   EXCEPTION WHEN OTHERS THEN NULL;END;
+  RAISE;
+ END;
+"""
+
+
+def static_driver_asset(route: str, data: bytes) -> dict:
+    """Describe exact public driver bytes; never normalize the stored payload."""
+    if route not in ('install', 'upgrade') or not isinstance(data, bytes):
+        raise ValueError('Invalid static driver route or bytes')
+    if not 3 <= len(data) <= STATIC_DRIVER_MAX_BYTES:
+        raise ValueError('Static driver exceeds the native ZIP entry budget')
+    try:
+        text = data.decode('utf-8')
+    except UnicodeDecodeError as exc:
+        raise ValueError('Static driver must be complete UTF8') from exc
+    if (not data.endswith(b'\n/\n') or '\r' in text or '\x00' in text
+            or len(migrations.sql_units(text)) != 1):
+        raise ValueError('Static driver requires one exact LF SQLcl-delimited block')
+    checksum = digest(data)
+    name = f'kcv-{route}-driver-{checksum}.bin'
+    return {'route': route, 'file_name': name,
+            'path': 'shared-components/static-files/' + name,
+            'sha256': checksum, 'bytes': len(data),
+            'executable_sha256': digest(data[:-2]), 'executable_bytes': len(data) - 2,
+            'sqlcl_delimiter_bytes': 2, 'mime_type': 'application/octet-stream'}
+
+
+def static_driver_loader(route: str, data: bytes) -> str:
+    """Keep APEX preprocessing small; execute the verified original driver once."""
+    asset = static_driver_asset(route, data)
+    script = ("DECLARE\n l_asset BLOB;l_driver CLOB;l_app NUMBER;\n"
+              + STATIC_DRIVER_VALIDATOR + 'BEGIN\n' + builder_guard() + '\n'
+              + " l_app:=APEX_APPLICATION_INSTALL.GET_APPLICATION_ID;\n"
+              + " BEGIN\n  SELECT file_content INTO l_asset FROM apex_application_static_files\n"
+              + f"   WHERE application_id=l_app AND file_name={migrations.literal(asset['file_name'])}\n"
+              + "   AND mime_type='application/octet-stream';\n"
+              + " EXCEPTION WHEN NO_DATA_FOUND THEN\n"
+              + "  RAISE_APPLICATION_ERROR(-20311,'KCV_STATIC_DRIVER_ASSET: Target driver asset is missing');\n"
+              + " WHEN TOO_MANY_ROWS THEN\n"
+              + "  RAISE_APPLICATION_ERROR(-20311,'KCV_STATIC_DRIVER_ASSET: Target driver asset is duplicated');\n END;\n"
+              + f" l_driver:=verified_static_driver(l_asset,{asset['bytes']},'{asset['sha256']}',"
+              + f"{asset['executable_bytes']},'{asset['executable_sha256']}');\n"
+              + " EXECUTE IMMEDIATE l_driver;\n"
+              + " IF DBMS_LOB.ISTEMPORARY(l_driver)=1 THEN DBMS_LOB.FREETEMPORARY(l_driver);END IF;\n"
+              + "EXCEPTION WHEN OTHERS THEN\n"
+              + " BEGIN IF DBMS_LOB.ISTEMPORARY(l_driver)=1 THEN DBMS_LOB.FREETEMPORARY(l_driver);END IF;\n"
+              + "  EXCEPTION WHEN OTHERS THEN NULL;END;\n RAISE;\nEND;\n/\n")
+    if len(script.encode('utf-8')) > STATIC_LOADER_MAX_BYTES:
+        raise ValueError('APEX-visible static driver loader exceeds 32KiB')
+    return script
+
+
 def fenced(text: str, indent: int, language: str = 'sql') -> str:
     """Use real APEXlang multiline strings without altering embedded SQL."""
     if '\r' in text:
@@ -542,7 +641,10 @@ def artifacts(root: Path = ROOT, transport: str = 'schema-owner') -> dict[str, b
                          'transport_normalizations': ['known-owner-guard-to-authenticated-builder',
                                                       'reviewed-read-only-effective-owner-verification'],
                          'effective_owner_declarations_sha256': migrations.sha(migrations.VERIFY_DECLARATIONS),
-                         'public_target_id_source': 'APEX_APPLICATION_INSTALL.GET_APPLICATION_ID'})
+                         'public_target_id_source': 'APEX_APPLICATION_INSTALL.GET_APPLICATION_ID',
+                         'driver_assets': {},
+                         'static_loader_max_bytes': STATIC_LOADER_MAX_BYTES,
+                         'static_driver_validator_sha256': digest(STATIC_DRIVER_VALIDATOR.encode('utf-8'))})
     for route, canonical_route in (('install', 'fresh'), ('upgrade', 'upgrade')):
         steps = (builder_steps(root, manifest, canonical_route) if transport == 'apex-builder'
                  else installation_steps(root, manifest, canonical_route))
@@ -569,6 +671,12 @@ def artifacts(root: Path = ROOT, transport: str = 'schema-owner') -> dict[str, b
             metadata['canonical_steps'][route] = rows
             script = executable_script(builder_driver(root, manifest, route, steps))
             path = f'drivers/{route}.sql'; data = script.encode('utf-8'); files[path] = data
+            if route == 'upgrade':
+                asset = static_driver_asset(route, data)
+                files[asset['path']] = data
+                metadata['driver_assets'][route] = asset
+                path = f'loaders/{route}.sql'; script = static_driver_loader(route, data)
+                data = script.encode('utf-8'); files[path] = data
             step_id = 'trusted-installation'
             routes[route] = [(step_id, script)]
             metadata['routes'][route] = [{'ordinal': 1, 'sequence': 10, 'step_id': step_id,
@@ -576,6 +684,13 @@ def artifacts(root: Path = ROOT, transport: str = 'schema-owner') -> dict[str, b
                                           'atomic': True, 'canonical_step_count': len(rows)}]
         else:
             metadata['routes'][route] = rows
+    if transport == 'apex-builder':
+        # Merge this reviewed upgrade definition with maintained assets before
+        # native compilation/export; the packager verifies both asset sets.
+        files['shared-components/static-files.apx'] = ''.join(
+            f'file "{asset["file_name"]}" (\n mimeType: application/octet-stream\n)\n'
+            for asset in metadata['driver_assets'].values()).encode('utf-8')
+        metadata['largest_driver_asset_bytes'] = max(asset['bytes'] for asset in metadata['driver_assets'].values())
     files.update(render_supporting(routes, transport))
     metadata['apexlang_sha256'] = digest(files[APEXLANG_PATH])
     metadata['native_supporting_files'] = [

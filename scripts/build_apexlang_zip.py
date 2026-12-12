@@ -184,12 +184,14 @@ def supporting_scripts(files: dict[str, bytes]) -> dict[str, list[dict]]:
     return result
 
 
-def static_assets(files: dict[str, bytes], expected_assets: Path | None) -> list[str]:
+def static_assets(files: dict[str, bytes], expected_assets: Path | None,
+                  generated_assets: dict[str, bytes] | None = None) -> list[str]:
     definition = files.get('shared-components/static-files.apx', b'').decode('utf-8')
     # The native engine omits quotes for identifier-safe names such as
     # explorer.js, while retaining quotes around directories and other names.
-    names = [match[1] or match[2] for match in re.finditer(
-        r'(?m)^file\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*\(', definition)]
+    declarations = list(re.finditer(
+        r'(?m)^file\s+(?:"([^"]+)"|([A-Za-z0-9_.-]+))\s*\(', definition))
+    names = [match[1] or match[2] for match in declarations]
     if len(names) != len(re.findall(r'(?m)^file\s', definition)):
         raise ValueError('Unsupported native static application file definition')
     if len(names) != len(set(names)):
@@ -198,6 +200,13 @@ def static_assets(files: dict[str, bytes], expected_assets: Path | None) -> list
     actual = {name for name in files if name.startswith('shared-components/static-files/')}
     if declared != actual:
         raise ValueError('Static application definitions and asset files differ')
+    for index, name in enumerate(names):
+        if 'shared-components/static-files/' + name in (generated_assets or {}):
+            end = declarations[index + 1].start() if index + 1 < len(declarations) else len(definition)
+            body = definition[declarations[index].end():end]
+            if (len(re.findall(r'(?m)^[ \t]*mimeType:', body)) != 1
+                    or not re.search(r'(?m)^[ \t]*mimeType:[ \t]*("?)application/octet-stream\1[ \t]*$', body)):
+                raise ValueError('Native static driver MIME differs from application/octet-stream')
     if expected_assets is not None:
         root = Path(expected_assets)
         if not root.is_dir() or root.is_symlink():
@@ -208,12 +217,16 @@ def static_assets(files: dict[str, bytes], expected_assets: Path | None) -> list
                 raise ValueError('Expected assets cannot contain links')
             if path.is_file():
                 expected['shared-components/static-files/' + path.relative_to(root).as_posix()] = path.read_bytes()
+        for name, data in (generated_assets or {}).items():
+            if name in expected and expected[name] != data:
+                raise ValueError('Generated driver asset conflicts with a maintained asset')
+            expected[name] = data
         if set(expected) != actual or any(expected[name] != files[name] for name in actual):
             raise ValueError('Native export assets differ from the reviewed maintained assets')
     return sorted(actual)
 
 
-def verify_canonical(files: dict[str, bytes], routes: dict[str, list[dict]], candidate: Path) -> None:
+def verify_canonical(files: dict[str, bytes], routes: dict[str, list[dict]], candidate: Path) -> dict[str, bytes]:
     """Compare round-tripped native scripts to the canonical packaging candidate.
 
     APEX removes the final newline when externalizing a script. No other SQL
@@ -221,6 +234,40 @@ def verify_canonical(files: dict[str, bytes], routes: dict[str, list[dict]], can
     """
     candidate = Path(candidate)
     manifest = json.loads((candidate / 'manifest.json').read_bytes())
+    generated_assets = {}
+    driver_assets = manifest.get('driver_assets')
+    if driver_assets is not None:
+        if (not isinstance(driver_assets, dict) or set(driver_assets) != {'upgrade'}
+                or manifest.get('static_loader_max_bytes') != 32768):
+            raise ValueError('Invalid static driver transport manifest')
+        keys = {'route', 'file_name', 'path', 'sha256', 'bytes', 'executable_sha256',
+                'executable_bytes', 'sqlcl_delimiter_bytes', 'mime_type'}
+        for route, asset in driver_assets.items():
+            if (not isinstance(asset, dict) or set(asset) != keys or asset['route'] != route
+                    or not isinstance(asset['sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', asset['sha256'])
+                    or not isinstance(asset['executable_sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', asset['executable_sha256'])
+                    or type(asset['bytes']) is not int or not 3 <= asset['bytes'] <= ZIP_ENTRY_LIMIT
+                    or type(asset['executable_bytes']) is not int or asset['executable_bytes'] != asset['bytes'] - 2
+                    or asset['sqlcl_delimiter_bytes'] != 2 or asset['mime_type'] != 'application/octet-stream'):
+                raise ValueError('Invalid static driver asset identity')
+            name = f'kcv-{route}-driver-{asset["sha256"]}.bin'
+            expected_path = 'shared-components/static-files/' + name
+            if asset['file_name'] != name or asset['path'] != expected_path:
+                raise ValueError('Static driver asset path differs from its route/hash')
+            path = candidate / safe_relative(expected_path)
+            if path.is_symlink() or not path.resolve().is_relative_to(candidate.resolve()):
+                raise ValueError('Static driver asset is outside its candidate')
+            content = path.read_bytes()
+            try:
+                text = content.decode('utf-8')
+            except UnicodeDecodeError as exc:
+                raise ValueError('Static driver asset is not complete UTF8') from exc
+            if (len(content) != asset['bytes'] or digest(content) != asset['sha256']
+                    or not content.endswith(b'\n/\n') or '\r' in text or '\x00' in text
+                    or digest(content[:-2]) != asset['executable_sha256']
+                    or files.get(expected_path) != content):
+                raise ValueError('Native static driver asset differs from canonical bytes')
+            generated_assets[expected_path] = content
     for route in ('install', 'upgrade'):
         expected = manifest['routes'][route]
         actual = routes[route]
@@ -234,9 +281,12 @@ def verify_canonical(files: dict[str, bytes], routes: dict[str, list[dict]], can
             content = path.read_bytes()
             if digest(content) != wanted['sha256']:
                 raise ValueError('Canonical candidate script was changed: ' + wanted['path'])
+            if driver_assets is not None and route in driver_assets and len(content) > 32768:
+                raise ValueError('APEX-visible static driver loader exceeds 32KiB')
             if (found['name'] != expected_name or found['sequence'] != wanted['sequence']
                     or files[found['path']].rstrip(b'\n') != content.rstrip(b'\n')):
                 raise ValueError('Native supporting script differs from canonical input: ' + found['name'])
+    return generated_assets
 
 
 def archive_bytes(files: dict[str, bytes], archive_root: str | None = None) -> bytes:
@@ -281,9 +331,10 @@ def build(source: Path, output: Path, *, expected_assets: Path | None = None,
     if not re.fullmatch(r'\d+\.\d+\.\d+\+\d+', mmd):
         raise ValueError('Native APEXlang metadata version is unavailable')
     routes = supporting_scripts(files)
-    assets = static_assets(files, expected_assets)
+    generated_assets = {}
     if canonical_candidate is not None:
-        verify_canonical(files, routes, canonical_candidate)
+        generated_assets = verify_canonical(files, routes, canonical_candidate)
+    assets = static_assets(files, expected_assets, generated_assets)
     budget = validate_default_zip_budget(files)
     content = archive_bytes(files)
     with zipfile.ZipFile(io.BytesIO(content)) as archive:
@@ -305,6 +356,7 @@ def build(source: Path, output: Path, *, expected_assets: Path | None = None,
               'application_alias': alias,
               'supporting_scripts': routes, 'owned_static_assets': assets,
               'canonical_script_roundtrip_checked': canonical_candidate is not None,
+              'canonical_static_driver_assets_checked': bool(generated_assets),
               'native_default_zip_budget': budget,
               'maintained_assets_checked': expected_assets is not None,
               'includes_deployment_metadata': True,

@@ -48,12 +48,20 @@ Keep the complete generated directory, including `manifest.json`, canonical SQL 
 
 ## 3. Assemble the application for native compilation
 
-Create a clean copy of the maintained application and add only the generated APEXlang Supporting Objects subtree:
+Create a fresh copy of the maintained application, add the generated Supporting Objects and upgrade-driver static asset, then append its definition to the copied maintained definitions. Preserve all existing static assets and declarations. Run this block once per new build directory; the initial check stops a repeated assembly before it can append duplicate definitions. To repeat assembly, select a new build directory and regenerate Supporting Objects there.
 
 ```bash
-cp -R apex/application "$KCV_BUILD_ROOT/application"
-cp -R "$KCV_BUILD_ROOT/supporting/supporting-objects" \
-  "$KCV_BUILD_ROOT/application/supporting-objects"
+(
+  set -e
+  test ! -e "$KCV_BUILD_ROOT/application"
+  cp -R apex/application "$KCV_BUILD_ROOT/application"
+  cp -R "$KCV_BUILD_ROOT/supporting/supporting-objects" \
+    "$KCV_BUILD_ROOT/application/supporting-objects"
+  cp -R "$KCV_BUILD_ROOT/supporting/shared-components/static-files/." \
+    "$KCV_BUILD_ROOT/application/shared-components/static-files/"
+  cat "$KCV_BUILD_ROOT/supporting/shared-components/static-files.apx" \
+    >> "$KCV_BUILD_ROOT/application/shared-components/static-files.apx"
+)
 ```
 
 The full canonical directory remains separate. Do not add research extracts, old test fixtures, the complete repository, or the canonical SQL inspection tree to the application archive.

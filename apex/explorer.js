@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
  const readOnly=()=>Boolean(current&&current.state.read_only);
  const storageKey=`kcv:${apex.env.APP_ID}:${apex.env.APP_SESSION}`,dialog=$('kcv-explanation');
  const unavailable='Saved conversation or evidence is unavailable. Return to your saved conversations and choose an available conversation.';
+ const reflectionDialog=$('kcv-reflection'),reflection={readTicket:0,saveTicket:0,turn:null,origin:null,data:null,pending:null,accepted:null,loading:false,saving:false,editing:false,conflict:false,original:'',expected:0,afterClose:null};
  const journal={history:{rows:[],earlier:false,latest:true,loading:false,version:0},observations:{rows:[],earlier:false,latest:true,loading:false,version:0}};
  const sameScope=(sid,version)=>session===sid&&scopeVersion===version;
  const recordId=id=>Number.isSafeInteger(Number(id))&&Number(id)>0&&/^\d+$/.test(String(id));
@@ -22,10 +23,11 @@ document.addEventListener('DOMContentLoaded', () => {
   $('kcv-journal-nav').hidden=!personal();$('kcv-journal-refresh').disabled=busy||!personal()||Object.values(journal).some(p=>p.loading);
   Object.entries(journal).forEach(([kind,page])=>{const name=kind==='history'?'turns':'notes';$(`kcv-journal-earlier-${name}`).disabled=busy||page.loading||!page.earlier;$(`kcv-journal-latest-${name}`).disabled=busy||page.loading||page.latest;});
  }
- function lock(v){busy=v;root.querySelectorAll('button,select,textarea').forEach(n=>{if(!dialog.contains(n))n.disabled=v;});permissions();}
+ function lock(v){busy=v;root.querySelectorAll('button,select,textarea').forEach(n=>{if(!dialog.contains(n)&&!reflectionDialog.contains(n))n.disabled=v;});permissions();}
  function view(name){if(name==='journal'&&!personal())return;root.querySelectorAll('[data-panel]').forEach(n=>n.hidden=n.dataset.panel!==name);root.querySelectorAll('[data-view]').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset.view===name)));if(name==='journal')refreshJournal();}
  function clearTrace(){traceVersion++;['overview','sources','lineage','limits'].forEach(n=>$(`kcv-trace-${n}`).replaceChildren());$('kcv-trace-subtitle').textContent='';$('kcv-trace-status').textContent='';}
  function clearScope(){
+  clearReflection();if(reflectionDialog.open)reflectionDialog.close();
   scopeVersion++;trigger=null;session=null;current=null;pending=null;busy=false;clearTrace();if(dialog.open)dialog.close();
   savedTurns.clear();savedObservations.clear();olderTurns=false;olderObservations=false;vocabulary=[];activeTopics=[];
   Object.values(journal).forEach(page=>{page.rows=[];page.earlier=false;page.latest=true;page.loading=false;page.version++;});
@@ -158,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
     card.append(el('p','Exploration incomplete — the required evidence step did not complete successfully. This response is not a supported answer. Inspect its explanation before choosing whether to ask again.','kcv-error'));
     const raw=el('details');raw.append(el('summary','View the saved model response'));answerBody(raw,t.body,true);card.append(raw);
    }else answerBody(card,t.body,t.role==='assistant');
-   if(t.role==='assistant'){const b=el('button',inJournal?'Open saved answer evidence':'How was this answer built?','kcv-proof');b.type='button';b.dataset.turn=t.turn_id;const sid=session,version=scopeVersion;b.addEventListener('click',()=>{if(sameScope(sid,version))showTrace(t,b);});card.append(b);}return card;
+   if(t.role==='assistant'){const b=el('button',inJournal?'Open saved answer evidence':'How was this answer built?','kcv-proof');b.type='button';b.dataset.turn=t.turn_id;const sid=session,version=scopeVersion;b.addEventListener('click',()=>{if(sameScope(sid,version))showTrace(t,b);});card.append(b);if(personal()&&recordId(t.turn_id)){const r=el('button','Reflection and history','kcv-proof');r.type='button';r.addEventListener('click',()=>{if(sameScope(sid,version))showReflection(t,r);});card.append(r);}}return card;
  }
  function renderTurns(){
   const turns=$('kcv-turns');turns.replaceChildren();[...savedTurns.values()].sort((a,b)=>a.turn_id-b.turn_id).forEach(t=>turns.append(turnCard(t)));
@@ -236,6 +238,149 @@ document.addEventListener('DOMContentLoaded', () => {
    if(sameScope(sid,version))status(e.message,true);
   }finally{if(scopeVersion===version)lock(false);}
  }
+ function clearReflection(){
+  reflection.readTicket++;reflection.saveTicket++;reflection.turn=null;reflection.origin=null;reflection.data=null;reflection.pending=null;reflection.accepted=null;
+  reflection.loading=false;reflection.saving=false;reflection.editing=false;reflection.conflict=false;reflection.original='';reflection.expected=0;reflection.afterClose=null;
+  ['anchor','availability','status','history','error','close-notice'].forEach(id=>$(`kcv-reflection-${id}`).replaceChildren());
+  $('kcv-reflection-body').value='';$('kcv-reflection-body').setAttribute('aria-invalid','false');
+  ['editor','confirm'].forEach(id=>$(`kcv-reflection-${id}`).hidden=true);reflectionControls();
+ }
+ function reflectionControls(){
+  const ready=Boolean(reflection.data)&&!reflection.loading&&!reflection.saving,writable=ready&&!reflection.data.read_only;
+  const frozen=Boolean(reflection.pending)||reflection.conflict;
+  $('kcv-reflection-write').hidden=reflection.editing||!reflection.data||reflection.data.current_version>0||reflection.data.read_only;
+  $('kcv-reflection-edit').hidden=reflection.editing||!reflection.data||!reflection.data.current_version||reflection.data.read_only;
+  ['write','edit','evidence'].forEach(id=>$(`kcv-reflection-${id}`).disabled=!ready||Boolean(reflection.pending));
+  $('kcv-reflection-body').disabled=!writable||frozen;
+  const body=$('kcv-reflection-body').value;
+  $('kcv-reflection-save').disabled=!writable||frozen||!body.trim()||body.length>4000||body===reflection.original;
+  $('kcv-reflection-save').textContent=reflection.expected?'Save new version':'Save reflection';
+  $('kcv-reflection-count').textContent=`${body.length} / 4,000 characters`;
+  $('kcv-reflection-refresh').disabled=reflection.loading||reflection.saving;
+  $('kcv-reflection-earlier').disabled=!ready||reflection.editing||!reflection.data.next_before_version;
+  $('kcv-reflection-latest').disabled=!ready||reflection.editing;
+  $('kcv-reflection-retry').hidden=!reflection.pending||reflection.saving;
+  $('kcv-reflection-retry').disabled=reflection.loading||reflection.saving||Boolean(reflection.data&&reflection.data.read_only);
+  $('kcv-reflection-continue').hidden=!reflection.conflict;
+  $('kcv-reflection-continue').disabled=!writable;
+  $('kcv-reflection-cancel').disabled=reflection.saving;
+ }
+ function reflectionStatus(text){$('kcv-reflection-status').textContent=text;}
+ function reflectionIdentity(data){return data&&data.session_id===session&&recordId(data.answer_turn_id)&&Number(data.answer_turn_id)===Number(reflection.turn.turn_id);}
+ function reflectionPage(data){
+  if(!reflectionIdentity(data)||data.answer_revision_id!==reflection.turn.revision_id||!['RECORDED','LEGACY'].includes(data.evidence_availability)||typeof data.read_only!=='boolean'||!Number.isSafeInteger(data.current_version)||data.current_version<0||!Array.isArray(data.versions)||data.versions.length>20)throw new Error('Invalid reflection response');
+  let previous=data.current_version+1;const ids=new Set(),tokens=new Set();
+  data.versions.forEach(v=>{if(!v||!recordId(v.version_id)||!Number.isSafeInteger(v.version)||v.version<=0||v.version>=previous||typeof v.body!=='string'||!v.body.trim()||v.body.length>8000||typeof v.recorded_at!=='string'||!/^\d{4}-\d\d-\d\dT.*[+-]\d\d:\d\d$/.test(v.recorded_at)||!/^[A-Za-z0-9_-]{16,40}$/.test(v.request_token)||ids.has(String(v.version_id))||tokens.has(v.request_token))throw new Error('Invalid reflection version');previous=v.version;ids.add(String(v.version_id));tokens.add(v.request_token);});
+  if(data.next_before_version!==null&&(!Number.isSafeInteger(data.next_before_version)||data.versions.length!==20||data.next_before_version!==previous||previous<=1))throw new Error('Invalid reflection cursor');
+  if(data.current_version===0&&data.versions.length)throw new Error('Invalid reflection head');return data;
+ }
+ function renderReflections(){
+  const data=reflection.data,host=$('kcv-reflection-history');host.replaceChildren();if(!data)return;
+  $('kcv-reflection-anchor').textContent=`Answer ${data.answer_turn_id} | Recorded context revision ${data.answer_revision_id}`;
+  $('kcv-reflection-availability').textContent=data.evidence_availability==='LEGACY'?'Historical evidence was not captured for this answer.':'The evidence view shows the capture for this saved answer, not proof that you reviewed it.';
+  if(reflection.turn.response_status&&reflection.turn.response_status!=='COMPLETED')$('kcv-reflection-availability').textContent+=' This saved response is incomplete and is not a supported answer.';
+  if(data.read_only)host.append(el('p','This context is archived. You can read reflection history. Restore it from the context overview before editing.','kcv-muted'));
+  if(!data.current_version)host.append(el('p','No reflection saved for this answer.'));
+  else host.append(el('p',`Current saved version: ${data.current_version}. Earlier versions remain personal interpretations.`));
+  data.versions.forEach(v=>{const card=el('article',undefined,'kcv-reflection-version');card.append(el('h4',`Version ${v.version}${v.version===data.current_version?' (current)':''}`),el('p',v.recorded_at,'kcv-muted'),el('div',v.body,'kcv-reflection-text'));host.append(card);});
+ }
+ function acceptedReflection(saved){
+  if(!reflectionIdentity(saved)||!recordId(saved.version_id)||!Number.isSafeInteger(saved.version)||saved.version<=0||!Number.isSafeInteger(saved.current_version)||saved.current_version<saved.version||typeof saved.recorded_at!=='string'||typeof saved.replayed!=='boolean')throw new Error('Invalid save response');
+  reflection.accepted=saved;reflection.pending=null;reflection.editing=false;reflection.conflict=false;reflection.original='';$('kcv-reflection-body').value='';$('kcv-reflection-editor').hidden=true;
+ }
+ // APEX rejects application-error JSON even when the HTTP request succeeded.
+ // Only its bounded, typed error envelope can establish a known server outcome.
+ function reflectionRequest(payload){
+  return apex.server.process('KCV_EXPLORER',payload,{dataType:'json'}).then(response=>response,(request,status)=>{
+   if(status!=='APEX'||!request||!Number.isInteger(request.status)||request.status<200||request.status>=300)throw new Error('Uncertain reflection request');
+   let data=request.responseJSON;
+   if(data===undefined&&typeof request.responseText==='string'&&request.responseText.length<=65536)data=JSON.parse(request.responseText);
+   if(!data||typeof data!=='object'||Array.isArray(data)||Object.getOwnPropertySymbols(data).length)throw new Error('Invalid reflection error');
+   const fields=Object.getOwnPropertyDescriptors(data);
+   if(Object.keys(fields).sort().join(',')!=='error,error_code,ok'||!['ok','error','error_code'].every(key=>Object.prototype.hasOwnProperty.call(fields[key],'value')))throw new Error('Invalid reflection error');
+   const code=fields.error_code.value,message=fields.error.value;
+   if(fields.ok.value!==false||!Number.isInteger(code)||typeof message!=='string'||JSON.stringify({ok:false,error:message,error_code:code}).length>65536)throw new Error('Invalid reflection error');
+   return {ok:false,error_code:code};
+  });
+ }
+ async function loadReflections(before=null,mode='read'){
+  if(!reflection.turn||!reflectionDialog.open||reflection.saving)return;
+  const sid=session,scope=scopeVersion,turn=reflection.turn.turn_id,ticket=++reflection.readTicket;
+  const pageButton=[$('kcv-reflection-earlier'),$('kcv-reflection-latest')].find(b=>b===document.activeElement);
+  reflection.loading=true;reflection.data=null;$('kcv-reflection-history').replaceChildren();reflectionStatus('Loading reflection and history');reflectionControls();
+  try{
+   const response=await reflectionRequest({x01:'reflections',x02:sid,x03:String(turn),x04:before===null?'':String(before)});
+   if(!sameScope(sid,scope)||ticket!==reflection.readTicket||!reflectionDialog.open)return;
+   if(!response||!response.ok){
+    const code=Number(response&&response.error_code);
+    if([-20100,-20130,-20240,-20241,-20248].includes(code)){denyScope();return;}
+    // A busy or failed read does not establish lost access or a failed save.
+    // Keep the same-scope draft and exact pending request for reconciliation.
+    throw new Error('Reflection history temporarily unavailable');
+   }
+   let data;try{data=reflectionPage(response.reflection);}catch(_){denyScope();return;}
+   reflection.data=data;renderReflections();
+   if(reflection.pending){const match=data.versions.find(v=>v.request_token===reflection.pending.x06);
+    if(match){if(match.body!==reflection.pending.x05||match.version!==Number(reflection.pending.x04)+1){denyScope();return;}
+     acceptedReflection({session_id:sid,answer_turn_id:turn,version_id:match.version_id,version:match.version,recorded_at:match.recorded_at,replayed:true,current_version:data.current_version});}}
+   if(reflection.accepted){const saved=reflection.accepted;reflectionStatus(`Saved as version ${saved.version}.${data.current_version>saved.version?` Current saved version is ${data.current_version}.`:''}`);}
+   else if(reflection.pending)reflectionStatus('Save outcome is still uncertain. Refresh saved history or retry this exact save. Closing cannot undo a save.');
+   else if(reflection.conflict)reflectionStatus('A newer version is saved. Read it below, then choose Continue editing my draft. Your draft has not been saved.');
+   else reflectionStatus(data.versions.length?`Loaded versions ${data.versions[0].version} to ${data.versions[data.versions.length-1].version}.${data.next_before_version?' Earlier versions are available.':' Beginning of history reached.'}`:data.current_version?'Beginning of history reached. Use Latest versions to return.':'No reflection is saved for this answer.');
+   if(mode==='edit'&&!data.read_only&&!reflection.pending&&!reflection.conflict){
+    const currentVersion=data.versions.find(v=>v.version===data.current_version);if(data.current_version&&!currentVersion){denyScope();return;}
+    beginReflection(currentVersion?currentVersion.body:'',data.current_version);
+   }
+  }catch(_){if(sameScope(sid,scope)&&ticket===reflection.readTicket&&reflectionDialog.open){
+   reflection.data=null;$('kcv-reflection-history').replaceChildren();
+   reflectionStatus(reflection.accepted?`Saved as version ${reflection.accepted.version}. Current history could not be loaded. Refresh to inspect it.`:reflection.pending?'Save outcome remains uncertain. History could not be loaded. Retry the exact save or refresh history.':'Reflection history could not be loaded. Try again or close.');
+  }}finally{if(sameScope(sid,scope)&&ticket===reflection.readTicket&&reflectionDialog.open){reflection.loading=false;reflectionControls();if(pageButton&&(document.activeElement===pageButton||document.activeElement===document.body))(pageButton.disabled?$('kcv-reflection-history-heading'):pageButton).focus();if(mode==='edit'&&reflection.editing&&!reflection.conflict&&!reflection.pending)$('kcv-reflection-body').focus();}}
+ }
+ function beginReflection(body,expected){
+  reflection.editing=true;reflection.original=body;reflection.expected=expected;reflection.accepted=null;
+  $('kcv-reflection-body').value=body;$('kcv-reflection-editor').hidden=false;$('kcv-reflection-error').textContent='';reflectionControls();$('kcv-reflection-body').focus();
+ }
+ async function saveReflection(retry=false){
+  if(!reflection.turn||reflection.saving||reflection.loading)return;
+  if(!retry){
+   if(!reflection.data||reflection.data.read_only||reflection.pending||reflection.conflict)return;
+   const body=$('kcv-reflection-body').value;if(!body.trim()||body.length>4000){$('kcv-reflection-error').textContent='Write 1 to 4,000 characters, including a non-whitespace character.';$('kcv-reflection-body').setAttribute('aria-invalid','true');$('kcv-reflection-body').focus();return;}
+   if(body===reflection.original)return;
+   reflection.pending=Object.freeze({x01:'save_reflection',x02:session,x03:String(reflection.turn.turn_id),x04:String(reflection.expected),x05:body,x06:requestToken()});
+  }
+  if(!reflection.pending)return;
+  const payload=reflection.pending,sid=session,scope=scopeVersion,ticket=++reflection.saveTicket;reflection.readTicket++;reflection.saving=true;reflectionStatus('Saving reflection');reflectionControls();
+  let reread=false;
+  try{
+   const response=await reflectionRequest(payload);
+   if(!sameScope(sid,scope)||ticket!==reflection.saveTicket||!reflectionDialog.open)return;
+   if(response&&response.ok){
+    const saved=response.saved_reflection;
+    if(saved&&!reflectionIdentity(saved)){denyScope();return;}
+    if(!saved||saved.version!==Number(payload.x04)+1)throw new Error('Uncertain save response');
+    acceptedReflection(saved);reread=true;
+   }else{
+    const code=Number(response&&response.error_code);
+    if([-20100,-20130,-20131,-20240,-20241,-20248].includes(code)){denyScope();return;}
+    if(code===-20242){reflection.pending=null;reflection.conflict=true;reread=true;}
+    else if(code===-20243){reflection.pending=null;if(reflection.data)reflection.data.read_only=true;renderReflections();reflectionStatus('This context is archived. Your draft is unsaved. Restore the context before editing.');}
+    else if([-20244,-20245].includes(code)){reflection.pending=null;reflectionStatus('This save was not accepted. Review your wording and refresh the latest history before trying again.');reflection.data=null;$('kcv-reflection-history').replaceChildren();}
+    else reflectionStatus('Save outcome is uncertain. Refresh saved history or retry this exact save. Closing cannot undo a save.');
+   }
+  }catch(_){if(sameScope(sid,scope)&&ticket===reflection.saveTicket&&reflectionDialog.open)reflectionStatus('Save outcome is uncertain. Refresh saved history or retry this exact save. Closing cannot undo a save.');}
+  finally{if(sameScope(sid,scope)&&ticket===reflection.saveTicket&&reflectionDialog.open){reflection.saving=false;reflectionControls();}}
+  if(reread&&sameScope(sid,scope)&&ticket===reflection.saveTicket&&reflectionDialog.open){await loadReflections();if(reflection.accepted&&reflectionDialog.open)$('kcv-reflection-history-heading').focus();}
+ }
+ function showReflection(turn,origin){
+  if(!personal()||!turn||turn.role!=='assistant'||!recordId(turn.turn_id))return;
+  clearReflection();reflection.turn=turn;reflection.origin=origin;reflectionDialog.showModal();$('kcv-reflection-heading').focus();loadReflections();
+ }
+ function finishReflectionClose(next=null){const origin=reflection.origin;clearReflection();if(reflectionDialog.open)reflectionDialog.close();if(origin&&origin.isConnected)origin.focus();else if(personal())$('kcv-journal-nav').focus();if(next)next();}
+ function requestReflectionClose(next=null,cancelOnly=false){
+  const dirty=reflection.editing&&$('kcv-reflection-body').value!==reflection.original;
+  const finish=()=>{if(cancelOnly){reflection.pending=null;reflection.editing=false;reflection.conflict=false;$('kcv-reflection-editor').hidden=true;$('kcv-reflection-body').value='';reflection.original='';$('kcv-reflection-confirm').hidden=true;reflectionControls();$('kcv-reflection-history-heading').focus();}else finishReflectionClose(next);};
+  if(dirty||reflection.pending||reflection.saving){reflection.afterClose=finish;$('kcv-reflection-confirm').hidden=false;$('kcv-reflection-close-notice').textContent=reflection.pending||reflection.saving?'Closing discards this page-local draft and retry details. It cannot cancel or undo a save. Reopen this answer to inspect saved history.':'Discard your unsaved wording? Saved versions will remain.';$('kcv-reflection-keep').focus();}else finish();
+ }
  function traceTab(name){root.querySelectorAll('.kcv-dialog-tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.id===`kcv-tab-${name}`)));root.querySelectorAll('.kcv-dialog-body [role="tabpanel"]').forEach(p=>p.hidden=p.id!==`kcv-trace-${name}`);}
  async function showTrace(turn,button){
   if(!session||!current||!turn||turn.role!=='assistant'||!recordId(turn.turn_id)){denyScope();return;}
@@ -279,5 +424,21 @@ document.addEventListener('DOMContentLoaded', () => {
  root.querySelectorAll('.kcv-dialog-tabs button').forEach(b=>b.addEventListener('click',()=>traceTab(b.id.replace('kcv-tab-',''))));
  root.querySelector('.kcv-dialog-tabs').addEventListener('keydown',e=>{const tabs=[...root.querySelectorAll('.kcv-dialog-tabs button')];let i=tabs.indexOf(document.activeElement);if(i<0||!['ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();i=(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[i].click();tabs[i].focus();});
  $('kcv-close-trace').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',()=>{if(dialog.open)return;clearTrace();if(trigger&&trigger.isConnected)trigger.focus();else if(personal())$('kcv-journal-nav').focus();trigger=null;});
+ $('kcv-reflection-write').addEventListener('click',()=>{if(reflection.data&&!reflection.data.read_only)beginReflection('',reflection.data.current_version);});
+ $('kcv-reflection-edit').addEventListener('click',()=>loadReflections(null,'edit'));
+ $('kcv-reflection-save').addEventListener('click',()=>saveReflection());
+ $('kcv-reflection-retry').addEventListener('click',()=>saveReflection(true));
+ $('kcv-reflection-refresh').addEventListener('click',()=>loadReflections());
+ $('kcv-reflection-earlier').addEventListener('click',()=>{if(reflection.data)loadReflections(reflection.data.next_before_version);});
+ $('kcv-reflection-latest').addEventListener('click',()=>loadReflections());
+ $('kcv-reflection-continue').addEventListener('click',()=>{if(reflection.data&&!reflection.data.read_only){reflection.expected=reflection.data.current_version;reflection.original=(reflection.data.versions.find(v=>v.version===reflection.expected)||{}).body||'';reflection.conflict=false;reflection.accepted=null;reflectionControls();reflectionStatus('Your draft is unsaved. Revise it, then deliberately save a new version.');$('kcv-reflection-body').focus();}});
+ $('kcv-reflection-body').addEventListener('input',()=>{$('kcv-reflection-body').setAttribute('aria-invalid','false');$('kcv-reflection-error').textContent='';reflectionControls();});
+ $('kcv-reflection-cancel').addEventListener('click',()=>requestReflectionClose(null,true));
+ $('kcv-reflection-close').addEventListener('click',()=>requestReflectionClose());
+ $('kcv-reflection-keep').addEventListener('click',()=>{reflection.afterClose=null;$('kcv-reflection-confirm').hidden=true;(reflection.editing&&!$('kcv-reflection-body').disabled&&!$('kcv-reflection-editor').hidden?$('kcv-reflection-body'):$('kcv-reflection-heading')).focus();});
+ $('kcv-reflection-discard').addEventListener('click',()=>{const next=reflection.afterClose;reflection.afterClose=null;if(next)next();});
+ $('kcv-reflection-evidence').addEventListener('click',()=>{const turn=reflection.turn,origin=reflection.origin;requestReflectionClose(()=>showTrace(turn,origin));});
+ reflectionDialog.addEventListener('cancel',e=>{e.preventDefault();requestReflectionClose();});
+ reflectionDialog.addEventListener('close',()=>{if(!reflectionDialog.open&&reflection.turn)finishReflectionClose();});
  const routed=apex.item('P1_SESSION_ID').getValue();refinementFields();if(routed){session=routed;call('open_personal');}else{try{session=sessionStorage.getItem(storageKey);}catch(_){}if(session)call('state');}
 });

@@ -19,7 +19,7 @@ The dev branch retains the original PDF download/hash verification and extractio
 
 The retained source identities and context relationships preserve the Alex/Casey exercises. S05 and S07 are retained following explicit review of the template footers in those public event editions. Wording and citation IDs differ from earlier screenshots and original-passage model answers. The summary dataset needs its own native SQL and model/browser acceptance; see [validation](scenario-validation.md).
 
-## Public research expansion — 23 November 2026
+## Public research expansion: 23 November 2026
 
 The prepared dataset includes all admitted references as source/version/topic/domain nodes. Sources with supplied summaries also connect to EvidencePassage nodes and can enter the chatbot's evidence packet. The [searchable catalogue](../generated/public-catalog.html) labels the coverage actually installed by this build. Catalogue-only entries have no invented passages and do not become answer evidence. The topic selector includes sources with supplied text, without claiming that extraction or summarization establishes truth.
 

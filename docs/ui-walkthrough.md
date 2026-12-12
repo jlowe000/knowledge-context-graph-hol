@@ -10,7 +10,7 @@ Use your individual application login. No OCI Console or SQL access is needed fo
 | A starting suggestion | Sample Contexts → Save as my draft | An owned draft copied from sample suggestions, with fictional personal framing cleared |
 | A guided fictional example | Sample Contexts → Explore the samples | The separate Alex/Sam/Casey experience |
 
-The [My Contexts lab](../labs/my-contexts/my-contexts.md) gives the full personal journey. The [sample lab](../labs/explore-evidence/explore-evidence.md) demonstrates a bounded topic refinement. Samples remain shared templates; personal drafts, revisions, conversations and observations are runtime data excluded from the public dataset.
+The [My Contexts lab](../labs/my-contexts/my-contexts.md) gives the full personal journey. The [sample lab](../labs/explore-evidence/explore-evidence.md) demonstrates a bounded topic refinement. Samples remain shared templates; personal drafts, revisions, conversations, observations and reflection versions are runtime data excluded from the public dataset.
 
 ## Personal journey and expected outcomes
 
@@ -21,15 +21,16 @@ The [My Contexts lab](../labs/my-contexts/my-contexts.md) gives the full persona
 | Apply | Apply the reviewed context | An immutable private revision becomes ready; public facts are unchanged |
 | Converse | Start or reopen a conversation, ask, then inspect How was this answer built? | Evidence is captured before model dispatch; citation matches link to supplied summaries |
 | Refine | Edit/save/review/apply, then choose Use the latest ready revision in the existing conversation | The conversation changes only on explicit adoption; older answers keep old context/evidence |
-| Record | Save an observation and possible next step | A revision-linked learning record, not automatic fact acceptance or model training |
+| Record a context note | Save an observation and possible next step | A revision-linked note, not automatic fact acceptance, a verified outcome or model training |
+| Reflect on an answer, optionally | Choose Reflection and history beside an owned saved answer, save your wording, then edit as a new version | Your personal interpretation stays linked to that answer; earlier versions remain visible, while the answer, evidence and adopted context are unchanged |
 | Return | Sign out/in, search the library and reopen | The same app account can continue its saved work |
 | Review saved work | Open Journal in one owned conversation, then Open saved answer evidence | Retained turns and notes stay separate; available answer evidence reopens without a new answer request |
 
 Search matches titles and saved details, optionally by local semantic similarity. Read Saved objective, Why it matched and coverage notices. All/Draft/Active/Archived filters remain owner-scoped. The [search guide](context-search.md) explains keyword fallback and why this differs from public knowledge retrieval.
 
-Archive is reversible: choose Archived, open the context and Unarchive. Delete Context is permanent and has a separate review/retry flow; only test it on disposable work. See [acceptance status](scenario-validation.md), which distinguishes native deletion from the final browser confirmation.
+Archive is reversible: choose Archived, open the context and Unarchive. Delete Context is permanent and has a separate review/retry flow; only test it on disposable work. See [acceptance status](scenario-validation.md), which identifies the actual checks and their limits.
 
-Follow the [Journal task](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) for its independent turn/note pages, unknown dates or pairings, empty/unavailable states and keyboard controls. Notes and proposed next steps are not verified outcomes. The fictional sample view has no personal Journal.
+Follow the [Journal task](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) for its independent turn/note pages, unknown dates or pairings, empty/unavailable states and keyboard controls. Notes and proposed next steps are not verified outcomes. The fictional sample view has no personal Journal or saved-answer reflection editor. Follow the [optional reflection task](../labs/my-contexts/my-contexts.md#task-7-record-an-optional-reflection-on-one-answer) for save/edit/history, conflict and uncertain-save recovery. Archived contexts are read-only. Context deletion includes all saved reflection versions; archive does not remove them.
 
 ## Explain one answer
 

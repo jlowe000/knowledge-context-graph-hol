@@ -1,0 +1,15 @@
+{
+  "capabilities": [
+    "apex_led",
+    "sql_first"
+  ],
+  "product_version": "2.3.0",
+  "required_routes": [
+    "apex_led_clean",
+    "apex_led_upgrade",
+    "sql_first_clean",
+    "sql_first_upgrade"
+  ],
+  "schema": "kce.release-requirements/v1",
+  "upgrade_from": "2.2.0"
+}

@@ -1,6 +1,6 @@
 # Prepare ADB and the APEX workspace
 
-This prepares a facilitator-managed environment for the **v2.2.0 distribution**. See the [current route results and limits](scenario-validation.md). Prepared-environment installation results do not establish positive execution of every public preparation template, new-database creation or first Java enablement/restart. Environment preparation and package acceptance remain separate results.
+This prepares a facilitator-managed environment for the **v2.3.0 package**. See [package requirements and acceptance evidence](scenario-validation.md). Prepared-environment installation results do not establish positive execution of every public preparation template, new-database creation or first Java enablement/restart. Environment preparation and package acceptance remain separate results.
 
 ## 1. Select the database and access
 

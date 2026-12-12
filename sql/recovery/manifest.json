@@ -620,6 +620,46 @@
       "migration_id": "2.2.0-release-ready",
       "path": "2.2.0-release-ready.sql",
       "sha256": "3b6033a2c614bc0b059db22257d1e1f6197ae173b2c0a2873cfdf0667d709e70"
+    },
+    {
+      "migration_id": "2.3.0-reflection-001-kcv_reflection_versions",
+      "path": "2.3.0-reflection-001-kcv_reflection_versions.sql",
+      "sha256": "ba11ca5fb6bce08f49f46d8156cc20943f7e8fbeb6e65571a19db7c3bab823df"
+    },
+    {
+      "migration_id": "2.3.0-reflection-002-kcv_reflections-package",
+      "path": "2.3.0-reflection-002-kcv_reflections-package.sql",
+      "sha256": "c93e7fbf3e78df9074dd447095e9bc03f537a9e0793d571de9e0c9752bfc5414"
+    },
+    {
+      "migration_id": "2.3.0-reflection-003-kcv_reflections-package-body",
+      "path": "2.3.0-reflection-003-kcv_reflections-package-body.sql",
+      "sha256": "49132dadf123d84990f14bc15b68e1b6a3ba0e202b22086534371b6c51dc31ab"
+    },
+    {
+      "migration_id": "2.3.0-reflection-004-kcv_context_delete-package-body",
+      "path": "2.3.0-reflection-004-kcv_context_delete-package-body.sql",
+      "sha256": "b576be8e6b1da6df047a4eb6d0a7e526b820213ef7025a3906c611493d285c29"
+    },
+    {
+      "migration_id": "2.3.0-reflection-005-kcv_apex-package-body",
+      "path": "2.3.0-reflection-005-kcv_apex-package-body.sql",
+      "sha256": "19c5abb434ec17bf9e7c617bd55064e3eb3e7fabd6523cfe2ab20704af3f1016"
+    },
+    {
+      "migration_id": "2.3.0-reflection-006-backend-ready",
+      "path": "2.3.0-reflection-006-backend-ready.sql",
+      "sha256": "b4b6a79f123f8fe5796293c1d93a9e80b42ca794a9bac61c921bc3ef00fa8bb3"
+    },
+    {
+      "migration_id": "2.3.0-reflection-007-kcv_deploy_contract-package-body",
+      "path": "2.3.0-reflection-007-kcv_deploy_contract-package-body.sql",
+      "sha256": "893d49656f6472a9ec2c41b88ace115ccbbb2ed0a596bf6a9794dd8fee23090f"
+    },
+    {
+      "migration_id": "2.3.0-reflection-ready",
+      "path": "2.3.0-reflection-ready.sql",
+      "sha256": "d6257b229fd84cfc807353fee7c199f44d6c97ce1d4284b1004a6435ca41cdb8"
     }
   ]
 }

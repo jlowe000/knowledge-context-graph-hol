@@ -1,10 +1,29 @@
 # Release validation status
 
-## Version 2.2.0 distribution — current route evidence
+## v2.3.0 requirements and matching acceptance evidence
 
-As of **4 December 2026**, all four functional installation routes have recorded passing results within the limits below. Publication of this distribution was approved on **5 December 2026**. The [v2.2 path record](../db/verification/release-v2.2-paths-validation.json) identifies the assessed artifacts and execution forms; the [manifest](../release-manifest.json) and [provenance](../release-provenance.json) identify the prepared distribution. These recorded route results do not establish every installation UI path or human learning.
+The packaged [v2.3 requirements record](../db/verification/release-v2.3-paths-validation.json) identifies the supported capabilities, route families and upgrade origin. In the explicit-input distribution it is immutable build input, not observed passes or publication approval. For the exact package, obtain the acceptance record and limits from its publisher or facilitator. Use the source commit and artifact hashes in the package manifest/provenance to identify it. A branch update, displayed version or requirements file alone is not acceptance. Do not edit a packaged requirements file to record a new result.
 
-| Route | Starting point | Current result | Execution and limit |
+For a release-branch distribution, use the [release commit history](https://github.com/jlowe000/knowledge-context-graph-hol/commits/release/) to locate the exact distribution commit you obtained. Its publication message should identify the accepted candidate/source and give a concise route-result summary and limits. Match that identity to the package manifest/provenance before relying on the summary; a newer branch head or an older successful release is not evidence for different bytes. A new GitHub Release or tag is not assumed. If the identity or results are missing, follow [Need Help](../labs/need-help/need-help.md) and ask the publisher or facilitator, or raise a non-secret [repository issue](https://github.com/jlowe000/knowledge-context-graph-hol/issues). Keep private targets, credentials and raw learner data out of public reports.
+
+| Required route | Supported starting point | Evidence needed for the exact package |
+| --- | --- | --- |
+| APEX-led clean | Empty prepared owner/workspace | Actual ZIP import, Supporting Objects Install, setup/readiness and learner checks |
+| APEX-led upgrade | Populated published v2.2.0 | Same-app replacement, Supporting Objects Upgrade, readiness and preserved work |
+| SQL-first clean | Empty prepared password-enabled owner or separately authorised owner SQL client | Schema/app/binding transport, setup/readiness and learner checks, identifying the actual client and complete-file or numbered-parts form |
+| SQL-first upgrade | Populated published v2.2.0 | Same-ID upgrade, readiness, repeat behavior and preserved work, identifying the actual client and execution form |
+
+Each route must expose Journal and **Reflection and history** from the installed application. Check saved-answer evidence reopening without a new model request and optional reflection save/edit/reopen with immutable earlier versions. Compare original answers, evidence, adopted context and the stated saved-work baseline. Shared learner checks cover ordinary navigation, optional skip, empty/history states, keyboard/focus, inert text, another account's denied access and safe recovery. These finite checks are distinct from human learning, performance or accessibility certification.
+
+The v2.3 source feature has prior native and authenticated checks, but those do not establish installation of new distribution bytes. The earlier large single-block SQL-first installer failed with `ORA-04036`. A later successful source Liquibase installation did not turn that attempt into a pass. The successor packaged transport needs its own observed clean/upgrade results. SQLcl execution does not prove the Database Actions UI, and native payload execution does not prove an App Builder wizard's completion.
+
+Keep package generation, observed installation, product use and publication authority separate. Any assisted recovery must retain its original failure and exact final verification rather than being described as uninterrupted success. Current v2.3 live route results are supplied separately; the historical results below retain their own versions and artifact scope.
+
+## Historical version 2.2.0 observations: 4 December 2026
+
+As of **4 December 2026**, all four functional installation routes had recorded passing results within the limits below for the artifacts identified in the [historical v2.2 path record](https://github.com/jlowe000/knowledge-context-graph-hol/blob/v2.2.0/db/verification/release-v2.2-paths-validation.json). At that checkpoint publication approval had not yet been granted; subsequent publication does not broaden the observed testing scope. These dated results do not accept a newly generated package, every installation UI path or human learning. The historical account below is retained separately from this package's requirements and external acceptance.
+
+| Route | Starting point | Historical result | Execution and limit |
 | --- | --- | --- | --- |
 | APEX-led clean | Empty prepared schema-only owner/workspace | Functional installation, guided setup and bounded learner checks passed with assisted reconciliation | Actual ZIP import and Supporting Objects dispatch; original terminal wizard completion was not observed |
 | APEX-led upgrade | Populated published v2.1.0 | Same-app upgrade and bounded saved-work preservation passed with assisted reconciliation | Actual ZIP replacement and Supporting Objects upgrade, followed by one explicit re-enablement; terminal wizard success was not observed |
@@ -37,9 +56,9 @@ The actual application transport was the complete target-filled script, includin
 
 Each completed route confirmed **Journal** in an owned conversation and reopened that conversation's saved answer evidence without generating another answer. The focused [Journal behavior checks](../labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) retain their own scope for separate turn/note ordering, missing dates/pairings, pagination, empty/unavailable states and access restrictions; the installation smoke checks do not re-establish every behavior.
 
-Exact package/native/source identities, actual execution forms, selected comparisons, failed attempts and remaining limits belong to the path record. Use the supplied manifest and provenance with that record to check the exact source and artifact identities of the package you received. The protected-installation comparisons passed within their recorded fingerprint scope. Prepared-environment results do not establish new-database provisioning, every public administrator template, first Java enablement/restart, universal preservation/isolation, query performance, accessibility or human learning. Local tests and native artifact generation are separate evidence.
+Exact historical package/native/source identities, actual execution forms, selected comparisons, failed attempts and remaining limits belong to the tagged historical path record. At the recorded checkpoint final package review was still required before package acceptance. The protected-installation comparisons passed within their recorded fingerprint scope. Prepared-environment results do not establish new-database provisioning, every public administrator template, first Java enablement/restart, universal preservation/isolation, query performance, accessibility or human learning. Local tests and native artifact generation are separate evidence.
 
-Direct upgrade is from v2.1.0 only. Older installations use the [published bridges](installation-paths.md#choose-the-experience-and-starting-state) with matching versioned files. Publication approval is recorded separately from route test results.
+Direct upgrade is from v2.1.0 only. Older installations use the [published bridges](installation-paths.md#choose-the-experience-and-starting-state) with matching versioned files. An installation result does not itself grant publication authority.
 
 ## Historical version 2.1.0 distribution
 
@@ -99,7 +118,7 @@ No new cloud database or model call is implied by packaging this release. The op
 
 The app-user route assumes a facilitator-provided URL/login and does not require deployment work. The developer-learning route follows the data/model, SPARQL evidence tool, supplied scenario API and APEX deployment artifacts. These new learning-path documents have packaging/link checks; they still need a first-time reader walkthrough against the release summary dataset. The build-your-own adaptation journey is documented separately on dev.
 
-## Public catalogue expansion — 23 November 2026
+## Public catalogue expansion: 23 November 2026
 
 Anonymous source checks and the explicit [public-source classification rules](../references/public-source-policy.json) govern the distributable corpus. The graph includes references admitted by verification or manual public classification. Readable added research supplies locally extracted passages on dev and selected attributed editorial summaries on release; items without supplied text remain discovery nodes. S05 and S07 are retained following explicit user review of their public event editions and template footers. Detailed source conflicts remain outside the public repository. The [catalogue guide](public-research-catalog.md) explains the evidence boundary and includes SQL/SPARQL queries.
 
@@ -110,13 +129,13 @@ The expanded Worksheet loader uses bounded PL/SQL batches, progress messages and
 Manual public classification does not turn a failed access test into a success. Catalogue-only references with unverified access retain their error, decision rule and a clearly labelled metadata hash; they do not supply chatbot evidence. Conflict decisions and the separate `to_be_reviewed` array stay outside the Git repositories.
 
 
-## Content pipeline acceptance — 23 November 2026
+## Content pipeline acceptance: 23 November 2026
 
 All 825 added references were attempted. Dev contains 17,099 passages in total; release contains 762 attributed summaries across 754 sources. The other 80 release references remain catalogue only. The full 49-test suite passed, followed by three new Worksheet-part tests and a repeat of release validation: 52 distinct local tests passed. The six release SQL parts are each below 2 MB and reproduce the complete loader's SQL units exactly. Source hashes, actual locators, graph-scoped retrieval eligibility and publication separation are checked locally.
 
 See the [content-build validation record](../references/content-pipeline-validation.json) and [ingestion coverage](../references/content-ingestion-checks.json). No deployment occurred during that content build. Subsequent native GitHub loading and queries passed as recorded below. The application export was subsequently regenerated; that packaging step alone is not a model or browser pass. Fallback SQL-batch execution and live acceptance are recorded separately from the original content build.
 
-## GitHub summary-dataset native acceptance — 23 November 2026
+## GitHub summary-dataset native acceptance: 23 November 2026
 
 The summary package passed native SQL acceptance on the existing temporary ADB Serverless instance using published dev code/data commit `6eb868ee732f0ca3a0d8a6f9e68f838590d77b47`. The [sanitized run record](../references/github-dataset-validation.json) pins manifest SHA-256 `dae8efdcd9e99874c8dfc3d9a3ccaf4a861f76b3b5442f71f075a6d9b64ef8ad` and distinguishes that tested commit from later documentation-only commits.
 
@@ -124,7 +143,7 @@ The importer, source tools, scenario and APEX backend packages compiled without 
 
 JAVAVM was VALID, DBMS_CRYPTO/DBMS_LOCK execution grants were applied, and the download needed no network ACL changes with ROUTE_OUTBOUND_CONNECTIONS unset. The database reported version 23.26.4.1.0 and APEX 26.1.6. Version inspection is not a UI test. No GenAI inference or browser flow was run with this expanded summary dataset. Interrupted loading, fallback SQL batches, the fresh learner deployment and execution from a promoted release commit remain untested in this acceptance. This result does not itself promote or push release.
 
-## Expanded summaries: real-model and APEX acceptance — 23 November 2026
+## Expanded summaries: real-model and APEX acceptance: 23 November 2026
 
 The subsequent [sanitized acceptance record](../references/expanded-ui-validation.json) identifies the tested export, JavaScript, CSS, provenance package and dataset manifest by SHA-256, with text line endings normalized to match Git. Four real model calls completed: one native Casey question and three signed-in application answers. This run used the existing temporary Serverless instance and did not promote release.
 

@@ -1,60 +1,138 @@
 {
-  "recorded_date": "2026-12-03",
-  "product_version": "2.2.0",
-  "application_source_sha256": "82c584e4e19ccc3bd72d6298bbf1e97cf20864094dd907c6e87c02352f0bd98e",
-  "export_sql_sha256": "efce28ff040e324faabccd761103bfdaa7e5eded9fefbe385a7a802a138d98f6",
-  "engine_import_export_verified": true,
-  "schema_ready_marker": "2.2.0-release-ready",
+  "application_source_sha256": "f441300c646d0edeecbe1537ee733d8c4a4dcd4c14e66bf674fa43fc5152e9bc",
+  "artifact_derivation": {
+    "apexlang_zip_sha256": "cb960c16168113640bf5d32210fe47f979eb67295476f4a300d89dde4d74d2f7",
+    "canonical_manifest_sha256": "7f86f08f75d719a210df25fb0ccbacf70accdf370863ddce5f66483c47624bc6",
+    "derived_sql_sha256": "de5b5950603f6808af30481dcc80e6d8deaf22711e36fd605f9c5871537dac30",
+    "field_categories": [
+      "workspace_default",
+      "schema_default",
+      "schema_fallback",
+      "alias_fallback",
+      "exporter_header",
+      "required_context_preflight",
+      "canonical_upgrade_driver_asset"
+    ],
+    "native_bytes_preserved_except_declared_edits": true,
+    "omitted_asset": {
+      "bytes": 6758961,
+      "component_id": "18060300107028929",
+      "executable_bytes": 6758959,
+      "executable_sha256": "bb5e1734037da619f167717663c4df3f0c1a5b1e999c6072ac6ae011a29166fd",
+      "file_name": "kcv-upgrade-driver-70863ffde900f08c3d569ece6e62c5d0c4e4aec13be82b34d1009543fb86ec58.bin",
+      "mime_type": "application/octet-stream",
+      "path": "shared-components/static-files/kcv-upgrade-driver-70863ffde900f08c3d569ece6e62c5d0c4e4aec13be82b34d1009543fb86ec58.bin",
+      "route": "upgrade",
+      "section_bytes": 16482157,
+      "section_sha256": "66bb3e963d559ad3309b9024682782da9d01440bcf9bd54732f3d1340f3894f3",
+      "sha256": "70863ffde900f08c3d569ece6e62c5d0c4e4aec13be82b34d1009543fb86ec58",
+      "sqlcl_delimiter_bytes": 2
+    },
+    "raw_sql_sha256": "3d511b7d5fc8088ef1d1350923d4f13d8b389fcc26f65353192953d282ff4dd4",
+    "retained_runtime_assets": {
+      "attribution/LICENSE.txt": {
+        "bytes": 1067,
+        "mime_type": "text/plain",
+        "sha256": "e4cefa89c8f5d72b84f62cc81e5ff31e0e945bbc0df24b25349b685596671dd8"
+      },
+      "attribution/NOTICE.md": {
+        "bytes": 5579,
+        "mime_type": "text/plain",
+        "sha256": "e8ccb4cb73b4659f25d269a7b5fc7ae251168460b3c7ddcd12eaca780bfa7714"
+      },
+      "attribution/third-party/connormcd-misc-scripts/LICENSE.txt": {
+        "bytes": 11357,
+        "mime_type": "text/plain",
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+      },
+      "attribution/third-party/connormcd-misc-scripts/README.md": {
+        "bytes": 3893,
+        "mime_type": "text/plain",
+        "sha256": "6701c2fb2727453a777b846c2193d24269ee8b3ed1c5365f3c69a199c43d745a"
+      },
+      "attribution/third-party/context-search-model/README.md": {
+        "bytes": 1859,
+        "mime_type": "text/plain",
+        "sha256": "91067fcde8e9df4a50303b8a43120f5f8c61be011607ae4c6c9a79323c809a3e"
+      },
+      "attribution/third-party/font-apex/LICENSE.txt": {
+        "bytes": 5398,
+        "mime_type": "text/plain",
+        "sha256": "4b68767f618e57459a3029f9e88bb0d595232e00d2cd320c543514537017e69a"
+      },
+      "attribution/third-party/font-apex/README.md": {
+        "bytes": 2022,
+        "mime_type": "text/plain",
+        "sha256": "bad1518d7c8d43b3be5f5bb02b5442d5bfddfd7cf15afdfe8ac5e4580021782b"
+      },
+      "attribution/third-party/oracle-livelabs/LICENSE.txt": {
+        "bytes": 1839,
+        "mime_type": "text/plain",
+        "sha256": "0c108c95deab23308748ad89bc61255e38424a94c07ad949fdb009edef0255c7"
+      },
+      "attribution/third-party/oracle-livelabs/README.md": {
+        "bytes": 1993,
+        "mime_type": "text/plain",
+        "sha256": "0b852b45f455d080220c41f85f35645270edc638c9f6db39b08c160361ff14cd"
+      },
+      "explorer.css": {
+        "bytes": 9432,
+        "mime_type": "text/css",
+        "sha256": "0562f0f1eda201e5409dbbf64e39615f133c102d2a48fa920a6f96608f5d190d"
+      },
+      "explorer.js": {
+        "bytes": 62079,
+        "mime_type": "application/javascript",
+        "sha256": "59572c65bd8a49af95daec9b45c95b76db26c020f89a821eb109ff34f80f8d62"
+      },
+      "icons/app-icon-144-rounded.png": {
+        "bytes": 4938,
+        "mime_type": "image/png",
+        "sha256": "e64510ad018f19d3b4fa1b6c69fde8f360b70cc293c5e0b4be11d7ccf8782413"
+      },
+      "icons/app-icon-192.png": {
+        "bytes": 6299,
+        "mime_type": "image/png",
+        "sha256": "2bd0bd59d22963217f1d004b4a58acfe26cc817423520d581b1a8fbb183e9b26"
+      },
+      "icons/app-icon-256-rounded.png": {
+        "bytes": 9330,
+        "mime_type": "image/png",
+        "sha256": "aa44a3286bd0332056ccd2aa024ede403aada4e1a969db6ff041d1f02daa0330"
+      },
+      "icons/app-icon-32.png": {
+        "bytes": 866,
+        "mime_type": "image/png",
+        "sha256": "f5ec8aebab70584f41bea872e01d861ff9b9be7ca71c8d7320447dc895c624e9"
+      },
+      "icons/app-icon-512.png": {
+        "bytes": 21140,
+        "mime_type": "image/png",
+        "sha256": "e9bf5c145ecae5e30595661dc65fba04ebb77092905abd559905bc65b471cdc7"
+      }
+    },
+    "transform": "apex-sql-first-runtime/v1.0.0"
+  },
   "engine": {
     "apex": "26.1.6",
-    "sqlcl": "26.3.1.301.1413",
     "format": "APPLICATION_SOURCE",
+    "sqlcl": "26.3.1.301.1413",
     "supporting_objects_exported": false
   },
-  "verification_scope": "Both native formats originate from the same isolated version 2.2.0 build. Native application-only import and exports passed with Supporting Objects execution disabled and the backend empty. The ready marker identifies the required schema contract, not achieved backend readiness. Four package installation routes remain pending.",
-  "native_import": {
-    "application_only": true,
-    "supporting_objects_executed": false,
-    "empty_target_schema_before_and_after": true,
-    "pages": 11,
-    "owned_static_assets": 16,
-    "declared_application_version": "2.2.0"
-  },
+  "engine_import_export_verified": true,
+  "export_sql_sha256": "de5b5950603f6808af30481dcc80e6d8deaf22711e36fd605f9c5871537dac30",
+  "product_version": "2.3.0",
   "public_artifact_review": {
-    "independent_review": "source manager",
-    "finite_sensitive_pattern_findings": 0,
-    "runtime_table_dml": 0,
-    "all_embedded_assets_match_authored_source": true,
-    "embedded_assets": 16,
-    "pages": [
-      0,
-      1,
-      10,
-      11,
-      12,
-      13,
-      14,
-      15,
-      900,
-      901,
-      9999
-    ],
-    "metadata_policy": "Unmodified native SQL retains generic isolated test-owner and numeric source IDs; supplied Worksheet wrappers override target identity. No private endpoint, credential, workspace account or learner rows are included.",
-    "scope_limit": "Finite known-pattern and canonical-byte review; not exhaustive secret detection."
+    "derivation_profile": "apex-sql-first-runtime/v1.0.0",
+    "derived_native_installation_verified": false,
+    "installer_only_assets_omitted": 1,
+    "metadata_policy": "Private workspace, schema and alias defaults and exporter attribution are removed by the declared transform. Explicit installation context is required. Native opaque application/component IDs and generated file versions, SCN and page component maps are retained; they are not deployment target bindings.",
+    "native_compilation_verified": false,
+    "raw_export_is_public_artifact": false,
+    "retained_runtime_assets": 16,
+    "status": "passed"
   },
-  "prior_receipt": {
-    "product_version": "2.1.0",
-    "sha256": "8a4a05c66f645ca124b9c051442784c7ff1e4f4a7f3d3489644a1f928973e745",
-    "retained_in_git_history": true,
-    "source_commit": "4a43029c671088ffc15345fd1c73de88594314c7"
-  },
-  "related_acceptance_records": [
-    "db/verification/release-v2.2-paths-validation.json",
-    "apex/apexlang-export-validation.json"
-  ],
-  "known_limitations": [
-    "Four actual installation/upgrade route acceptances remain pending.",
-    "Native validation retains the existing deprecated regionBody slot warning.",
-    "Prepared-environment tests do not cover newly provisioned ADB or first Java enablement/restart."
-  ]
+  "schema_ready_marker": "2.3.0-reflection-ready",
+  "source_commit": "c6d2a0f15e791742c07ef60f49edf60186ef649e",
+  "verification_scope": "The complete paired native exports from the reviewed application remain retained and independently checked. The complete APEX archive retains all seventeen static assets. This SQL-first runtime derivative omits only the canonical installer driver asset and preserves all sixteen runtime assets and every other byte of the accepted installation-context derivative. Non-static definitions retain the prior reviewed comparison against the public export. Native export and archive validation observations are unchanged. This new runtime SQL and its generated wrappers have not been imported or successfully parsed in a database."
 }

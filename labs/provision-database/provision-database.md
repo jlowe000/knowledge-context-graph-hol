@@ -76,5 +76,5 @@ You have an OCI account authorized to create a lab database or an administrator 
 
 ## Acknowledgements
 
-- **Author** — Jason Lowe, standalone adaptation
-- **Last Updated** — November 2026
+- **Author**: Jason Lowe, standalone adaptation
+- **Last Updated**: November 2026

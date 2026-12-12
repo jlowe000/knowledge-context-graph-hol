@@ -1,6 +1,6 @@
-# Knowledge Context Explorer — use it and understand it
+# Knowledge Context Explorer: use it and understand it
 
-This is the **v2.2.0 distribution**, approved for publication and adding a read-only Journal for a saved personal conversation. Review the [current route results and limits](docs/scenario-validation.md) and artifact-specific [v2.2 path record](db/verification/release-v2.2-paths-validation.json) before choosing an installation route. Each installation requires its own configuration, verification and explicit enablement before learner access.
+This **v2.3.0 package** adds optional personal reflections beside saved answers, with retained version history. Journal lets you revisit one saved personal conversation and its evidence. Start with the [package requirements](db/verification/release-v2.3-paths-validation.json) and [acceptance-evidence guide](docs/scenario-validation.md). Package contents and requirements do not establish observed installation results or publication approval; obtain the matching acceptance record and limits separately from the publisher or facilitator.
 
 | Your goal | Start here | What you need |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ This is the **v2.2.0 distribution**, approved for publication and adding a read-
 | Understand the supplied collection as a developer | [Developer learning lab](labs/understand-collection/understand-collection.md) | A deployed sample and authorised owner Worksheet access |
 | Install through App Builder | [APEX-led clean installation](docs/apex-led-installation.md) | A prepared supported ADB/workspace and application ZIP |
 | Install using Database Actions | [SQL-first clean installation](docs/fresh-serverless-deployment.md) | Administrator and project-owner Worksheet access |
-| Upgrade a supported v2.1.0 installation | [Choose the upgrade route](docs/installation-paths.md) | Existing identities, saved work, maintenance window and recovery preparation |
+| Upgrade a supported v2.2.0 installation | [Choose the upgrade route](docs/installation-paths.md) | Existing identities, saved work, maintenance window and recovery preparation |
 | Build your own adaptation | [DEV-led guide on dev](https://github.com/jlowe000/knowledge-context-graph-hol/blob/dev/docs/build-your-own.md) | The separate source, migration and build environment |
 
 **Using an existing app needs no OCI account, database login, SQL or local tooling.** Choose [your learning path](docs/learning-paths.md). Release is for app users and developers learning this supplied collection; dev is for changing its implementation.
@@ -25,7 +25,7 @@ Choose [clean installation or upgrade within the intended experience](docs/insta
 
 ## What you can experience
 
-Create an owned context or explore a fictional sample. Ask a question, inspect connected sources and answer lineage, refine your objective or learning focus, and record a note or proposed next step. Save multiple conversations, explicitly adopt revised context and reopen historical evidence after signing in again. In an owned conversation, [Journal](labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) lets you review saved turns and notes without generating another answer. Local semantic search is optional; the app labels keyword-only matching when its embedding model is unavailable.
+Create an owned context or explore a fictional sample. Ask a question, inspect connected sources and answer lineage, refine your objective or learning focus, and record a note or proposed next step. Save multiple conversations, explicitly adopt revised context and reopen historical evidence after signing in again. In an owned conversation, [Journal](labs/my-contexts/my-contexts.md#task-6-review-one-conversation-in-journal) lets you review saved turns and notes without generating another answer. Choose **Reflection and history** beside a saved answer to record your own interpretation, edit it as a new version and revisit earlier wording. This is optional and does not change the answer, its evidence or the conversation's adopted context. Context-level Observations remain separate notes and proposed next steps. Local semantic search is optional; the app labels keyword-only matching when its embedding model is unavailable.
 
 Developers can inspect the source/version/evidence model, follow native SPARQL retrieval and exercise the SQL APIs. The [architecture](docs/architecture.md) explains how APEXlang, SQL/PLSQL, the graph and model calls fit together.
 
@@ -40,7 +40,7 @@ The [dataset](docs/release-dataset.md) contains attributed editorial summaries, 
 
 ## Validation and limitations
 
-The [validation guide](docs/scenario-validation.md) identifies current functional route results, actual execution clients and remaining UI limits. SQLcl execution does not establish a Database Actions walkthrough. Historical v2.1 and v2.0 results retain their own artifact scope. Confirm the exact package, active collection, readiness and search mode; import success or a displayed version alone does not verify the learner experience.
+The [validation guide](docs/scenario-validation.md) explains the required installation routes, matching external acceptance evidence and historical results. SQLcl execution does not establish a Database Actions walkthrough. Historical v2.2, v2.1 and v2.0 results retain their own artifact scope. Confirm the exact package, active collection, readiness and search mode; import success or a displayed version alone does not verify the learner experience.
 
 New-database provisioning, first Java enablement/restart, performance, accessibility and human learning require their own evidence; they are not established by preparing these guides. Finite privacy checks do not prove every platform log excludes private input. If a bare context-overview link fails after sign-in, open **My Contexts** and select the context again. See [recovery](docs/deployment-recovery.md) before retrying interrupted work.
 

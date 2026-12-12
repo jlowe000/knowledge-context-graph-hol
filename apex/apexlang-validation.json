@@ -1,39 +1,29 @@
 {
+  "application_source_sha256": "f441300c646d0edeecbe1537ee733d8c4a4dcd4c14e66bf674fa43fc5152e9bc",
+  "archive_sha256": "cb960c16168113640bf5d32210fe47f979eb67295476f4a300d89dde4d74d2f7",
+  "canonical_supporting_manifest_sha256": "7f86f08f75d719a210df25fb0ccbacf70accdf370863ddce5f66483c47624bc6",
   "format_version": 1,
-  "recorded_date": "2026-12-03",
-  "product_version": "2.2.0",
-  "declared_application_version": "2.2.0",
-  "archive_sha256": "75901aa9acdd252d94fa6a114fb8d56e1d9efb2ae511881f8eb80776cb4d7e5c",
-  "application_source_sha256": "82c584e4e19ccc3bd72d6298bbf1e97cf20864094dd907c6e87c02352f0bd98e",
-  "schema_manifest_sha256": "608156b7c99c8ce2286348a0a861ade777c0ed00f960fa1fb0da7c1487b0c539",
-  "canonical_supporting_manifest_sha256": "61dcd87ec0907b1bf0ac33486dc2ea27fb73189319c5c9b3c3fcc43515d5b711",
   "native_export": {
-    "status": "passed",
-    "format": "APEXLANG",
     "apex_version": "26.1.6",
-    "supporting_objects_exported": true,
-    "scope": "Same isolated build as the definition-only SQL; Supporting Objects execution disabled and backend empty."
+    "format": "APEXLANG",
+    "status": "passed",
+    "verification_basis": "Current successful guarded paired export, independently checked complete formats and native component content."
   },
   "native_zip_validation": {
-    "status": "passed",
-    "archive_sha256": "75901aa9acdd252d94fa6a114fb8d56e1d9efb2ae511881f8eb80776cb4d7e5c",
-    "apex_version": "26.1.6"
+    "apex_version": "26.1.6",
+    "apexlang_schema_version": "26.1.0",
+    "archive_sha256": "cb960c16168113640bf5d32210fe47f979eb67295476f4a300d89dde4d74d2f7",
+    "database_connection_used": false,
+    "method": "SQLcl /nolog apex validate on the exact sanitized application tree, independently verified byte-identical to this archive.",
+    "status": "passed"
   },
+  "product_version": "2.3.0",
+  "schema_manifest_sha256": "856037955c8cbc595bd02101f78ee130bfe87a85b4d0b542d695e3d22a9e7c5f",
+  "scope": "Current native pair, canonical content, portable metadata and native format validation passed. The tested application payload is unchanged; this new archive has not been imported or run as an installation route. Package preparation is not publication or deployment acceptance.",
   "security_review": {
-    "status": "passed",
-    "independent_review": "source manager",
     "private_deployment_metadata": false,
-    "native_metadata": "Source application ID only; importer selects target. Generic application declaration alias normalized by the reviewed packager. No workspace, owner, salts or connection settings retained.",
-    "canonical_supporting_roundtrip": true,
-    "maintained_assets_matched": 16,
-    "finite_sensitive_pattern_findings": 0,
-    "runtime_rows_included": false,
-    "scope_limit": "Finite known-pattern and canonical-byte review; not exhaustive secret detection."
+    "scope": "Explicit portable alias and source-app-ID-only deployment metadata. All canonical scripts and seventeen assets are exact. Forty-five of the 47 archive members are byte-identical to the tested corrected archive. The two differences are the retained native source app ID and native declaration quotes and whitespace.",
+    "status": "passed"
   },
-  "deployment_acceptance": "pending four-route release package checks",
-  "publication_approved": false,
-  "known_limitations": [
-    "Native validation retains the existing deprecated regionBody slot warning.",
-    "Native validation and canonical roundtrip do not establish App Builder installation, SQL-first deployment, model connectivity or learner acceptance."
-  ]
+  "source_commit": "c6d2a0f15e791742c07ef60f49edf60186ef649e"
 }

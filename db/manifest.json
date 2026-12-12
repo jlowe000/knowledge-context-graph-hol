@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "target_product_version": "2.2.0",
+  "target_product_version": "2.3.0",
   "status": "unreleased-apex-led-candidate",
   "baseline_product_version": "1.0.0",
   "baseline_source_commit": "cb4608c8b594d73e3908a63561cc963d386e52f8",
@@ -1938,6 +1938,133 @@
       "verification_sha256": "15140f5455b404a5dbe684c081f3f30a0bb4ab7c5c01297c337d5756402d9059",
       "supersedes": [
         "2.2.0-release-001-backend-ready"
+      ],
+      "retirement_guards": [
+        "2.0.0-c3-unaccepted-suffix",
+        "2.1.0-apl-unaccepted-index-verifier"
+      ]
+    },
+    {
+      "id": "2.3.0-reflection-001-kcv_reflection_versions",
+      "group": "feature",
+      "version": "2.3.0",
+      "payload": "db/changes/2.3.0-reflection/2.3.0-reflection-001-kcv_reflection_versions.sql",
+      "verification": "db/changes/2.3.0-reflection/2.3.0-reflection-001-kcv_reflection_versions.verify.sql",
+      "depends_on": [
+        "2.2.0-release-ready"
+      ],
+      "payload_sha256": "0ce5763fc0121bb0869464f63ef7e954ea5bf579b9aac1bca6562ad7c4936bc0",
+      "verification_sha256": "e5b05a35fbb708b11e53ec50cddd4e403aa0d5ecf89085a7d1242c8858ec7991",
+      "source_path": "sql/extensions/26_reflection_objects.sql",
+      "source_unit": 0
+    },
+    {
+      "id": "2.3.0-reflection-002-kcv_reflections-package",
+      "group": "feature",
+      "version": "2.3.0",
+      "payload": "db/changes/2.3.0-reflection/2.3.0-reflection-002-kcv_reflections-package.sql",
+      "verification": "db/changes/2.3.0-reflection/2.3.0-reflection-002-kcv_reflections-package.verify.sql",
+      "depends_on": [
+        "2.3.0-reflection-001-kcv_reflection_versions"
+      ],
+      "payload_sha256": "3cbde8f05021c9dba508845835981c947b5ec08785e73b35fe9526802251dbbc",
+      "verification_sha256": "7c9516a7df12e845894e589d8931fb6a63162c014b368caf5ded7e7697fd5ae3",
+      "source_path": "sql/extensions/27_reflection_api.sql",
+      "source_unit": 0
+    },
+    {
+      "id": "2.3.0-reflection-003-kcv_reflections-package-body",
+      "group": "feature",
+      "version": "2.3.0",
+      "payload": "db/changes/2.3.0-reflection/2.3.0-reflection-003-kcv_reflections-package-body.sql",
+      "verification": "db/changes/2.3.0-reflection/2.3.0-reflection-003-kcv_reflections-package-body.verify.sql",
+      "depends_on": [
+        "2.3.0-reflection-002-kcv_reflections-package"
+      ],
+      "payload_sha256": "c1d635e8309fe1ca6db7caf4ee32f8598d5536fbbb600219fb85a7c001462491",
+      "verification_sha256": "9d1d7a4259dcfeeaa79cc8a9af7db6178e2272c8264a412084d434f319525644",
+      "source_path": "sql/extensions/27_reflection_api.sql",
+      "source_unit": 1
+    },
+    {
+      "id": "2.3.0-reflection-004-kcv_context_delete-package-body",
+      "group": "feature",
+      "version": "2.3.0",
+      "payload": "db/changes/2.3.0-reflection/2.3.0-reflection-004-kcv_context_delete-package-body.sql",
+      "verification": "db/changes/2.3.0-reflection/2.3.0-reflection-004-kcv_context_delete-package-body.verify.sql",
+      "depends_on": [
+        "2.3.0-reflection-003-kcv_reflections-package-body"
+      ],
+      "payload_sha256": "33523939ba3e7c1647d5208902c7dd9c60ae1e35dbed49c45b4a61d147bcc0ba",
+      "verification_sha256": "6a29869c7095396c549db0f4c3debd5b58728c76cf4a059a66423ffb77bd2eea",
+      "source_path": "sql/extensions/19_context_delete.sql",
+      "source_unit": 1,
+      "supersedes": [
+        "2.0.0-c3-r5-007-kcv_context_delete-package-body"
+      ]
+    },
+    {
+      "id": "2.3.0-reflection-005-kcv_apex-package-body",
+      "group": "feature",
+      "version": "2.3.0",
+      "payload": "db/changes/2.3.0-reflection/2.3.0-reflection-005-kcv_apex-package-body.sql",
+      "verification": "db/changes/2.3.0-reflection/2.3.0-reflection-005-kcv_apex-package-body.verify.sql",
+      "depends_on": [
+        "2.3.0-reflection-004-kcv_context_delete-package-body"
+      ],
+      "payload_sha256": "0eacf6122cb0810c9607287d8218d5ca2a9c1bdde5017dfa63a761b7a4169157",
+      "verification_sha256": "3c5b420d9473ed1019d8064a4a35c7e3c84baae5d1b4ab7cd5da416fb4251da1",
+      "source_path": "sql/extensions/05_apex_api.sql",
+      "source_unit": 1,
+      "supersedes": [
+        "2.0.0-c3-r3-003-kcv_apex-package-body"
+      ]
+    },
+    {
+      "id": "2.3.0-reflection-006-backend-ready",
+      "group": "feature",
+      "version": "2.3.0",
+      "payload": "db/changes/2.3.0-reflection/2.3.0-reflection-006-backend-ready.sql",
+      "verification": "db/changes/2.3.0-reflection/2.3.0-reflection-006-backend-ready.verify.sql",
+      "depends_on": [
+        "2.3.0-reflection-005-kcv_apex-package-body"
+      ],
+      "payload_sha256": "b85110b107629d057c80fea4dccba2bcfd7ae2706cf9e35b7f9b4d532bd16ccb",
+      "verification_sha256": "30d5801e33a0314fd2ad2e118e00ac694f1670adb3ac41c25236933d1bce5daa",
+      "supersedes": [
+        "2.2.0-release-ready"
+      ]
+    },
+    {
+      "id": "2.3.0-reflection-007-kcv_deploy_contract-package-body",
+      "group": "feature",
+      "version": "2.3.0",
+      "payload": "db/changes/2.3.0-reflection/2.3.0-reflection-007-kcv_deploy_contract-package-body.sql",
+      "verification": "db/changes/2.3.0-reflection/2.3.0-reflection-007-kcv_deploy_contract-package-body.verify.sql",
+      "depends_on": [
+        "2.3.0-reflection-006-backend-ready"
+      ],
+      "payload_sha256": "0a455eb01df47144a659ca1f1150937fd369fa592ca526aea865811ea6949142",
+      "verification_sha256": "a3c6e55233f979d5a85b1ae144a2232a57c1b6de8de61fbff17a1232ad0546a5",
+      "source_path": "sql/generated/kcv_deploy_contract.body.sql",
+      "source_unit": 0,
+      "supersedes": [
+        "2.2.0-release-002-kcv_deploy_contract-package-body"
+      ]
+    },
+    {
+      "id": "2.3.0-reflection-ready",
+      "group": "feature",
+      "version": "2.3.0",
+      "payload": "db/changes/2.3.0-reflection/2.3.0-reflection-ready.sql",
+      "verification": "db/changes/2.3.0-reflection/2.3.0-reflection-ready.verify.sql",
+      "depends_on": [
+        "2.3.0-reflection-007-kcv_deploy_contract-package-body"
+      ],
+      "payload_sha256": "b85110b107629d057c80fea4dccba2bcfd7ae2706cf9e35b7f9b4d532bd16ccb",
+      "verification_sha256": "b4c6ab72656a2349892ba640c30e3928f5365d209eea059d16ae97d1ef420de3",
+      "supersedes": [
+        "2.3.0-reflection-006-backend-ready"
       ],
       "retirement_guards": [
         "2.0.0-c3-unaccepted-suffix",

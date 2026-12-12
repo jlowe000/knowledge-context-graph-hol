@@ -51,7 +51,7 @@ def fixture_source(base):
     return source,identity
 
 
-def explicit_inputs(source,identity,base):
+def explicit_inputs(source,identity,base,*,runtime_driver=False):
     external=base/'explicit';external.mkdir();profile=release_profile('2.3.0')
     # Synthetic engine-shaped input; only the metadata curator is exercised.
     from tests.test_apex_sql_portability import RAW
@@ -75,10 +75,19 @@ def explicit_inputs(source,identity,base):
         manifest['routes'][route]=[{'ordinal':1,'step_id':'bootstrap','sequence':10,'path':route+'.sql','sha256':digest(raw)}]
         members[f'supporting-objects/{route}-scripts.apx']=(f'{kind} {route}-001-bootstrap (\n execution {{ sequence: 10 }}\n script {{ contentFile: step.sql }}\n)\n').encode()
         members[f'supporting-objects/{route}-scripts/step.sql']=raw.rstrip(b'\n')
+    if runtime_driver:
+        from scripts import build_apex_supporting
+        driver_raw=b'BEGIN NULL; END;\n/\n'
+        driver=build_apex_supporting.static_driver_asset('upgrade',driver_raw)
+        manifest['driver_assets']={'upgrade':driver};manifest['static_loader_max_bytes']=32768
+        driver_path=canonical_dir/driver['path'];driver_path.parent.mkdir(parents=True);driver_path.write_bytes(driver_raw)
+        members[driver['path']]=driver_raw
     write_json(canonical_dir/'manifest.json',manifest)
     static=source/'apex/application/shared-components/static-files'
     for name,path in __import__('kcv.release_inputs',fromlist=['files']).files(static).items():members['shared-components/static-files/'+name]=path.read_bytes()
     members['shared-components/static-files.apx']=(source/'apex/application/shared-components/static-files.apx').read_bytes()
+    if runtime_driver:
+        members['shared-components/static-files.apx']+=(f'file "{driver["file_name"]}" (\n mimeType: application/octet-stream\n)\n').encode()
     archive=external/'native.apx.zip';archive.write_bytes(build_apexlang_zip.archive_bytes(members))
     receipt=write_json(external/'zip-receipt.json',{'format_version':1,'fixture_only':True,'product_version':'2.3.0',
         'archive_sha256':digest(archive.read_bytes()),'application_source_sha256':build_apex_worksheet.application_source_hash(source),
@@ -87,6 +96,16 @@ def explicit_inputs(source,identity,base):
         'native_export':{'status':'passed','format':'APEXLANG','apex_version':'26.1.6'},
         'native_zip_validation':{'status':'passed','apex_version':'26.1.6','archive_sha256':digest(archive.read_bytes())},
         'security_review':{'status':'passed','private_deployment_metadata':False}})
+    if runtime_driver:
+        sections=[]
+        for index,(name,path) in enumerate(sorted(__import__('kcv.release_inputs',fromlist=['files']).files(static).items()),1):
+            sections.append(curate_apex_sql.asset_section(name,'application/octet-stream',path.read_bytes(),str(100000+index)))
+        sections.append(curate_apex_sql.asset_section(driver['file_name'],driver['mime_type'],driver_raw,'200000'))
+        derived,derivation=curate_apex_sql.curate(RAW+b''.join(sections),canonical=canonical_dir,
+            runtime_assets=static,apexlang_zip=archive)
+        sql.write_bytes(derived)
+        record=json.loads(native.read_bytes());record.update(export_sql_sha256=digest(derived),artifact_derivation=derivation)
+        write_json(native,record)
     # Metadata-only synthetic basis exercises identity/locator checks without private source text.
     summaries=json.loads((source/'data/public-content-summaries.json').read_text(encoding='utf-8'))['summaries'];basis={}
     for summary in summaries:
@@ -253,6 +272,31 @@ class PipelineTests(unittest.TestCase):
         pipeline.git(repo,'config','url.https://untrusted.invalid/.insteadOf','https://github.com/')
         with self.assertRaisesRegex(ReleaseError,'git_remote_rewrite_rejected'):
             pipeline.checked_remote(repo,'https://github.com/synthetic/project.git')
+
+
+
+
+class RuntimeInputPipelineTests(unittest.TestCase):
+    def test_explicit_pipeline_revalidates_runtime_derivative_and_keeps_complete_zip(self):
+        with tempfile.TemporaryDirectory() as folder:
+            base=Path(folder);source,identity=fixture_source(base)
+            inputs=explicit_inputs(source,identity,base,runtime_driver=True)
+            candidate=base/'runtime-candidate'
+            result=pipeline.prepare(source,inputs,candidate)
+            self.assertEqual(result['result'],'verified')
+            self.assertEqual(pipeline.verify(candidate)['candidate_sha256'],result['candidate_sha256'])
+            record=json.loads(inputs.read_bytes());paths=record['inputs']
+            original_zip=Path(paths['apexlang_zip']['path']).read_bytes()
+            self.assertEqual((candidate/'payload/apex/kcv-explorer.apx.zip').read_bytes(),original_zip)
+            receipt=json.loads((candidate/'payload/apex/export-validation.json').read_bytes())
+            self.assertEqual(receipt['artifact_derivation']['transform'],curate_apex_sql.RUNTIME_TRANSFORM)
+            omitted=receipt['artifact_derivation']['omitted_asset']['file_name'].encode()
+            for mode in ('install','upgrade'):
+                for suffix in ('','_script'):
+                    raw=(candidate/f'payload/sql/install/20_{mode}_apex{suffix}.sql').read_bytes()
+                    self.assertNotIn(omitted,raw)
+                    self.assertIn(b'SET_AUTO_INSTALL_SUP_OBJ(FALSE)',raw)
+            self.assertEqual(len(receipt['artifact_derivation']['retained_runtime_assets']),16)
 
 
 class HTTPTests(unittest.TestCase):

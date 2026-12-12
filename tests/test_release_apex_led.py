@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from scripts import build_release as release
 from scripts import build_apexlang_zip as packaging
+from scripts import build_apex_supporting as supporting
 from scripts import build_apex_worksheet as worksheet
 from tests import test_apex_worksheet as worksheet_tests
 
@@ -146,6 +147,74 @@ class ReviewedApexlangTests(unittest.TestCase):
     def check(self):
         return release.reviewed_apexlang_package(self.root, '2.1.0', self.archive,
                                                 self.receipt_path, self.canonical)
+
+    def static_upgrade_fixture(self):
+        manifest_path = self.canonical/'manifest.json'
+        manifest = json.loads(manifest_path.read_bytes())
+        raw = 'BEGIN NULL; -- café 東京 😀\nEND;\n/\n'.encode()
+        asset = supporting.static_driver_asset('upgrade', raw)
+        loader = supporting.static_driver_loader('upgrade', raw).encode()
+        (self.canonical/'upgrade.sql').write_bytes(loader)
+        manifest['routes']['upgrade'][0]['sha256'] = sha(loader)
+        manifest['driver_assets'] = {'upgrade': asset}
+        manifest['static_loader_max_bytes'] = 32768
+        path = self.canonical/asset['path']
+        path.parent.mkdir(parents=True)
+        path.write_bytes(raw)
+        manifest_path.write_text(json.dumps(manifest), encoding='utf-8')
+        self.files['supporting-objects/upgrade-scripts/step.sql'] = loader.rstrip(b'\n')
+        self.files[asset['path']] = raw
+        self.files['shared-components/static-files.apx'] += (
+            f'file "{asset["file_name"]}" (\n mimeType: application/octet-stream\n)\n').encode()
+        self.receipt['canonical_supporting_manifest_sha256'] = sha(manifest_path.read_bytes())
+        self.save()
+        return asset
+
+    def test_reviewed_generated_driver_joins_maintained_assets_without_changing_archive(self):
+        clean = self.files['supporting-objects/install-scripts/step.sql']
+        asset = self.static_upgrade_fixture()
+        checked = self.check()
+        self.assertEqual(checked['archive_bytes'], self.archive.read_bytes())
+        self.assertEqual(checked['provenance']['asset_count'], 2)
+        self.assertEqual(self.files['supporting-objects/install-scripts/step.sql'], clean)
+        self.assertEqual(self.files[asset['path']], (self.canonical/asset['path']).read_bytes())
+        self.assertEqual([path.name for path in self.asset.parent.iterdir()], ['explorer.js'])
+
+    def test_matching_receipt_cannot_authorize_missing_or_tampered_generated_driver(self):
+        asset = self.static_upgrade_fixture()
+        original = self.files[asset['path']]
+        for changed in (None, original[:-1], original.replace(b'NULL', b'FAIL')):
+            if changed is None:
+                self.files.pop(asset['path'])
+            else:
+                self.files[asset['path']] = changed
+            self.save()
+            with self.subTest(changed=changed), self.assertRaisesRegex(ValueError, 'driver asset differs'):
+                self.check()
+            self.files[asset['path']] = original
+
+    def test_matching_receipt_cannot_authorize_an_unreviewed_static_driver(self):
+        self.static_upgrade_fixture()
+        self.files['shared-components/static-files/unreviewed.bin'] = b'not reviewed\n'
+        self.files['shared-components/static-files.apx'] += (
+            b'file unreviewed.bin (\n mimeType: application/octet-stream\n)\n')
+        self.save()
+        with self.assertRaisesRegex(ValueError, 'assets differ from the reviewed'):
+            self.check()
+
+    def test_generated_driver_declaration_must_match_reviewed_asset_and_mime(self):
+        asset = self.static_upgrade_fixture()
+        key = 'shared-components/static-files.apx'
+        original = self.files[key]
+        for changed, reason in (
+                (original.replace(asset['file_name'].encode(), b'wrong.bin'), 'definitions and asset files differ'),
+                (original.replace(b'application/octet-stream', b'text/plain'), 'MIME'),
+                (original.replace(b'application/octet-stream', b'"text/plain"'), 'MIME'),
+                (original.replace(b'application/octet-stream', b'application/octet-stream\n mimeType: text/plain'), 'MIME')):
+            self.files[key] = changed
+            self.save()
+            with self.subTest(reason=reason), self.assertRaisesRegex(ValueError, reason):
+                self.check()
 
     def test_exact_native_archive_survives_text_normalization(self):
         checked = self.check()
@@ -464,6 +533,28 @@ class V21PublicationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'clean committed'):
             release.distribution_metadata(self.root, {'dirty': True}, '2.1.0', True)
 
+
+
+class RuntimeSqlCallerTests(unittest.TestCase):
+    def setUp(self):
+        self.case=worksheet_tests.RuntimeWorksheetTests();self.case.setUp();self.addCleanup(self.case.doCleanups)
+
+    def test_release_caller_threads_actual_canonical_and_zip_to_all_four_forms(self):
+        with patch.object(worksheet,'schema_verification',return_value=''):
+            outputs=release.build_sql_first_app_installers(self.case.root/'installers',include_script_inputs=True,**self.case.arguments)
+        self.assertEqual(len(outputs),4)
+        self.assertTrue(all(self.case.case.driver['file_name'].encode() not in p.read_bytes() for p in outputs))
+        self.assertTrue(all(b'SET_AUTO_INSTALL_SUP_OBJ(FALSE)' in p.read_bytes() for p in outputs))
+
+    def test_release_caller_refuses_old_receipt_with_current_canonical_driver(self):
+        from scripts import curate_apex_sql
+        from tests.test_apex_sql_portability import RAW
+        _,legacy=curate_apex_sql.curate(RAW+self.case.case.runtime)
+        self.case.receipt.write_text(json.dumps({**self.case.record,'artifact_derivation':legacy}))
+        destination=self.case.root/'refused'
+        with self.assertRaises(ValueError):
+            release.build_sql_first_app_installers(destination,include_script_inputs=True,**self.case.arguments)
+        self.assertFalse(destination.exists())
 
 if __name__ == '__main__':
     unittest.main()

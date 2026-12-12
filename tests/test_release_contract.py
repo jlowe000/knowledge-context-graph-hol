@@ -113,6 +113,45 @@ class VersionContractTests(unittest.TestCase):
                     worksheet.verify_upgrade_export(root)
 
 
+class ReleaseDocumentRenderingTests(unittest.TestCase):
+    def test_five_reviewed_punctuation_substitutions_are_path_specific_and_idempotent(self):
+        for path in ('labs/provision-database/provision-database.md',
+                     'labs/understand-collection/understand-collection.md'):
+            original = ('- **Author** \u2014 Jason Lowe, standalone adaptation\n'
+                        '- **Last Updated** \u2014 November 2026\n')
+            expected = ('- **Author**: Jason Lowe, standalone adaptation\n'
+                        '- **Last Updated**: November 2026\n')
+            with self.subTest(path=path):
+                actual = release.render_document(path, original)
+                self.assertEqual(actual, expected)
+                self.assertEqual(release.render_document(path, actual), actual)
+        path = 'docs/release-dataset.md'
+        expected = '## Public research expansion: 23 November 2026\n'
+        actual = release.render_document(path, '## Public research expansion \u2014 23 November 2026\n')
+        self.assertEqual(actual, expected)
+        self.assertEqual(release.render_document(path, actual), actual)
+
+    def test_punctuation_in_unrelated_paths_and_unselected_text_is_preserved(self):
+        original = ('- **Author** \u2014 Jason Lowe, standalone adaptation\n'
+                    '- **Last Updated** \u2014 November 2026\n'
+                    '## Public research expansion \u2014 23 November 2026\n')
+        for path in ('README.md', 'labs/another/another.md', 'docs/another.md'):
+            with self.subTest(path=path):
+                self.assertEqual(release.render_document(path, original), original)
+        unrelated = ('- **Author** \u2014 Another author\n'
+                     '- **Last Updated** \u2014 December 2026\n'
+                     '## Public research expansion \u2014 24 November 2026\n')
+        for path in ('labs/provision-database/provision-database.md',
+                     'labs/understand-collection/understand-collection.md', 'docs/release-dataset.md'):
+            with self.subTest(path=path):
+                self.assertEqual(release.render_document(path, unrelated), unrelated)
+
+    def test_existing_copy_wrapper_normalization_and_refusal_remain(self):
+        self.assertEqual(release.render_document('docs/release-dataset.md', '<copy>\r\nText\r\n</copy>\r\n'), 'Text\n')
+        with self.assertRaisesRegex(ValueError, 'inline LiveLabs copy wrapper'):
+            release.render_document('docs/release-dataset.md', 'Text <copy>inline</copy>\n')
+
+
 class LearnerDocumentationGateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

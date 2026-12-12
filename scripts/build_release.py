@@ -101,15 +101,16 @@ def apex_led_version(version):
     return release_profile(version).apex_led
 
 
-def build_sql_first_app_installers(installer, *, include_script_inputs=False, source_root=None, native_sql=None, native_receipt=None):
+def build_sql_first_app_installers(installer, *, include_script_inputs=False, source_root=None, native_sql=None, native_receipt=None, canonical=None, apexlang_zip=None):
     """Keep bind delivery stable; optionally add explicit editable F5 templates.
 
     This generates transport artifacts only, never deployment acceptance. Each
     form uses the same reviewed native export and complete canonical verifier.
     """
     installer = Path(installer)
-    inputs = {} if source_root is None and native_sql is None and native_receipt is None else {
-        'source_root': source_root, 'native_sql': native_sql, 'native_receipt': native_receipt}
+    inputs = {} if all(value is None for value in (source_root, native_sql, native_receipt, canonical, apexlang_zip)) else {
+        'source_root': source_root, 'native_sql': native_sql, 'native_receipt': native_receipt,
+        'canonical': canonical, 'apexlang_zip': apexlang_zip}
     outputs = []
     for name, mode in [('install', 'new'), ('upgrade', 'upgrade')]:
         outputs.append(build_apex_installer(output=installer/f'20_{name}_apex.sql',
@@ -272,8 +273,9 @@ def reviewed_apexlang_package(root, version, archive_path, receipt_path, canonic
         raise ValueError('Reviewed APEXlang ZIP must target APEX 26.1')
     ui_version = apexlang_declared_version(files['application.apx'])
     routes = apexlang_zip.supporting_scripts(files)
-    apexlang_zip.verify_canonical(files, routes, canonical_path)
-    assets = apexlang_zip.static_assets(files, root/'apex/application/shared-components/static-files')
+    generated_assets = apexlang_zip.verify_canonical(files, routes, canonical_path)
+    assets = apexlang_zip.static_assets(files, root/'apex/application/shared-components/static-files',
+                                        generated_assets)
     budget = apexlang_zip.validate_default_zip_budget(files)
     return {'archive_bytes': raw, 'receipt_text': receipt_text,
             'provenance': {**identities, 'receipt_sha256': hashlib.sha256(receipt_text.encode()).hexdigest(),
@@ -646,6 +648,15 @@ def render_document(relative, text):
         if PurePosixPath(relative).parent.name == 'explore-evidence':
             text = text.replace('complete saved passages', 'complete saved editorial summaries')
             text = text.replace('With the supplied baseline,', 'The release uses summaries rather than the extracted text shown in the screenshots. With the supplied baseline,')
+    if relative in ('labs/provision-database/provision-database.md',
+                    'labs/understand-collection/understand-collection.md'):
+        text = text.replace('- **Author** \u2014 Jason Lowe, standalone adaptation',
+                            '- **Author**: Jason Lowe, standalone adaptation')
+        text = text.replace('- **Last Updated** \u2014 November 2026',
+                            '- **Last Updated**: November 2026')
+    if relative == 'docs/release-dataset.md':
+        text = text.replace('## Public research expansion \u2014 23 November 2026',
+                            '## Public research expansion: 23 November 2026')
     text = re.sub(r'(?m)^[ \t]*</?copy>[ \t]*\r?\n?', '', text)
     if re.search(r'</?copy>', text, re.I):
         raise ValueError('Unexpected inline LiveLabs copy wrapper')
@@ -694,8 +705,10 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
         if int(version.split('.')[0]) >= 2:
             # A new source tree plus an old engine export is not a v2 distribution.
             # This checks import/export provenance, not all release acceptance gates.
-            receipt = (verify_upgrade_export(root, native_sql=native_sql, native_receipt=native_receipt)
-                       if artifact_mode else verify_upgrade_export(root))
+            receipt = (verify_upgrade_export(root, native_sql=native_sql, native_receipt=native_receipt,
+                                             canonical=apexlang_canonical, apexlang_zip=apexlang_archive)
+                       if artifact_mode else verify_upgrade_export(root, canonical=apexlang_canonical,
+                                                                  apexlang_zip=apexlang_archive))
     distribution = ({'artifact_contract': 'kce.release-payload/v1'} if artifact_mode
                     else distribution_metadata(root, snapshot, version, prepare_publication))
     if prepare_publication and not apex_led_version(version) and not accepted_release_commit:
@@ -832,9 +845,11 @@ def build(output, *, prepare_publication=False, accepted_release_commit=None,
         build_release_sql.package_recovery(root, stage/'sql/recovery', schema_manifest)
         if artifact_mode:
             build_sql_first_app_installers(installer, include_script_inputs=bool(apexlang),
-                source_root=root, native_sql=native_sql, native_receipt=native_receipt)
+                source_root=root, native_sql=native_sql, native_receipt=native_receipt,
+                canonical=apexlang_canonical, apexlang_zip=apexlang_archive)
         else:
-            build_sql_first_app_installers(installer, include_script_inputs=bool(apexlang))
+            build_sql_first_app_installers(installer, include_script_inputs=bool(apexlang),
+                canonical=apexlang_canonical, apexlang_zip=apexlang_archive)
         pipeline.write(stage / 'data/release-summaries.json', {
             'content_kind': 'attributed_editorial_summary',
             'not_verbatim_source_text': True, 'passages': passages})

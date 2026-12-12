@@ -25,9 +25,28 @@ Create a local `kce.release-inputs/v1` record containing `product_version`, the 
 | `documentation_review` | Independent review of every selected document destination and exact source/output hashes |
 | `release_record` | Immutable `kce.release-requirements/v1` capabilities, route names and upgrade origins matching the selected profile |
 
-For v2.3, retain the reviewed raw SQL export privately and create its portable derivative with `python scripts/curate_apex_sql.py --raw <raw.sql> --output <portable.sql> --receipt <derivation.json>`. Use an LF native export and new output files. CRLF or mixed line endings are refused, rather than silently normalized during packaging. Supply the portable SQL as `native_sql` and include the generated derivation record as `artifact_derivation` in its independently reviewed native SQL receipt. This record binds the original and derived SHA256 values and fixed transformation categories without copying original environment names. The source/version receipt still describes the actual native import/export and must distinguish the metadata derivative from unchanged engine output.
+For the current v2.3 package, retain the raw definition-only SQL and complete same-application APEXlang export privately with their native receipts. SQL-first packaging uses a purpose-specific derivative: it omits only the canonical generated upgrade-driver static asset, then applies the existing installation-context metadata edits. The complete reviewed APEX ZIP retains its Supporting Objects loader and driver. All 16 maintained runtime assets, other application components and the four SQL-first wrapper algorithms and target/context guards remain unchanged.
 
-The curator removes exporter attribution and replaces only the known workspace, schema and alias defaults with supported installation-context getters. Application/component IDs and asset bytes remain unchanged. Its preflight requires an explicit application ID, workspace ID, project schema and alias before any application mutation. The packaged SQL-first wrappers set those attributes. Raw SQL, missing derivation evidence, unknown native metadata shapes or changed derivative bytes fail the v2.3 packaging gate. Historical profiles retain their recorded contract. Curation does not establish native installation or browser acceptance.
+Run the curator from the reviewed tooling checkout, using the same canonical directory and complete ZIP that will be declared in the release inputs:
+
+```bash
+SOURCE='<published-source-checkout>'
+CANONICAL='<reviewed-supporting-objects-directory>'
+APEX_ZIP='<complete-reviewed-apex-zip>'
+python scripts/curate_apex_sql.py \
+  --raw '<private-raw.sql>' \
+  --output '<new-portable.sql>' \
+  --receipt '<new-derivation.json>' \
+  --canonical "$CANONICAL" \
+  --runtime-assets "$SOURCE/apex/application/shared-components/static-files" \
+  --apexlang-zip "$APEX_ZIP"
+```
+
+Supply all three new input arguments together. They select `apex-sql-first-runtime/v1.0.0`, which composes the existing `apex-installation-context/v1` edits with the single verified omission. There is no arbitrary asset-exclusion option. The curator requires one dedicated native section with the expected registration, MIME type, sequential hex content and canonical driver bytes, length and SHA256. It checks the retained runtime assets against the maintained directory and complete ZIP. Missing, duplicate, mixed, malformed or mismatched sections are refused; do not trim exports, remove other assets or patch generated wrappers to force acceptance.
+
+Use an LF native export and new output files; CRLF or mixed endings are refused. Supply the derived SQL as `native_sql` and include the generated record as `artifact_derivation` in its independently reviewed SQL receipt. The record binds raw and derived SQL hashes, canonical manifest/driver identity, complete ZIP, omitted-section hash/length and retained runtime assets without copying private environment defaults. The source/version receipt records the actual native pair and observations; curation is neither a fresh native export nor an import. Only the declared installer section and existing exporter-attribution/workspace/schema/alias edits may differ from raw SQL.
+
+The legacy metadata-only mode, without the three arguments, remains for matching historical inputs that contain no generated driver. A legacy receipt cannot authorize the new omission or silently retain that driver in current SQL-first output. Release preparation and wrapper verification require the actual canonical and ZIP inputs for the new contract, not a self-reported asset name. The wrappers still set explicit application ID, workspace ID, project schema and alias before mutation. Learners use the same four SQL-first files or import the intact APEX ZIP; there is no separate asset upload. Curation and local package verification do not establish native compilation, installation or browser acceptance. A successful native parse, when separately performed, establishes compilation in its tested context only.
 
 Use this shape for the inputs file, as enforced by [input validation](../kcv/release_pipeline.py); replace every angle-bracket token with the selected identity, local path or lowercase hexadecimal hash:
 

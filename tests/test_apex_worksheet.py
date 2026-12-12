@@ -274,4 +274,58 @@ class WorksheetContractTests(unittest.TestCase):
                     self.assertEqual(hashlib.sha256(output.read_bytes()).hexdigest(),digest)
 
 
+
+class RuntimeWorksheetTests(unittest.TestCase):
+    def setUp(self):
+        from tests.test_apex_sql_portability import RuntimeSqlTests
+        from scripts import curate_apex_sql
+        self.case=RuntimeSqlTests();self.case.setUp();self.addCleanup(self.case.doCleanups)
+        self.root=self.case.package.root
+        (self.root/'VERSION').write_text('2.3.0\n')
+        raw,derivation=curate_apex_sql.curate(self.case.raw,**self.case.inputs)
+        self.sql=self.root/'native.sql';self.sql.write_bytes(raw)
+        self.receipt=self.root/'native.json'
+        self.record={'product_version':'2.3.0','engine_import_export_verified':True,
+            'engine':{'supporting_objects_exported':False},
+            'application_source_sha256':worksheet.application_source_hash(self.root),
+            'export_sql_sha256':hashlib.sha256(raw).hexdigest(),'artifact_derivation':derivation}
+        self.receipt.write_text(json.dumps(self.record))
+        self.arguments={'source_root':self.root,'native_sql':self.sql,'native_receipt':self.receipt,
+            'canonical':self.case.package.canonical,'apexlang_zip':self.case.package.archive}
+
+    def test_all_four_forms_validate_actual_runtime_inputs_without_control_flow_change(self):
+        from scripts import curate_apex_sql
+        from tests.test_apex_sql_portability import RAW
+        original=dict(self.record)
+        oldraw,old=curate_apex_sql.curate(RAW+self.case.runtime)
+        self.assertEqual(oldraw,self.sql.read_bytes())
+        for mode in ('new','upgrade'):
+            for script in (False,True):
+                output=self.root/f'{mode}-{script}.sql'
+                common={'output':output,'mode':mode,'runtime_targets':not script,'worksheet_script_inputs':script}
+                with patch.object(worksheet,'schema_verification',return_value=''):
+                    actual=worksheet.build(**self.arguments,**common).read_bytes()
+                    self.receipt.write_text(json.dumps({**original,'artifact_derivation':old}))
+                    legacy={k:v for k,v in self.arguments.items() if k not in ('canonical','apexlang_zip')}
+                    expected=worksheet.build(**legacy,**common).read_bytes()
+                self.receipt.write_text(json.dumps(original))
+                self.assertEqual(actual,expected)
+                self.assertNotIn(self.case.driver['file_name'].encode(),actual)
+                self.assertIn(b'create_app_static_file',actual)
+                self.assertIn(b'SET_AUTO_INSTALL_SUP_OBJ(FALSE)',actual)
+
+    def test_missing_or_changed_inputs_refuse_before_wrapper_output(self):
+        output=self.root/'refused.sql'
+        for omitted in ('canonical','apexlang_zip'):
+            args=dict(self.arguments);args.pop(omitted)
+            with self.subTest(omitted=omitted),self.assertRaises(ValueError):
+                worksheet.build(**args,output=output)
+            self.assertFalse(output.exists())
+        for path in (self.case.package.canonical/self.case.driver['path'],self.case.package.archive,self.case.package.asset):
+            original=path.read_bytes();path.write_bytes(original+b'changed')
+            try:
+                with self.subTest(path=path.name),self.assertRaises(ValueError):worksheet.build(**self.arguments,output=output)
+                self.assertFalse(output.exists())
+            finally:path.write_bytes(original)
+
 if __name__=='__main__':unittest.main()

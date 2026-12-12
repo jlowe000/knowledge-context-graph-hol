@@ -25,7 +25,7 @@ def application_source_hash(root=ROOT):
     return digest.hexdigest()
 
 
-def verify_upgrade_export(root=ROOT, *, native_sql=None, native_receipt=None):
+def verify_upgrade_export(root=ROOT, *, native_sql=None, native_receipt=None, canonical=None, apexlang_zip=None):
     """Require the import/export acceptance receipt, not a stale v1 SQL file."""
     root=Path(root);receipt_path=Path(native_receipt) if native_receipt is not None else root/'apex/export-validation.json'
     sql_path=Path(native_sql) if native_sql is not None else root/'apex/kcv-explorer.sql'
@@ -43,7 +43,9 @@ def verify_upgrade_export(root=ROOT, *, native_sql=None, native_receipt=None):
         raise ValueError('SQL-first v2.1 exports must explicitly exclude Supporting Objects; install the canonical schema separately')
     if version >= (2,3,0):
         from scripts.curate_apex_sql import verify
-        verify(sql_path.read_bytes(), receipt.get('artifact_derivation'))
+        verify(sql_path.read_bytes(), receipt.get('artifact_derivation'), canonical=canonical,
+               apexlang_zip=apexlang_zip, runtime_assets=(root/'apex/application/shared-components/static-files'
+                   if canonical is not None or apexlang_zip is not None else None))
     return receipt
 def export_blocks(path):
     pending=[]
@@ -78,7 +80,7 @@ BEGIN
 """
 
 
-def build(workspace='KCV_KNOWLEDGE',schema='KCV_LAB',alias='KCV-EXPLORER',output=None,mode='new',runtime_targets=False,worksheet_script_inputs=False, *, source_root=None, native_sql=None, native_receipt=None):
+def build(workspace='KCV_KNOWLEDGE',schema='KCV_LAB',alias='KCV-EXPLORER',output=None,mode='new',runtime_targets=False,worksheet_script_inputs=False, *, source_root=None, native_sql=None, native_receipt=None, canonical=None, apexlang_zip=None):
     root = Path(source_root) if source_root is not None else ROOT
     if worksheet_script_inputs and runtime_targets:
         raise ValueError('Choose either Worksheet bind prompts or editable Run Script inputs')
@@ -92,7 +94,8 @@ def build(workspace='KCV_KNOWLEDGE',schema='KCV_LAB',alias='KCV-EXPLORER',output
     version=version_path.read_text().strip() if version_path.exists() else '1.0.0'
     if not re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)',version):
         raise ValueError('VERSION must contain major.minor.patch')
-    if mode=='upgrade' or int(version.split('.')[0])>=2:verify_upgrade_export(root, native_sql=native_sql, native_receipt=native_receipt)
+    if mode=='upgrade' or int(version.split('.')[0])>=2:verify_upgrade_export(root, native_sql=native_sql, native_receipt=native_receipt,
+                                                                                 canonical=canonical, apexlang_zip=apexlang_zip)
     blocks=list(export_blocks(Path(native_sql) if native_sql is not None else root/'apex/kcv-explorer.sql'))
     if not all(re.match(r'\s*begin\b',b,re.I) for b in blocks):
         raise ValueError('Expected only engine-generated anonymous PL/SQL export blocks')
